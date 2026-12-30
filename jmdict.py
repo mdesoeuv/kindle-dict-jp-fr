@@ -40,6 +40,7 @@ from dictionary import (
     Reading,
     Sense,
     entry_pos,
+    language_coverage,
     write_index,
 )
 from exampleSentences import ExampleSentences
@@ -622,6 +623,12 @@ def main(argv=None):
             count = ac.addPronunciation(jmdict_entries)
             sys.stderr.write(f"added {count} pronunciations\n")
         sys.stderr.write(f"Created {len(jmdict_entries)} entries\n")
+        if args.lang != "eng":
+            in_lang, in_english = language_coverage(jmdict_entries, args.lang)
+            sys.stderr.write(
+                f"{in_lang} entries have senses in {args.lang}, "
+                f"{in_english} in English only\n"
+            )
 
         if args.sentences > 0:
             sys.stderr.write("Adding sentences...\n")

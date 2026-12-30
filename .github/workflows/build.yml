@@ -112,6 +112,12 @@ jobs:
       env:
         MAKEFLAGS: -j2
         PYTHON3: /usr/bin/python3
+    # Every definition comes from the sources as it is; the counts of entries
+    # in each language go in the job summary.
+    - name: check
+      run: |
+        echo '## Definitions' >> "$GITHUB_STEP_SUMMARY"
+        make -s check PYTHON3=/usr/bin/python3 | tee -a "$GITHUB_STEP_SUMMARY"
     # The project version and the date of the data, e.g. 3.0.20261201. The
     # combined dictionary's date is the later of the JMdict and JMnedict ones.
     - name: version

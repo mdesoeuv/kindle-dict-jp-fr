@@ -102,6 +102,15 @@ def select_senses(senses, lang, english="fallback"):
     return in_lang + in_english
 
 
+def language_coverage(entries, lang):
+    """How many of the entries have senses in lang, and how many have none,
+    and so show their English senses."""
+    in_lang = sum(
+        any(sense.lang == lang for sense in entry.senses) for entry in entries
+    )
+    return in_lang, len(entries) - in_lang
+
+
 class Sentence:
     def __init__(self, english, japanese, good_sentence):
         self.english = english

@@ -141,6 +141,11 @@ sample.mobi: tests/device/sample.opf tests/device/sample.html kindlegen
 	$(KINDLEGEN) $< -dont_append_source -o $@ || test $$? -eq 1
 	mv tests/device/$@ $@
 
+# Check every definition of combined.opf's entry files against the sources
+# (see fidelity.py), and count the entries in each language.
+check: combined.opf
+	$(PYTHON3) fidelity.py --lang $(GLOSS_LANG) --jmdict $(JMDICT) combined
+
 test:
 	$(PYTHON3) -m pytest tests
 
@@ -161,4 +166,4 @@ clean:
 clean_all: clean
 	rm -rf *.mobi
 
-.PHONY: all test coverage clean
+.PHONY: all check test coverage clean

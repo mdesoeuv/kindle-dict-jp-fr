@@ -2,7 +2,7 @@
 
 Le projet produit un seul fichier, `combined.mobi` : un dictionnaire japonais-français pour Kindle e-ink. Il l'obtient en ajoutant un paramètre de langue à [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), sans réécrire de générateur.
 
-Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions, la sélection des sens et la sortie française (étapes 2, 3 et 4 de la [feuille de route](feuille-de-route.md)) sont réalisées ; le rapport de couverture et le contrôle de fidélité ne le sont pas encore.
+Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions, la sélection des sens et la sortie française (étapes 2, 3 et 4 de la [feuille de route](feuille-de-route.md)) sont réalisées, ainsi que le contrôle de fidélité et le décompte par langue (étape 5).
 
 ## Exigences
 
@@ -54,7 +54,9 @@ flowchart LR
     L[labels.py<br/>libellés français] --> F
     F --> G[kindlegen]
     G --> H[combined.mobi]
-    D --> R[Rapport de couverture<br/>contrôle de fidélité]
+    A --> R[Contrôle de fidélité<br/>fidelity.py]
+    N --> R
+    F --> R
 ```
 
 Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni par les flexions ni par la sélection des sens.
@@ -91,7 +93,7 @@ Les deux sens anglais de 下さる portent les notes « honorific or respectful 
 | `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang` et `--english` ; titres pris dans `labels.py` |
 | `dictionary.py` | Champ `lang` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et le marqueur `[en]` |
 | `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict |
-| `coverage.py` (nouveau) | Compte les entrées affichées en français, en anglais, et les noms ; écrit le rapport à chaque build |
+| `fidelity.py` (nouveau) | Compare chaque définition des fichiers générés aux fichiers sources, et compte les entrées affichées en français, en anglais, et les noms (`make check`) |
 | `Combined-Frontmatter.fr.html` (nouveau) | Introduction en français, attribution EDRDG et licence, légende du marqueur `[en]` et des codes grammaticaux |
 | `tests/` | Extrait multilingue de JMdict, fichiers de référence français, tests unitaires de `select_senses` |
 | `inflections.py`, `pronunciation.py`, `kana.py`, `cover.py` | Aucune |
@@ -141,9 +143,19 @@ La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, c
 | Non-régression | `make test` avec `--lang eng` | Les fichiers de référence existants passent sans mise à jour |
 | Sélection des sens | Tests unitaires de `select_senses` : entrée avec et sans français, modes `fallback` et `always` | Les quatre cas donnent le rendu décrit plus haut |
 | Flexions | Test sur un verbe ayant des sens français | Les balises `idx:iform` sont identiques à celles de la version anglaise |
-| Fidélité | Contrôle automatique sur le build complet : chaque définition non marquée `[en]` se retrouve à l'identique dans un `<gloss xml:lang="fre">` de la même entrée | Zéro écart |
-| Couverture | Rapport de `coverage.py` | 15 336 entrées en français sur les données du 30 décembre 2026, moins celles retirées par le filtrage des graphies rares |
+| Fidélité | `make check` sur le build complet : les définitions non marquées `[en]` d'une entrée sont exactement les sens français d'une entrée de JMdict qui a les mêmes graphies, dans le même ordre | Zéro écart |
+| Couverture | Décompte de `make check` | 15 336 entrées en français sur les données du 30 décembre 2026 (le filtrage des graphies rares n'en retire aucune) |
 | Référence française | Fichiers `tests/golden/combined-fr.*`, relus à la main à leur création | Tout changement ultérieur apparaît dans le diff |
 | Appareil | Livre d'essai `sample.mobi` adapté, ouvert sur la Paperwhite | Un mot courant, un verbe conjugué, un mot sans français et un nom propre donnent chacun le résultat attendu, dans les limites du firmware |
 
 Le contrôle de fidélité est la garantie directe de l'exigence « pas de mots inventés » : il échoue si une définition française affichée ne vient pas du fichier source.
+
+`fidelity.py` relit les fichiers `entry-*.html` générés et les deux fichiers sources. Il lit les sources avec un autre analyseur XML que celui du générateur (ElementTree), pour qu'une erreur du générateur ne se répète pas dans son contrôle. Chaque entrée générée doit correspondre à une entrée source qui a toutes ses graphies et lectures, dans l'un de ces trois cas :
+
+- une entrée de JMdict qui a des sens français : tous ses sens français, sans marque et dans l'ordre, suivis de tous ses sens anglais marqués `[en]` (mode `always`) ou d'aucun (mode `fallback`) ;
+- une entrée de JMdict sans sens français : tous ses sens anglais, marqués `[en]` ;
+- une entrée de JMnedict : toutes ses transcriptions, sans marque.
+
+Le contrôle couvre donc aussi les définitions anglaises et les noms, et il détecte un sens français manquant ou une entrée française affichée en anglais. Les textes sont comparés aux espaces près : le générateur retire les espaces en bout de glose et la minification réduit les espaces doubles. Les libellés en italique et les précisions entre 《 》 ne sont pas des définitions et ne sont pas contrôlés.
+
+Le fichier prévu à l'origine s'appelait `coverage.py`. Ce nom masquerait le paquet `coverage` dont `pytest-cov` a besoin, et le décompte se fait sur les mêmes fichiers que le contrôle : les deux sont réunis dans `fidelity.py`. La génération affiche aussi, à chaque build, le nombre d'entrées qui ont des sens français et le nombre de celles qui n'en ont pas.

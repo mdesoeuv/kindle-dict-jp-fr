@@ -1,5 +1,7 @@
 """Tests for the Entry type and the entry order in dictionary.py."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from dictionary import (
@@ -10,6 +12,7 @@ from dictionary import (
     Reading,
     Sense,
     entry_pos,
+    language_coverage,
     select_senses,
     shared_notes,
     sort_function,
@@ -72,6 +75,12 @@ def test_select_senses(senses, english, selected):
 def test_select_senses_in_english():
     # All the senses, in their order, as before --lang.
     assert select_senses(TABERU, "eng", "fallback") == TABERU
+
+
+def test_language_coverage():
+    entries = [SimpleNamespace(senses=TABERU), SimpleNamespace(senses=[EAT])]
+    assert language_coverage(entries, "fre") == (1, 1)
+    assert language_coverage(entries, "ger") == (0, 2)
 
 
 def test_entry_pos():
