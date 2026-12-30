@@ -48,6 +48,7 @@ JMDICT_HEADWORDS = [
     "呉れる",  # v1-s
     "居らっしゃる",  # v5aru
     "勉強",  # n, vs
+    "食道",  # n, with no French gloss in JMdict.gz
     # adjectives
     "高い",  # adj-i
     "良い",  # adj-i

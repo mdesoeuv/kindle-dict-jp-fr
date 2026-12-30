@@ -2,11 +2,11 @@
 <package unique-identifier="uid">
   <metadata>
     <dc-metadata xmlns:dc="http://purl.org/metadata/dublin_core">
-      <dc:Identifier id="uid">87dfc6fb63215613</dc:Identifier>
+      <dc:Identifier id="uid">a995f588e752f7cb</dc:Identifier>
       <dc:Title><h2>JMnedict Japanese Names</h2></dc:Title>
       <dc:Language>ja</dc:Language>
       <dc:Creator>Electronic Dictionary Research &amp; Development Group</dc:Creator>
-      <dc:Date>2026-12-02</dc:Date>
+      <dc:Date>2026-12-30</dc:Date>
       <dc:Copyrights>2013 Electronic Dictionary Research &amp; Development Group</dc:Copyrights>
     </dc-metadata>
     <x-metadata>

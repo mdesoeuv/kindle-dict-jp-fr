@@ -44,7 +44,7 @@ def find_entry(entries, ortho):
 
 @pytest.mark.parametrize(
     "dictionary,count",
-    [("jmdict", 37), ("jmnedict", 7), ("combined", 44)],
+    [("jmdict", 38), ("jmnedict", 7), ("combined", 45)],
 )
 def test_opf(output, dictionary, count):
     with open(output / f"{dictionary}.opf", encoding="utf-8") as f:

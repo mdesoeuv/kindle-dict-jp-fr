@@ -2,11 +2,11 @@
 <package unique-identifier="uid">
   <metadata>
     <dc-metadata xmlns:dc="http://purl.org/metadata/dublin_core">
-      <dc:Identifier id="uid">9acb6cfebfd44691</dc:Identifier>
+      <dc:Identifier id="uid">042fc8be4c7f083b</dc:Identifier>
       <dc:Title><h2>JMdict Japanese-English Dictionary and JMnedict Japanese Names</h2></dc:Title>
       <dc:Language>ja</dc:Language>
       <dc:Creator>Electronic Dictionary Research &amp; Development Group</dc:Creator>
-      <dc:Date>2026-12-02</dc:Date>
+      <dc:Date>2026-12-30</dc:Date>
       <dc:Copyrights>2013 Electronic Dictionary Research &amp; Development Group</dc:Copyrights>
     </dc-metadata>
     <x-metadata>
@@ -29,20 +29,21 @@
     <item id="entry-7" href="entry-combined-きょ.html" media-type="text/x-oeb1-document"/>
     <item id="entry-8" href="entry-combined-く.html" media-type="text/x-oeb1-document"/>
     <item id="entry-9" href="entry-combined-し.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-10" href="entry-combined-す.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-11" href="entry-combined-そ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-12" href="entry-combined-た.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-13" href="entry-combined-と.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-14" href="entry-combined-に.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-15" href="entry-combined-は.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-16" href="entry-combined-べ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-17" href="entry-combined-ほ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-18" href="entry-combined-ま.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-19" href="entry-combined-よ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-20" href="entry-combined-コ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-21" href="entry-combined-テ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-22" href="entry-combined-ジョ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-23" href="entry-combined-ト.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-10" href="entry-combined-しょ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-11" href="entry-combined-す.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-12" href="entry-combined-そ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-13" href="entry-combined-た.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-14" href="entry-combined-と.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-15" href="entry-combined-に.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-16" href="entry-combined-は.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-17" href="entry-combined-べ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-18" href="entry-combined-ほ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-19" href="entry-combined-ま.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-20" href="entry-combined-よ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-21" href="entry-combined-コ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-22" href="entry-combined-テ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-23" href="entry-combined-ジョ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-24" href="entry-combined-ト.html" media-type="text/x-oeb1-document"/>
   </manifest>
 
   <spine>
@@ -71,6 +72,7 @@
     <itemref idref="entry-21"/>
     <itemref idref="entry-22"/>
     <itemref idref="entry-23"/>
+    <itemref idref="entry-24"/>
   </spine>
   <tours/>
   <guide/>

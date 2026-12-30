@@ -518,7 +518,7 @@ various information fields.
 <!ENTITY rk "rarely used kana form">
 <!ENTITY sk "search-only kana form">
 ]>
-<!-- JMdict created: 2026-12-02 -->
+<!-- JMdict created: 2026-12-30 -->
 <JMdict>
 <entry>
 <ent_seq>1000940</ent_seq>
@@ -1385,6 +1385,26 @@ various information fields.
 <gloss>to live on (e.g. a salary)</gloss>
 <gloss>to live off</gloss>
 <gloss>to subsist on</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1358570</ent_seq>
+<k_ele>
+<keb>食道</keb>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf16</ke_pri>
+</k_ele>
+<r_ele>
+<reb>しょくどう</reb>
+<re_pri>news1</re_pri>
+<re_pri>nf16</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<field>&anat;</field>
+<gloss>esophagus</gloss>
+<gloss>oesophagus</gloss>
+<gloss>gullet</gloss>
 </sense>
 </entry>
 <entry>
