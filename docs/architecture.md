@@ -2,7 +2,7 @@
 
 Le projet produit un seul fichier, `combined.mobi` : un dictionnaire japonais-français pour Kindle e-ink. Il l'obtient en ajoutant un paramètre de langue à [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), sans réécrire de générateur.
 
-Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). Seule la lecture de la langue des définitions (étape 2 de la [feuille de route](feuille-de-route.md)) est réalisée.
+Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions et la sélection des sens (étapes 2 et 3 de la [feuille de route](feuille-de-route.md)) sont réalisées.
 
 ## Exigences
 
@@ -63,22 +63,23 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 
 1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict, et les sens vides, sont écartés dès la lecture.
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
-3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois en tête d'entrée.
-4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]`.
+3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens.
+4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]` et suivi, comme dans le projet d'origine, de ses propres catégories et notes.
+5. Les noms de JMnedict, qui n'existent qu'en anglais, ne passent pas par cette sélection et ne portent pas de marqueur.
 
 L'option `--english` règle le sort de l'anglais quand le français existe :
 
 - `fallback` (valeur par défaut) le masque ;
-- `always` l'ajoute après le français, toujours marqué `[en]`. Ce mode compense le fait que le français ne couvre pas toujours tous les sens d'un mot.
+- `always` l'ajoute après le français, toujours marqué `[en]`, chaque sens anglais avec ses catégories. Ce mode compense le fait que le français ne couvre pas toujours tous les sens d'un mot.
 
-Rendu attendu pour 食べる, dont JMdict donne deux sens anglais et un sens français. La mise en forme exacte sera fixée à la réalisation ; les définitions sont celles du fichier source.
+Rendu de 食べる, dont JMdict donne deux sens anglais et un sens français, une ligne par sens (sans l'accent de hauteur, souligné dans le fichier). Les catégories sont placées dans le premier sens plutôt que sur une ligne à part, parce que la fenêtre de définition de la Kindle n'affiche que quelques lignes. Les définitions sont celles du fichier source.
 
 | Mode | Rendu |
 |---|---|
-| `fallback` | **食べる** (たべる) _v1, vt_ — manger |
-| `always` | **食べる** (たべる) _v1, vt_ — manger · `[en]` to eat · `[en]` to live on (e.g. a salary); to live off; to subsist on |
+| `fallback` | **たべる【食べる;喰べる】**<br>_v1,vt_ manger |
+| `always` | **たべる【食べる;喰べる】**<br>_v1,vt_ manger<br>[en] _v1,vt_ to eat<br>[en] _v1,vt_ to live on (e.g. a salary); to live off; to subsist on |
 
-Une entrée sans français, comme 食道, donne dans les deux modes : **食道** (しょくどう) _n_ — `[en]` esophagus; oesophagus; gullet.
+Une entrée sans français, comme 食道, donne dans les deux modes : **しょくどう【食道】**, puis [en] _n_ esophagus; oesophagus; gullet.
 
 ## Modifications par fichier
 

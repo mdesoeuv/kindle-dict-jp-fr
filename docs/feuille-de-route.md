@@ -1,6 +1,6 @@
 # Feuille de route
 
-La version 1 repose sur JMdict et JMnedict seuls. Au 30 décembre 2026, l'étape 2 est réalisée ; l'étape 1, qui demande la Paperwhite et la publication du dépôt sur GitHub, reste à faire.
+La version 1 repose sur JMdict et JMnedict seuls. Au 30 décembre 2026, les étapes 2 et 3 sont réalisées ; l'étape 1, qui demande la Paperwhite et la publication du dépôt sur GitHub, reste à faire.
 
 ## Décisions prises
 
@@ -20,9 +20,9 @@ Chaque étape se termine par un résultat vérifiable. La première lève les in
 
 1. **Valider la chaîne sans rien changer.** Installer sur la Paperwhite le `combined.mobi` anglais publié par le projet d'origine, et vérifier un mot, un verbe conjugué et un nom propre. Publier le dépôt sur GitHub et obtenir un build vert dans GitHub Actions.
 2. **Lire la langue des définitions.** `JMdict.gz`, attribut `xml:lang`, champ `lang` sur `Sense`, option `--lang`. Critère : avec `--lang eng`, les tests de référence passent sans mise à jour. *Réalisée.* Avec `--lang eng`, le build depuis `JMdict.gz` donne les mêmes fichiers, à l'octet près, que depuis `JMdict_e.gz`, sur l'extrait de test (`tests/test_lang.py`) comme sur les données complètes du 30 décembre 2026. Avec `--lang fre`, l'analyse lit 16 488 sens français dans 15 336 entrées, et l'index des formes fléchies est identique à celui du build anglais. La sortie affiche encore tous les sens lus : la sélection est l'étape 3.
-3. **Sélection des sens.** `select_senses`, option `--english`, marqueur `[en]`, catégories grammaticales en tête d'entrée. Critère : tests unitaires des quatre cas.
+3. **Sélection des sens.** `select_senses`, option `--english`, marqueur `[en]`, catégories grammaticales en tête d'entrée. Critère : tests unitaires des quatre cas. *Réalisée.* Les quatre cas sont testés dans `tests/test_dictionary.py`, et le rendu de 食べる, 食道 et d'un nom propre dans `tests/test_lang.py`, sur des builds français de l'extrait. Les catégories sont placées en tête du premier sens (voir l'[architecture](architecture.md#règle-de-sélection-des-sens)). Sur les données complètes du 30 décembre 2026, le dictionnaire combiné affiche 15 336 entrées en français, 204 254 en anglais marquées `[en]` et 743 712 noms. Un contrôle préliminaire n'y trouve aucun sens sans marque qui ne soit pas un sens français de JMdict. Les libellés restent en anglais jusqu'à l'étape 4.
 4. **Sortie française.** `labels.py`, `DictionaryOutLanguage` à `fr`, introduction française, types de nom de JMnedict. Critère : fichiers de référence français relus.
-5. **Contrôles.** `coverage.py` et contrôle de fidélité sur le build complet. Critère : zéro écart.
+5. **Contrôles.** `coverage.py` et contrôle de fidélité sur le build complet. Critère : zéro écart. Le contrôle doit comparer les textes aux espaces près : comme pour l'anglais, l'analyse retire les espaces en bout de glose (« cité) » au lieu de « cité)␣ ») et la minification réduit les espaces doubles, ce que l'affichage HTML fait de toute façon.
 6. **Essai sur l'appareil.** Livre d'essai adapté, copie en MTP, vérification des quatre recherches types.
 
 ## Risques

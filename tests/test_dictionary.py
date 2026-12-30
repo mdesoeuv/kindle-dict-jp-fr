@@ -2,7 +2,17 @@
 
 import pytest
 
-from dictionary import NAME_ENTRY, Entry, Kanji, Ortho, Reading, sort_function
+from dictionary import (
+    NAME_ENTRY,
+    Entry,
+    Kanji,
+    Ortho,
+    Reading,
+    Sense,
+    entry_pos,
+    select_senses,
+    sort_function,
+)
 
 
 def entry(*orthos, entry_type=None, kanji_rank=None, reading_rank=1):
@@ -35,3 +45,35 @@ def test_sort_order():
     name = entry("あ", entry_type=NAME_ENTRY, reading_rank=0)
     # Vocabulary before names, and common entries first.
     assert sorted([name, rare, common], key=sort_function) == [common, rare, name]
+
+
+# The senses of 食べる and 食道 in JMdict.gz, in the file's order.
+EAT = Sense(["v1", "vt"], [], ["to eat"], [], [])
+LIVE_ON = Sense(["v1", "vt"], [], ["to live on (e.g. a salary)"], [], [])
+MANGER = Sense([], [], ["manger"], [], [], "fre")
+TABERU = [EAT, LIVE_ON, MANGER]
+SHOKUDOU = [Sense(["n"], [], ["esophagus", "oesophagus", "gullet"], [], [])]
+
+
+@pytest.mark.parametrize(
+    "senses,english,selected",
+    [
+        (TABERU, "fallback", [MANGER]),
+        (TABERU, "always", [MANGER, EAT, LIVE_ON]),
+        (SHOKUDOU, "fallback", SHOKUDOU),
+        (SHOKUDOU, "always", SHOKUDOU),
+    ],
+)
+def test_select_senses(senses, english, selected):
+    assert select_senses(senses, "fre", english) == selected
+
+
+def test_select_senses_in_english():
+    # All the senses, in their order, as before --lang.
+    assert select_senses(TABERU, "eng", "fallback") == TABERU
+
+
+def test_entry_pos():
+    # From the English senses, each once, in order of first appearance.
+    senses = [EAT, Sense(["n", "vt"], [], ["x"], [], []), MANGER]
+    assert entry_pos(senses) == ["v1", "vt", "n"]

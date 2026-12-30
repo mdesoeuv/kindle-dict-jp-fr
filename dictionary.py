@@ -57,6 +57,35 @@ Sense = namedtuple(
 )
 
 
+# The mark before an English sense, in a dictionary in another language.
+ENGLISH_MARK = "[en]"
+
+
+def entry_pos(senses):
+    """The POS of the English senses (the others have none), each once, in
+    order of first appearance (a set's order would change from run to run,
+    and with it the order of the inflection groups in the output)."""
+    posses = {}
+    for sense in senses:
+        if sense.lang == "eng":
+            for pos in sense.pos:
+                posses[pos] = None
+    return list(posses)
+
+
+def select_senses(senses, lang, english="fallback"):
+    """The senses to show in a dictionary in lang: those in lang, or the
+    English ones if there are none. With english="always", the English
+    senses come after those in lang."""
+    if lang == "eng":
+        return senses
+    in_lang = [sense for sense in senses if sense.lang == lang]
+    in_english = [sense for sense in senses if sense.lang == "eng"]
+    if in_lang and english == "fallback":
+        return in_lang
+    return in_lang + in_english
+
+
 class Sentence:
     def __init__(self, english, japanese, good_sentence):
         self.english = english
@@ -157,6 +186,8 @@ def write_index(
     output_dir=".",
     date=None,
     cover_name=None,
+    lang="eng",
+    english="fallback",
 ):
     # http://www.mobipocket.com/dev/article.asp?basefolder=prcgen&file=indexing.htm
     # http://kindlegen.s3.amazonaws.com/AmazonKindlePublishingGuidelines.pdf
@@ -240,14 +271,30 @@ def write_index(
 
         assert entry.senses
 
-        if len(entry.senses) > 0:
+        # In another language than English, the English senses of the
+        # vocabulary are marked. The names are in English only, so they
+        # stay as they are.
+        senses = entry.senses
+        mark_english = lang != "eng" and entry.entry_type == VOCAB_ENTRY
+        head_pos = []
+        if mark_english:
+            senses = select_senses(senses, lang, english)
+            # The senses in lang have no POS: show those of the English
+            # senses once, on the first sense.
+            if senses[0].lang == lang:
+                head_pos = entry_pos(entry.senses)
+
+        if len(senses) > 0:
             stream.write(" <ul>\n")
-            for sense in entry.senses:
+            for i, sense in enumerate(senses):
                 stream.write("   <li>")
-                if sense.pos or sense.dial or sense.misc:
-                    stream.write(
-                        f"      <i>{escape(','.join(sense.pos + sense.dial + sense.misc))}</i>\n"
-                    )
+                if mark_english and sense.lang == "eng":
+                    stream.write(f"{ENGLISH_MARK} ")
+                tags = sense.pos + sense.dial + sense.misc
+                if i == 0:
+                    tags = head_pos + tags
+                if tags:
+                    stream.write(f"      <i>{escape(','.join(tags))}</i>\n")
                 stream.write(f"      {escape('; '.join(sense.gloss), quote=False)}")
                 if len(sense.s_inf) > 0 and add_entry_info:
                     stream.write("<br>\n")

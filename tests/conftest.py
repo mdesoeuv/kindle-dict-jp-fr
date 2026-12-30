@@ -79,3 +79,23 @@ def output(tmp_path_factory):
 def output_multilingual(tmp_path_factory):
     """The same, built from the JMdict with all languages."""
     return build(tmp_path_factory.mktemp("multilingual"), "JMdict.gz")
+
+
+@pytest.fixture(scope="session")
+def output_french(tmp_path_factory):
+    """The three dictionaries in French, with the English senses only for
+    the entries with no French sense."""
+    return build(tmp_path_factory.mktemp("french"), "JMdict.gz", "--lang", "fre")
+
+
+@pytest.fixture(scope="session")
+def output_french_always(tmp_path_factory):
+    """The same, with the English senses after the French ones."""
+    return build(
+        tmp_path_factory.mktemp("french-always"),
+        "JMdict.gz",
+        "--lang",
+        "fre",
+        "--english",
+        "always",
+    )

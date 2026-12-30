@@ -39,6 +39,7 @@ from dictionary import (
     Ortho,
     Reading,
     Sense,
+    entry_pos,
     write_index,
 )
 from exampleSentences import ExampleSentences
@@ -283,15 +284,7 @@ class JMdictParser(XmlParser):
                 self.skip_element()
         self.element_end("entry")
 
-        # Aggregate the POS of all English senses (the others have none), in
-        # order of first appearance (a set's order would change from run to
-        # run, and with it the order of the inflection groups in the output).
-        posses = {}
-        for sense in senses:
-            if sense.lang != "eng":
-                continue
-            for pos in sense.pos:
-                posses[pos] = None
+        posses = entry_pos(senses)
 
         for ortho in orthos:
             # Don't try to inflect katakana words
@@ -559,6 +552,12 @@ def get_args(argv=None):
         help="Language of the glosses, as a JMdict xml:lang code (fre for French). The English glosses are kept too. Default is eng",
     )
     arg_parser.add_argument(
+        "--english",
+        choices=["fallback", "always"],
+        default="fallback",
+        help="With --lang, when to show the English senses, marked [en]: only for the entries with no sense in that language (fallback, the default), or after those senses (always)",
+    )
+    arg_parser.add_argument(
         "--jmdict",
         metavar="path",
         help="JMdict file. Default is JMdict_e.gz, or JMdict.gz (all languages) with --lang",
@@ -642,6 +641,8 @@ def main(argv=None):
             output_dir=args.output_dir,
             date=jmdict_date,
             cover_name="JMdict",
+            lang=args.lang,
+            english=args.english,
         )
 
     if args.dictionary.create_jmnedict or args.dictionary.create_combined:
@@ -677,6 +678,8 @@ def main(argv=None):
             output_dir=args.output_dir,
             date=max(filter(None, [jmdict_date, jmnedict_date]), default=None),
             cover_name="JMdict and JMnedict",
+            lang=args.lang,
+            english=args.english,
         )
 
 

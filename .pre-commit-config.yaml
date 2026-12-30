@@ -22,6 +22,8 @@ repos:
         # The French documentation and the excerpt of JMdict with all
         # languages: codespell only knows English.
         exclude: ^(README\.md|docs/|tests/data/JMdict\.xml$)
+        # A French gloss in the tests.
+        args: [--ignore-words-list=manger]
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:
