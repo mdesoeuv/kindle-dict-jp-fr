@@ -135,9 +135,16 @@ combined.opf: $(JMDICT) JMnedict.xml.gz $(SENTENCE_FILES) style.css $(COMBINED_F
 	$(KINDLEGEN) $< -c$(COMPRESSION) -verbose -dont_append_source -o $@
 
 # A short Japanese book for checking the dictionaries on a device (see
-# tests/device/sample.html).  kindlegen writes it next to the .opf, and exits
-# with status 1 for warnings only, such as the missing cover.
-sample.mobi: tests/device/sample.opf tests/device/sample.html kindlegen
+# tests/device/sample.html, or sample.fr.html for the French dictionaries).
+# kindlegen writes it next to the .opf, and exits with status 1 for warnings
+# only, such as the missing cover.
+ifeq ($(GLOSS_LANG), fre)
+  SAMPLE = tests/device/sample.fr
+else
+  SAMPLE = tests/device/sample
+endif
+
+sample.mobi: $(SAMPLE).opf $(SAMPLE).html kindlegen
 	$(KINDLEGEN) $< -dont_append_source -o $@ || test $$? -eq 1
 	mv tests/device/$@ $@
 

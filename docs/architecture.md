@@ -146,7 +146,7 @@ La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, c
 | Fidélité | `make check` sur le build complet : les définitions non marquées `[en]` d'une entrée sont exactement les sens français d'une entrée de JMdict qui a les mêmes graphies, dans le même ordre | Zéro écart |
 | Couverture | Décompte de `make check` | 15 336 entrées en français sur les données du 30 décembre 2026 (le filtrage des graphies rares n'en retire aucune) |
 | Référence française | Fichiers `tests/golden/combined-fr.*`, relus à la main à leur création | Tout changement ultérieur apparaît dans le diff |
-| Appareil | Livre d'essai `sample.mobi` adapté, ouvert sur la Paperwhite | Un mot courant, un verbe conjugué, un mot sans français et un nom propre donnent chacun le résultat attendu, dans les limites du firmware |
+| Appareil | Livre d'essai `sample.mobi` (`tests/device/sample.fr.html`), ouvert sur la Paperwhite | Un mot courant, un verbe conjugué, un mot sans français et un nom propre donnent chacun le résultat attendu, dans les limites du firmware |
 
 Le contrôle de fidélité est la garantie directe de l'exigence « pas de mots inventés » : il échoue si une définition française affichée ne vient pas du fichier source.
 
