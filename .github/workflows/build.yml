@@ -112,6 +112,10 @@ jobs:
       env:
         MAKEFLAGS: -j2
         PYTHON3: /usr/bin/python3
+    # The book for testing the dictionaries on a device: in the artifact, but
+    # not in the releases.
+    - name: sample
+      run: make sample.mobi
     # Every definition comes from the sources as it is; the counts of entries
     # in each language go in the job summary.
     - name: check
