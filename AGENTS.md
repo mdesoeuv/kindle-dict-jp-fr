@@ -2,6 +2,15 @@
 
 This file provides guidance to AI coding agents (Claude Code, Codex, Copilot, etc.) when working with code in this repository.
 
+## This fork
+
+This repository is a fork of [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle) (remote `upstream`) that will build a Japanese–French dictionary. The French version is not implemented yet: the code is upstream's, and the rest of this file describes it as it is.
+
+- The project documentation is in French: `README.md` and `docs/` (`architecture.md` for the planned changes, `feuille-de-route.md` for the steps and decisions, `sources-de-donnees.md`, and `etudes/` for the sources that were studied and not kept).
+- Hard rule: never write, translate or generate a definition. Every French gloss must come verbatim from a `<gloss xml:lang="fre">` in JMdict. Only interface labels may be written by hand.
+- Keep the output for English unchanged, so that upstream's golden files still pass and upstream changes merge cleanly.
+- `tools/` has the one-off scripts behind the coverage figures quoted in `docs/`.
+
 ## What this is
 
 A build pipeline that turns the JMdict (Japanese–English), JMnedict (Japanese names) and Tatoeba (example sentences) databases into Kindle `.mobi` dictionaries for e-Ink devices. There are three outputs: `jmdict.mobi`, `jmnedict.mobi` and `combined.mobi` (both data sets, with the same features as `jmdict.mobi`).

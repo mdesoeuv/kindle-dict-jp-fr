@@ -1,193 +1,93 @@
-About
-=====
+# Dictionnaire japonais-français pour Kindle
 
-This is a Japanese-English dictionary based on the
-[JMdict](http://www.edrdg.org/jmdict/j_jmdict.html) and [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) and [Tatoeba](https://tatoeba.org/) database for
-_e-Ink_ Kindle devices.
+Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherche des noms propres et des formes conjuguées. C'est un fork de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), qui produit le même dictionnaire en japonais-anglais.
 
-Features:
+> **État du projet (30 décembre 2026) : la version française n'est pas encore développée.** Le dépôt contient le code d'origine, inchangé, et la documentation du projet. En l'état, `make` construit toujours les dictionnaires japonais-anglais. Les étapes prévues sont dans la [feuille de route](docs/feuille-de-route.md).
 
-* lookup of inflected verbs.
-* lookup for Japanese names.
-* Example sentences
-* Pronunciation
-* the dictionaries can be downloaded as separate files or as one big dictionary
+## Ce que fera la version 1
 
-<!--
-Screenshots were captured inside the Kindle device as explained in
-http://blog.blankbaby.com/2012/10/take-a-screenshot-on-a-kindle-paperwhite.html
-then processed with ImageMagick's
-`mogrify -colorspace gray -level 0%,111.11% -define PNG:compression-level=9`
-to look like E-Ink display.
--->
+- **Aucune traduction inventée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html). Il n'y a ni traduction automatique ni définition produite par un modèle, et un contrôle automatique le vérifie à chaque build.
+- **Repli sur l'anglais, signalé.** JMdict n'a une définition française que pour 7,0 % de ses entrées (54,4 % des mots courants). Les autres entrées affichent la définition anglaise, précédée du marqueur `[en]`.
+- **Noms propres.** Les 743 712 noms de [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) sont dans le même fichier que le vocabulaire, pour qu'un nom rencontré dans un livre donne sa lecture sans changer de dictionnaire.
+- **Formes conjuguées.** Un verbe ou un adjectif fléchi renvoie à son entrée, comme dans le projet d'origine.
+- **Un seul fichier.** Le build produit `combined.mobi`, à copier sur la liseuse.
 
-| ![Inflection lookup screenshot](screenshots/inflection.png) | ![Sentence lookup screenshot](screenshots/sentences.png) |
-|-------------------------------------------------------------|----------------------------------------------------------|
-| ![Word lookup screenshot](screenshots/word.png)             | ![Name lookup screenshot](screenshots/name.png)          |
+## Documentation
 
-Supported Devices
-=================
+| Document | Contenu |
+|---|---|
+| [Architecture](docs/architecture.md) | Code existant, modifications prévues, règle de choix entre français et anglais, build, contraintes Kindle, vérification |
+| [Sources de données](docs/sources-de-donnees.md) | Contenu et couverture mesurée de JMdict et JMnedict, licences |
+| [Feuille de route](docs/feuille-de-route.md) | Étapes de la version 1, décisions prises, risques, questions ouvertes |
+| [Étude : Jibiki](docs/etudes/jibiki.md) | Source écartée : gain mesuré et raisons du rejet |
+| [Étude : Wiktionnaire](docs/etudes/wiktionnaire.md) | Source reportée après la version 1 : gain mesuré et fiabilité |
+| [AGENTS.md](AGENTS.md) | Vue d'ensemble du code et des commandes, en anglais (fichier du projet d'origine) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Règles de contribution du projet d'origine, en anglais |
 
-The dictionary has been tested on _Kindle Paperwhite_ and _Kindle Oasis_.  It _should_ also work
-well with other _e-ink_ Kindle devices
+## Appareils
 
-The dictionary will *not* work well on _Kindle Fire_ or _Kindle Android App_,
-or any Android based Kindle, because the Kindle software on those platforms
-does not support inflection lookups.
+Le dictionnaire vise la Kindle Paperwhite 2026. Il n'a encore été essayé sur aucun appareil.
 
+Deux limites sont connues avant tout essai :
 
-Download
-========
+- **Firmware 5.20 et suivants.** Le projet d'origine signale que la sélection manuelle d'un mot contenant des kana ne trouve plus rien, quel que soit le dictionnaire, ceux d'Amazon compris ([ticket 35](https://github.com/jmdict-kindle/jmdict-kindle/issues/35)). L'appui long fonctionne pour les formes du dictionnaire, et seulement en partie pour les formes conjuguées. Les mots écrits uniquement en kanji, dont la plupart des noms propres, ne sont pas touchés.
+- **Applications Kindle Android et iOS.** Elles ignorent les formes conjuguées. Le dictionnaire n'est pas prévu pour elles.
 
-You can download the latest version of the dictionary from
-[here](https://github.com/jmdict-kindle/jmdict-kindle/releases).
+## Construire le dictionnaire
 
+Aujourd'hui, ces commandes construisent les dictionnaires japonais-anglais du projet d'origine.
 
-Install
-=======
+Prérequis :
 
-_e-Ink_ Kindle
------------------
+- Python 3.11 ou plus récent, avec Pillow et htmlmin2. `uv sync` installe l'environnement décrit dans `pyproject.toml`.
+- `wget`, utilisé par le Makefile pour les téléchargements (`brew install wget` sur macOS).
+- Linux pour l'étape `kindlegen`. Le binaire téléchargé par le Makefile est un exécutable Linux i386 : il ne tourne pas sur un Mac Apple Silicon. Sur macOS, la génération Python et les tests fonctionnent ; la compilation du `.mobi` se fait dans GitHub Actions.
 
-There are in total 3 dictionaries:
-
-* `jmdict.mobi`: Contains data from the JMedict database, with additional examples. It does not contain proper names.
-* `jmnedict.mobi`: Contains Japanese proper names from the JMnedict database.
-* `combined.mobi`: Contains the data from both of the above dictionaries, with the same features (sentences, pronunciation, ...), so that both words and names can be looked up without switching dictionaries.
-
-To install any of the dictionaries (you can also install all three of them) into your device follow these steps:
-
-* for 1st-generation Kindle Paperwhite devices, ensure you have
-  [firmware version 5.3.9 or higher](http://www.amazon.com/gp/help/customer/display.html/ref=hp_left_cn?ie=UTF8&nodeId=201064850) as it includes improved homonym lookup for Japanese;
-* connect your Kindle device via USB;
-* copy the the `.mobi` file for the dictionary you want to use to the `documents/dictionaries` sub-folder;
-* eject the USB device;
-* on your device go to
-  _Home > Settings > Device Options > Language and Dictionaries > Dictionaries_
-  and set _JMdict Japanese-English Dictionary_ as the default dictionary for
-  Japanese.
-
-Kindle Android App
-------------------
-
-**NOTE: Unfortunately the Kindle Android App does not support dictionary inflections, yielding verbs lookup practically impossible. No known workaround.**
-
-* rename `jmdict.mobi` or any of the other two dictionaries as `B005FNK020_EBOK.prc`
-
-* connect your Android device via USB
-
-* copy `B005FNK020_EBOK.prc` into `Internal Storage/Android/data/com.amazon.kindle/files/` or `/sdcard/android/data/com.amazon.kindle/files`
-
-This will override the
-[default Japanese-Japanese dictionary](https://kindle.amazon.com/work/daijisen-x5927-x8f9e-japanese-edition-ebook/B005FNK020/B005FNK020).
-
-Kindle iOS App
-------------------
-
-The steps for iOS App are [similar](https://learnoutlive.com/add-german-english-dictionary-to-kindle-on-your-ipad-or-iphone-ios/) the Android App above.  **Unfortunately the Kindle iOS App [seems to suffer from the same limitations regarding inflections](https://github.com/jmdict-kindle/jmdict-kindle/issues/15).**
-
-Pitch accent information
-====================
-
-The pitch accent information is encoded in the following way:
-* <ins>Underline</ins> for __Low__
-* No Formatting for __High__
-* ꜜ for a sudden __Drop__ in pitch
-* ° for a __Nasal__ sound
-* If no formatting whatsoever is present then we do not have pitch information for that particular entry
-
-Examples:
-* <ins>じ</ins>たい means L-H-H
-* <ins>ね</ins>が°ꜜ<ins>い</ins> means L-Hꜜ-L
-* <ins>ぜ</ins>んしん means L-H-H-H
-* <ins>ひ</ins>とꜜ means L-Hꜜ-(L) _[The (L) means the next sound after ひと will be low. E.g. ひとが (L-H-L)]_
-
-For more information see [Japanese pitch accent - Wikipedia](https://en.wikipedia.org/wiki/Japanese_pitch_accent)
-
-Building from source
-====================
-
-[![Build](https://github.com/jmdict-kindle/jmdict-kindle/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/jmdict-kindle/jmdict-kindle/actions/workflows/build.yml)
-
-Requirements:
-
-* Linux, or Windows with [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) (might also work on macOS with a few changes)
-
-  * On Windows, run all the commands below inside WSL 2. WSL 1 can't run the 32-bit `kindlegen` the build downloads.
-
-* Python 3.11 or later, with:
-
-  * [Pillow](http://pillow.readthedocs.io/en/latest/) 10.1 or later
-  * [htmlmin](https://htmlmin.readthedocs.io/en/latest/index.html); from PyPI, use the
-    [htmlmin2](https://pypi.org/project/htmlmin2/) fork, as the original fails on Python 3.13
-    and later (Debian's package is patched)
-
-  On Debian or Ubuntu, install them with `sudo apt install python3-pil python3-htmlmin`.
-  They are also declared in `pyproject.toml`, so `uv sync` sets up a virtual environment with them.
-
-Inside of the makefile you can change the max number of sentences per entry, compression, as well as which sentences to include:
-
-```makefile
-# The Kindle Publishing Guidelines recommend -c2 (huffdic compression),
-# but it is excruciatingly slow. That's why -c1 is selected by default.
-COMPRESSION ?= 1
-
-# Sets the max example sentences per entry (jmdict.mobi and combined.mobi).
-SENTENCES ?= 5
-
-# This flag determines whether only good and verified sentences are used in the
-# dictionary. Set it to TRUE if you only want those sentences.
-ONLY_CHECKED_SENTENCES ?= FALSE
-
-# If true adds pronunciations to entries.
-PRONUNCIATIONS ?= TRUE
-
-# If true adds additional information to entries.
-ADDITIONAL_INFO ?= TRUE
+```sh
+uv sync                 # environnement Python
+make test               # tests sur les extraits de tests/data, sans téléchargement
+make combined.opf       # génération Python seule (HTML, couverture, OPF)
+make combined.mobi      # génération puis compilation kindlegen (Linux)
 ```
 
-Build with make to create all 3 dictionaries:
+Les options du build (compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`.
+
+## Installer sur la Kindle
+
+1. Brancher la Kindle en USB. Les modèles récents se connectent en MTP et non comme un disque : sur macOS, il faut un client MTP.
+2. Copier `combined.mobi` dans le dossier `documents/dictionaries`.
+3. Débrancher, puis attendre la fin de l'indexation : les recherches ne sont fiables qu'ensuite.
+4. Dans _Paramètres > Langue et dictionnaires > Dictionnaires_, choisir le dictionnaire comme dictionnaire par défaut pour le japonais.
+
+## Mesures
+
+Les chiffres de couverture cités dans la documentation sont reproductibles avec les scripts du dossier [tools/](tools/), sur les fichiers téléchargés depuis leurs sources :
+
+```sh
+python3 tools/measure_coverage.py JMdict.gz JMnedict.xml.gz
+python3 tools/measure_jibiki.py JMdict.gz jibiki.fr_jpn_fra.xml.gz
+python3 tools/measure_wiktionnaire.py JMdict.gz kaikki.org-dictionary-Japonais.jsonl
 ```
-make
+
+## Synchroniser avec le projet d'origine
+
+Le dépôt distant `upstream` pointe sur jmdict-kindle. La branche `main` part de son commit `1b3b7f4` (version 3.0, 6 décembre 2026).
+
+```sh
+git fetch upstream
+git merge upstream/main
 ```
-or use any of the following commands to create a specific one:
-```
-make jmdict.mobi
-make jmnedict.mobi
-make combined.mobi
-```
 
-To check a dictionary on your device, `make sample.mobi` builds a short Japanese book. Copy it to the `documents` folder next to the dictionaries and open it: a note below each line says which words to look up and what the dictionary should show. On Linux, `tests/device/upload.sh jmdict` (or `jmnedict` or `combined`) copies the book and that dictionary to a Kindle connected over USB.
+## Licences
 
-Contributing
-============
+- **Données.** JMdict et JMnedict appartiennent à l'[EDRDG](https://www.edrdg.org/edrdg/licence.html) et sont distribués sous licence CC BY-SA 4.0. Le dictionnaire produit sera redistribué : il doit citer l'EDRDG et rester sous la même licence.
+- **Code.** Licence MIT (voir [LICENSE](LICENSE)), sauf `inflections.py`, sous GPL-2.0 ou ultérieure.
+- **Prononciation.** Les données d'accent de hauteur viennent de [nhk-pronunciation](https://github.com/javdejong/nhk-pronunciation) et de [kanjium](https://github.com/mifunetoshiro/kanjium).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report problems and send changes.
+## Crédits
 
-To do
-=====
-
-* Leverage more of the JMdict data:
-
-  * cross references
-* Add Furigana to example sentences
-* Create better covers
-
-
-Credits
-=======
-
-* Jim Breen and the [JMdict/EDICT project](http://www.edrdg.org/jmdict/j_jmdict.html) as well as the [ENAMDICT/JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html)
-* The [Tatoeba](https://tatoeba.org/) project
-* John Mettraux for his [EDICT2 Japanese-English Kindle dictionary](https://github.com/jmettraux/edict2-kindle)
-* Choplair-network for their [Nihongo conjugator](http://www.choplair.org/?Nihongo%20conjugator)
-* javdejong for the [pronunciation data and the parser](https://github.com/javdejong/nhk-pronunciation)
-* mifunetoshiro for the [additional pronunciation data](https://github.com/mifunetoshiro/kanjium/blob/main/data/source_files/raw/accents.txt)
-
-
-Alternatives
-============
-
-* [John Mettraux's EDICT2 Japanese-English Kindle dictionary](https://github.com/jmettraux/edict2-kindle)
-
-* [Amazon Kindle Store](https://www.amazon.com/s?k=japanese+english+dictionary&i=digital-text)
+- José Fonseca et les contributeurs de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), dont ce projet reprend le code.
+- Jim Breen et l'[EDRDG](https://www.edrdg.org/) pour JMdict et JMnedict, ainsi que les contributeurs des définitions françaises.
+- Le projet [Tatoeba](https://tatoeba.org/) pour les phrases d'exemple du dictionnaire anglais.
+- Choplair-network pour le [conjugueur Nihongo](http://www.choplair.org/?Nihongo%20conjugator), à l'origine de `inflections.py`.
+- javdejong et mifunetoshiro pour les données de prononciation.

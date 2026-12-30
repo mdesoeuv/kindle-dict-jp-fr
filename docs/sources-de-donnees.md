@@ -1,0 +1,66 @@
+# Sources de données
+
+La version 1 n'utilise que deux sources, toutes deux publiées par l'EDRDG : JMdict pour le vocabulaire et JMnedict pour les noms propres. Deux autres sources de définitions françaises ont été étudiées et ne sont pas retenues pour la version 1.
+
+| Source | Rôle | Décision |
+|---|---|---|
+| JMdict | Vocabulaire, définitions françaises et anglaises | Retenue |
+| JMnedict | Noms propres | Retenue |
+| Jibiki | Définitions françaises supplémentaires | Écartée ([étude](etudes/jibiki.md)) |
+| Wiktionnaire francophone | Définitions françaises supplémentaires | Reportée après la version 1 ([étude](etudes/wiktionnaire.md)) |
+
+Tous les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
+
+## JMdict
+
+Le fichier à utiliser est `JMdict.gz` (22 Mo), la version multilingue. Le projet d'origine télécharge `JMdict_e.gz`, qui ne contient que l'anglais.
+
+| Mesure | Valeur |
+|---|---|
+| Entrées | 219 590, toutes avec une définition anglaise |
+| Entrées avec une définition française | 15 336 (7,0 %) |
+| Sens français | 16 488 |
+| Entrées courantes (priorité `news1`, `ichi1`, `spec1` ou `gai1`) | 20 978 |
+| Entrées courantes avec une définition française | 11 411 (54,4 %) |
+
+La couverture française est donc faible sur l'ensemble, et moyenne sur le vocabulaire fréquent. C'est la contrainte principale du projet : la plupart des entrées s'afficheront en anglais.
+
+### Structure des définitions françaises
+
+Trois faits, vérifiés dans le fichier, conditionnent le code :
+
+- La langue d'une définition est portée par l'attribut `xml:lang` de l'élément `<gloss>`. Sans attribut, c'est de l'anglais. Le français porte le code `fre`.
+- Les définitions françaises sont dans des éléments `<sense>` séparés, placés après les sens anglais. Aucun sens ne mélange deux langues, et les sens français ne sont pas alignés un à un sur les sens anglais.
+- Aucun sens français ne porte de catégorie grammaticale (`<pos>`) ni de note d'usage (`<misc>`). Ces informations n'existent que sur les sens anglais de la même entrée.
+
+Exemple, l'entrée 猫 (ねこ), abrégée :
+
+```xml
+<sense><pos>&n;</pos><gloss>cat (esp. the domestic cat, Felis catus)</gloss><gloss>feline</gloss></sense>
+<sense><pos>&n;</pos><gloss>shamisen</gloss></sense>
+<sense><pos>&n;</pos><gloss>geisha</gloss></sense>
+<!-- trois autres sens anglais -->
+<sense><gloss xml:lang="fre">chat</gloss></sense>
+```
+
+L'exemple montre aussi la limite du français dans JMdict : six sens en anglais, un seul en français.
+
+## JMnedict
+
+Le fichier est `JMnedict.xml.gz` (12 Mo). Il contient 743 712 noms propres, répartis en 25 types (nom de famille, prénom, lieu, gare, entreprise, etc.).
+
+Il n'y a pas de définitions à traduire : chaque nom porte une lecture en kana, une romanisation et un type. Seuls les 25 libellés de type sont en anglais ; ils seront traduits dans `labels.py`.
+
+## Licences
+
+| Source | Licence | Obligation pour le dictionnaire produit |
+|---|---|---|
+| JMdict, JMnedict | CC BY-SA 4.0 ([licence EDRDG](https://www.edrdg.org/edrdg/licence.html)) | Citer l'EDRDG ; redistribuer sous la même licence |
+| Code de jmdict-kindle | MIT | Conserver la notice de copyright |
+| `inflections.py` | GPL-2.0 ou ultérieure | Conserver la licence du fichier |
+
+Le dictionnaire sera redistribué. La page d'introduction du fichier `.mobi` devra donc citer l'EDRDG et indiquer la licence.
+
+## Erreurs dans les définitions
+
+Une définition fausse ou manquante se corrige à la source, sur [JMdictDB](https://www.edrdg.org/jmwsgi/srchform.py). La correction arrive dans le dictionnaire au build suivant.

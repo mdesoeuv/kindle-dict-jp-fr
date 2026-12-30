@@ -1,0 +1,144 @@
+# Architecture
+
+Le projet produit un seul fichier, `combined.mobi` : un dictionnaire japonais-français pour Kindle e-ink. Il l'obtient en ajoutant un paramètre de langue à [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), sans réécrire de générateur.
+
+Ce document décrit la cible de la version 1. Rien n'en est encore développé : le code du dépôt est celui du projet d'origine (version 3.0, commit `1b3b7f4`).
+
+## Exigences
+
+- **Aucune traduction générée.** Chaque définition française vient telle quelle de JMdict.
+- **Noms propres.** Les noms de JMnedict sont dans le même fichier que le vocabulaire.
+- **Formes conjuguées.** Un verbe ou un adjectif fléchi renvoie à son entrée.
+- **Repli explicite.** Une entrée sans définition française affiche la définition anglaise, marquée comme telle, plutôt que de disparaître.
+
+Hors périmètre de la version 1 : les applications Kindle Android et iOS, la publication sur le Kindle Store, les phrases d'exemple, et toute source de définitions autre que JMdict (voir les études sur [Jibiki](etudes/jibiki.md) et le [Wiktionnaire](etudes/wiktionnaire.md)).
+
+## Code existant
+
+jmdict-kindle est un ensemble de scripts Python d'environ 1 900 lignes, piloté par un Makefile. Il transforme les fichiers XML de l'EDRDG en HTML indexé, puis appelle `kindlegen` pour produire le `.mobi`. Le fichier [AGENTS.md](../AGENTS.md) en donne la description détaillée, en anglais.
+
+La langue de sortie n'est paramétrée nulle part. Elle est fixée dans chaque fichier marqué « Oui » ci-dessous.
+
+| Fichier | Rôle | Dépend de la langue |
+|---|---|---|
+| `Makefile` | Télécharge les données et `kindlegen`, enchaîne les étapes | Oui : télécharge `JMdict_e.gz` |
+| `jmdict.py` | Analyse XML (`JMdictParser`, `JMnedictParser`), options, point d'entrée | Oui : l'attribut `xml:lang` est ignoré ; titres en anglais |
+| `dictionary.py` | Modèle (`Entry`, `Sense`, `Ortho`), écriture du HTML et du fichier OPF | Oui : `DictionaryOutLanguage` vaut `en`, libellé « Examples: » |
+| `inflections.py` | Calcule les formes fléchies à partir de la catégorie grammaticale | Non |
+| `pronunciation.py`, `pronunciation/` | Accent de hauteur | Non |
+| `kana.py` | Détection des hiragana et katakana | Non |
+| `exampleSentences.py` | Phrases Tatoeba, en paires japonais-anglais | Oui : la traduction est toujours anglaise |
+| `cover.py` | Image de couverture | Titre seulement |
+| `*-Frontmatter.html` | Pages d'introduction du dictionnaire | Oui : texte anglais |
+| `tests/` | Tests unitaires, fichiers de référence (`tests/golden`), livre d'essai pour l'appareil | Données anglaises seulement |
+
+Quatre comportements du code existant sont à conserver :
+
+- **Flexions calculées à l'analyse.** `parse_entry` réunit les catégories grammaticales de tous les sens, puis appelle `inflect` pour chaque graphie. Le résultat est écrit en balises `idx:iform`.
+- **Dictionnaire combiné.** Avec l'option `-d c`, les entrées de JMdict et de JMnedict sont réunies dans un seul fichier, le vocabulaire avant les noms.
+- **Filtrage des graphies rares.** Une graphie non courante est retirée si elle est aussi la graphie courante d'une autre entrée.
+- **Tests de référence.** `tests/test_golden.py` compare la sortie complète à des fichiers enregistrés, ce qui détecte toute modification involontaire.
+
+## Principe : la langue devient un paramètre
+
+Le fork ajoute un paramètre de langue au lieu de remplacer l'anglais. Avec `--lang eng`, la sortie reste identique à celle du projet d'origine. Les tests de référence existants restent donc valides, et les fusions depuis le projet d'origine restent simples.
+
+```mermaid
+flowchart LR
+    A[JMdict.gz] --> B[Analyse XML<br/>sens anglais et français]
+    B --> C[Flexions<br/>depuis les sens anglais]
+    C --> D[Sélection des sens<br/>select_senses]
+    N[JMnedict.xml.gz] --> E[Analyse XML<br/>noms propres]
+    D --> F[Écriture HTML et OPF]
+    E --> F
+    L[labels.py<br/>libellés français] --> F
+    F --> G[kindlegen]
+    G --> H[combined.mobi]
+    D --> R[Rapport de couverture<br/>contrôle de fidélité]
+```
+
+Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni par les flexions ni par la sélection des sens.
+
+## Règle de sélection des sens
+
+1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict sont écartées dès la lecture.
+2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
+3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois en tête d'entrée.
+4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]`.
+
+L'option `--english` règle le sort de l'anglais quand le français existe :
+
+- `fallback` (valeur par défaut) le masque ;
+- `always` l'ajoute après le français, toujours marqué `[en]`. Ce mode compense le fait que le français ne couvre pas toujours tous les sens d'un mot.
+
+Rendu attendu pour 食べる, dont JMdict donne deux sens anglais et un sens français. La mise en forme exacte sera fixée à la réalisation ; les définitions sont celles du fichier source.
+
+| Mode | Rendu |
+|---|---|
+| `fallback` | **食べる** (たべる) _v1, vt_ — manger |
+| `always` | **食べる** (たべる) _v1, vt_ — manger · `[en]` to eat · `[en]` to live on (e.g. a salary); to live off; to subsist on |
+
+Une entrée sans français, comme 食道, donne dans les deux modes : **食道** (しょくどう) _n_ — `[en]` esophagus; oesophagus; gullet.
+
+## Modifications par fichier
+
+| Fichier | Modification |
+|---|---|
+| `Makefile` | Variables `LANG ?= fre` et `ENGLISH ?= fallback` ; cible `JMdict.gz` à la place de `JMdict_e.gz` ; `SENTENCES ?= 0` |
+| `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang` et `--english` ; titres pris dans `labels.py` |
+| `dictionary.py` | Champ `lang` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et le marqueur `[en]` |
+| `labels.py` (nouveau) | Textes fixes en français : titres, les 25 types de nom de JMnedict |
+| `coverage.py` (nouveau) | Compte les entrées affichées en français, en anglais, et les noms ; écrit le rapport à chaque build |
+| `Combined-Frontmatter.fr.html` (nouveau) | Introduction en français, attribution EDRDG et licence, légende du marqueur `[en]` et des codes grammaticaux |
+| `tests/` | Extrait multilingue de JMdict, fichiers de référence français, tests unitaires de `select_senses` |
+| `inflections.py`, `pronunciation.py`, `kana.py`, `cover.py` | Aucune |
+
+`labels.py` est le seul texte français qui ne vient pas de l'EDRDG. Il ne contient que des libellés d'interface, pas de définitions : l'exigence « aucune traduction générée » porte sur les définitions.
+
+Les codes grammaticaux (`n`, `v5r`, `adj-i`) restent ceux de JMdict. Les notes d'usage (`misc`, `s_inf`) sont du texte anglais attaché aux sens anglais ; elles ne sont affichées qu'avec eux.
+
+Les phrases d'exemple sont désactivées dans la version 1 : l'index Tatoeba utilisé par le projet d'origine relie chaque phrase japonaise à une traduction anglaise seulement.
+
+## Build
+
+Le build se fait en deux temps, parce que le binaire `kindlegen` téléchargé par le Makefile est un exécutable Linux i386, qui ne tourne pas sur un Mac Apple Silicon.
+
+1. `make JMdict.gz JMnedict.xml.gz` télécharge les deux sources depuis www.edrdg.org (34 Mo au total).
+2. `python3 jmdict.py -d c --lang fre -p -i` produit `combined.opf`, un fichier HTML par syllabe initiale, la couverture et le rapport de couverture.
+3. `kindlegen combined.opf -c1` compile le tout en `combined.mobi`.
+4. `make test` lance les tests ; `make sample.mobi` construit le livre d'essai pour l'appareil.
+
+| Environnement | Usage | État |
+|---|---|---|
+| macOS arm64, Python 3.15, uv | Étapes 1, 2 et 4 | Disponible |
+| GitHub Actions, Ubuntu | Étape 3, comme le fait déjà le workflow `build.yml` | À activer une fois le dépôt publié sur GitHub |
+| Docker, image `linux/386` | Étape 3 en local | Docker est installé ; l'exécution de `kindlegen` en émulation reste à vérifier |
+| Kindle Previewer 3 pour macOS | Étape 3 en local, avec le `kindlegen` qu'il embarque | Non installé ; compatibilité à vérifier |
+
+## Contraintes Kindle
+
+La Kindle ne déconjugue rien à partir du dictionnaire : elle cherche le texte sélectionné dans son index. Tout ce qui doit être trouvé doit donc figurer dans l'index, graphie par graphie et forme par forme.
+
+- **Langues déclarées.** Le fichier OPF déclare `DictionaryInLanguage` à `ja` et `DictionaryOutLanguage` à `fr`. La Kindle propose alors le dictionnaire pour les livres en japonais.
+- **Un dictionnaire par défaut par langue.** D'où le fichier combiné : avec deux fichiers, la recherche d'un nom propre demanderait de changer de dictionnaire à la main.
+- **Flexions.** Chaque graphie est une balise `idx:orth`, chaque forme fléchie une balise `idx:iform`. Ce mécanisme n'existe que sur les Kindle e-ink.
+- **Firmware 5.20 et suivants.** D'après le [ticket 35](https://github.com/jmdict-kindle/jmdict-kindle/issues/35) du projet d'origine, une sélection manuelle contenant des kana ne trouve plus rien, quel que soit le dictionnaire. L'appui long trouve les formes du dictionnaire, et les formes conjuguées seulement quand l'analyseur de la Kindle les découpe bien. Aucun contournement n'est connu côté dictionnaire.
+- **Taille.** `kindlegen` refuse un livre de plus de 325 Mio de texte environ. Le dictionnaire combiné anglais en fait 163 Mio avec les phrases d'exemple ; la version française, sans phrases, sera plus petite.
+- **Compression.** `-c1` par défaut. `-c2` donne un fichier plus petit, mais la compilation est beaucoup plus lente.
+- **Installation.** Le fichier se copie dans `documents/dictionaries`. Les Kindle récentes se connectent en MTP : sur macOS il faut un client MTP, et le script `tests/device/upload.sh` ne fonctionne que sous Linux.
+
+## Vérification
+
+La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, chaque définition française affichée existe dans JMdict, et les recherches aboutissent sur l'appareil.
+
+| Niveau | Contrôle | Critère de réussite |
+|---|---|---|
+| Non-régression | `make test` avec `--lang eng` | Les fichiers de référence existants passent sans mise à jour |
+| Sélection des sens | Tests unitaires de `select_senses` : entrée avec et sans français, modes `fallback` et `always` | Les quatre cas donnent le rendu décrit plus haut |
+| Flexions | Test sur un verbe ayant des sens français | Les balises `idx:iform` sont identiques à celles de la version anglaise |
+| Fidélité | Contrôle automatique sur le build complet : chaque définition non marquée `[en]` se retrouve à l'identique dans un `<gloss xml:lang="fre">` de la même entrée | Zéro écart |
+| Couverture | Rapport de `coverage.py` | 15 336 entrées en français sur les données du 30 décembre 2026, moins celles retirées par le filtrage des graphies rares |
+| Référence française | Fichiers `tests/golden/combined-fr.*`, relus à la main à leur création | Tout changement ultérieur apparaît dans le diff |
+| Appareil | Livre d'essai `sample.mobi` adapté, ouvert sur la Paperwhite | Un mot courant, un verbe conjugué, un mot sans français et un nom propre donnent chacun le résultat attendu, dans les limites du firmware |
+
+Le contrôle de fidélité est la garantie directe de l'exigence « pas de mots inventés » : il échoue si une définition française affichée ne vient pas du fichier source.

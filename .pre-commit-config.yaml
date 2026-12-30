@@ -19,6 +19,8 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
+        # The French documentation: codespell only knows English.
+        exclude: ^(README\.md|docs/)
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:
