@@ -62,10 +62,26 @@ CASES = [
     ("combined.opf", lambda output: opf_text(output, "combined")),
 ]
 
+# The French dictionary is the combined one.
+FRENCH_CASES = [
+    ("combined-fr.html", lambda output: entries_text(output, "combined")),
+    ("combined-fr.opf", lambda output: opf_text(output, "combined")),
+]
+
 
 @pytest.mark.parametrize("name,generate", CASES, ids=[name for name, _ in CASES])
 def test_golden(output, request, name, generate):
-    actual = generate(output)
+    check(request, name, generate(output))
+
+
+@pytest.mark.parametrize(
+    "name,generate", FRENCH_CASES, ids=[name for name, _ in FRENCH_CASES]
+)
+def test_golden_french(output_french, request, name, generate):
+    check(request, name, generate(output_french))
+
+
+def check(request, name, actual):
     path = os.path.join(GOLDEN, name)
     if request.config.getoption("--update-golden"):
         os.makedirs(GOLDEN, exist_ok=True)

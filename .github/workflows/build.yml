@@ -99,16 +99,14 @@ jobs:
       uses: actions/cache@v6
       with:
         path: |
-          JMdict_e.gz
+          JMdict.gz
           JMnedict.xml.gz
-          sentences.tar.bz2
-          jpn_indices.tar.bz2
           cache/kindlegen_linux_2.6_i386_v2_9.tar.gz
         key: downloads-${{ runner.os }}-${{ steps.download-cache-key.outputs.period }}
         restore-keys: downloads-${{ runner.os }}-
     - name: refresh-downloads
       if: ${{ steps.download-cache.outputs.cache-hit != 'true' }}
-      run: make -B JMdict_e.gz JMnedict.xml.gz sentences.tar.bz2 jpn_indices.tar.bz2
+      run: make -B JMdict.gz JMnedict.xml.gz
     - name: make
       run: make
       env:

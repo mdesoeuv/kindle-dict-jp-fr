@@ -2,7 +2,7 @@
 
 Le projet produit un seul fichier, `combined.mobi` : un dictionnaire japonais-français pour Kindle e-ink. Il l'obtient en ajoutant un paramètre de langue à [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), sans réécrire de générateur.
 
-Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions et la sélection des sens (étapes 2 et 3 de la [feuille de route](feuille-de-route.md)) sont réalisées.
+Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions, la sélection des sens et la sortie française (étapes 2, 3 et 4 de la [feuille de route](feuille-de-route.md)) sont réalisées ; le rapport de couverture et le contrôle de fidélité ne le sont pas encore.
 
 ## Exigences
 
@@ -63,9 +63,9 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 
 1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict, et les sens vides, sont écartés dès la lecture.
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
-3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens.
+3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
 4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]` et suivi, comme dans le projet d'origine, de ses propres catégories et notes.
-5. Les noms de JMnedict, qui n'existent qu'en anglais, ne passent pas par cette sélection et ne portent pas de marqueur.
+5. Les noms de JMnedict ne passent pas par cette sélection et ne portent pas de marqueur : ils n'ont pas de définition, seulement une transcription et un type, dont le libellé est en français.
 
 L'option `--english` règle le sort de l'anglais quand le français existe :
 
@@ -76,10 +76,12 @@ Rendu de 食べる, dont JMdict donne deux sens anglais et un sens français, un
 
 | Mode | Rendu |
 |---|---|
-| `fallback` | **たべる【食べる;喰べる】**<br>_v1,vt_ manger |
-| `always` | **たべる【食べる;喰べる】**<br>_v1,vt_ manger<br>[en] _v1,vt_ to eat<br>[en] _v1,vt_ to live on (e.g. a salary); to live off; to subsist on |
+| `fallback` | **たべる【食べる;喰べる】**<br>_v1, vt_ manger |
+| `always` | **たべる【食べる;喰べる】**<br>_v1, vt_ manger<br>[en] _v1, vt_ to eat<br>[en] _v1, vt_ to live on (e.g. a salary); to live off; to subsist on |
 
 Une entrée sans français, comme 食道, donne dans les deux modes : **しょくどう【食道】**, puis [en] _n_ esophagus; oesophagus; gullet.
+
+Les deux sens anglais de 下さる portent les notes « honorific or respectful (sonkeigo) language » et « word usually written using kana alone ». Son sens français les reçoit donc, avec leur libellé français : _v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana_ donner (hum.). Sur les données du 30 décembre 2026, 1 237 des 15 336 entrées en français affichent ainsi au moins une note. 1 106 autres ont des notes sur une partie de leurs sens anglais seulement : elles ne sont visibles qu'avec `--english always`.
 
 ## Modifications par fichier
 
@@ -88,15 +90,17 @@ Une entrée sans français, comme 食道, donne dans les deux modes : **しょ�
 | `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= fallback` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
 | `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang` et `--english` ; titres pris dans `labels.py` |
 | `dictionary.py` | Champ `lang` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et le marqueur `[en]` |
-| `labels.py` (nouveau) | Textes fixes en français : titres, les 25 types de nom de JMnedict |
+| `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict |
 | `coverage.py` (nouveau) | Compte les entrées affichées en français, en anglais, et les noms ; écrit le rapport à chaque build |
 | `Combined-Frontmatter.fr.html` (nouveau) | Introduction en français, attribution EDRDG et licence, légende du marqueur `[en]` et des codes grammaticaux |
 | `tests/` | Extrait multilingue de JMdict, fichiers de référence français, tests unitaires de `select_senses` |
 | `inflections.py`, `pronunciation.py`, `kana.py`, `cover.py` | Aucune |
 
-`labels.py` est le seul texte français qui ne vient pas de l'EDRDG. Il ne contient que des libellés d'interface, pas de définitions : l'exigence « aucune traduction générée » porte sur les définitions.
+`labels.py` et l'introduction sont les seuls textes français qui ne viennent pas de l'EDRDG. Ils ne contiennent que des libellés d'interface, pas de définitions : l'exigence « aucune traduction générée » porte sur les définitions. Un type ou une note sans libellé (ajouté à JMdict après coup, par exemple) garde son texte anglais, et le build l'annonce par un avertissement.
 
-Les codes grammaticaux (`n`, `v5r`, `adj-i`) restent ceux de JMdict. Les notes d'usage (`misc`, `s_inf`) sont du texte anglais attaché aux sens anglais ; elles ne sont affichées qu'avec eux.
+Les codes grammaticaux (`n`, `v5r`, `adj-i`) et les codes de dialecte (`ksb`) restent ceux de JMdict ; l'introduction en donne la légende. Les notes d'usage (`misc`) forment une liste fermée : elles sont affichées avec leur libellé français, y compris devant les sens anglais marqués `[en]`. Les précisions libres (`s_inf`, entre 《 》) sont du texte anglais attaché à un sens anglais ; elles ne sont affichées qu'avec lui. Dans la sortie française, les catégories et les notes sont séparées par une virgule et une espace, parce que les libellés contiennent des espaces.
+
+Le titre du dictionnaire est court et commence par le sens de traduction : « JP-FR JMdict + JMnedict ». Les listes de la Kindle tronquent les titres longs. La couverture porte « JP-FR » en grand et « JMdict + JMnedict » en dessous ; elle est dessinée avec la police fournie avec Pillow, qui n'a aucune lettre accentuée, donc ses textes n'en ont pas. Le titre en toutes lettres, « Dictionnaire japonais-français JMdict et noms propres japonais JMnedict », est en tête de l'introduction.
 
 Les phrases d'exemple sont désactivées dans la version 1 : l'index Tatoeba utilisé par le projet d'origine relie chaque phrase japonaise à une traduction anglaise seulement.
 

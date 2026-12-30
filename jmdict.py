@@ -45,6 +45,7 @@ from dictionary import (
 from exampleSentences import ExampleSentences
 from inflections import InflectionError, inflect
 from kana import is_kana, is_katakana
+from labels import OUT_LANGUAGE, frontmatter, misc_label, name_type_label, titles
 from pronunciation import Pronunciation
 
 XML_ELEMENT_START, XML_ELEMENT_END, XML_CHARACTER_DATA, XML_EOF = range(4)
@@ -247,6 +248,8 @@ class JMdictParser(XmlParser):
         # The senses in other languages are dropped. The English ones are
         # always kept, as only they have the POS and the usage notes.
         self.langs = {"eng", lang}
+        # The language of the labels of the usage notes and name types.
+        self.lang = lang
 
     def parse(self):
         entries = []
@@ -384,6 +387,8 @@ class JMdictParser(XmlParser):
                     )
             elif self.token.name_or_data == "misc":
                 misc = self.element_character_data("misc")
+                if self.lang != "eng":
+                    misc = misc_label(self.lang, self.tokenizer.entities[misc], misc)
                 misc_info.append(misc)
             elif self.token.name_or_data == "s_inf":
                 info = self.element_character_data("s_inf")
@@ -465,7 +470,7 @@ class JMnedictParser(JMdictParser):
                 pos = self.element_character_data("name_type")
                 # revert back to entity
                 pos = self.tokenizer.entities[pos]
-                posses.append(pos)
+                posses.append(name_type_label(self.lang, pos))
             elif self.token.name_or_data == "trans_det":
                 gloss = self.element_character_data("trans_det")
                 glosses.append(gloss)
@@ -548,6 +553,7 @@ def get_args(argv=None):
     arg_parser.add_argument(
         "--lang",
         default="eng",
+        choices=sorted(OUT_LANGUAGE),
         metavar="code",
         help="Language of the glosses, as a JMdict xml:lang code (fre for French). The English glosses are kept too. Default is eng",
     )
@@ -631,53 +637,72 @@ def main(argv=None):
 
     if args.dictionary.create_jmdict:
         sys.stderr.write("Creating files for JMdict...\n")
+        title, cover_name, cover_title = titles(
+            args.lang, "jmdict", "JMdict Japanese-English Dictionary", "JMdict"
+        )
         write_index(
             jmdict_entries,
             "jmdict",
-            "JMdict Japanese-English Dictionary",
+            title,
             sys.stdout,
             default_index=VOCAB_INDEX,
             add_entry_info=args.info,
             output_dir=args.output_dir,
             date=jmdict_date,
-            cover_name="JMdict",
+            cover_name=cover_name,
+            cover_title=cover_title,
+            frontmatter=frontmatter(args.lang, "jmdict"),
             lang=args.lang,
             english=args.english,
         )
 
     if args.dictionary.create_jmnedict or args.dictionary.create_combined:
         sys.stderr.write(f"Parsing {args.jmnedict}...\n")
-        parser = JMnedictParser(args.jmnedict, args.max_entries)
+        parser = JMnedictParser(args.jmnedict, args.max_entries, args.lang)
         jmnedict_entries = parser.parse()
         jmnedict_date = parser.tokenizer.created
         sys.stderr.write(f"Created {len(jmnedict_entries)} entries\n")
 
     if args.dictionary.create_jmnedict:
         sys.stderr.write("Creating files for JMnedict...\n")
+        title, cover_name, cover_title = titles(
+            args.lang, "jmnedict", "JMnedict Japanese Names", "JMnedict"
+        )
         write_index(
             jmnedict_entries,
             "jmnedict",
-            "JMnedict Japanese Names",
+            title,
             sys.stdout,
             default_index=NAME_INDEX,
             add_entry_info=args.info,
             output_dir=args.output_dir,
             date=jmnedict_date,
-            cover_name="JMnedict",
+            cover_name=cover_name,
+            cover_title=cover_title,
+            frontmatter=frontmatter(args.lang, "jmnedict"),
+            lang=args.lang,
         )
 
     if args.dictionary.create_combined:
         sys.stderr.write("Creating files for combined dictionary\n")
+        title, cover_name, cover_title = titles(
+            args.lang,
+            "combined",
+            "JMdict Japanese-English Dictionary and JMnedict Japanese Names",
+            "JMdict and JMnedict",
+        )
         write_index(
             jmdict_entries + jmnedict_entries,
             "combined",
-            "JMdict Japanese-English Dictionary and JMnedict Japanese Names",
+            title,
             sys.stdout,
             default_index=None,
             add_entry_info=args.info,
             output_dir=args.output_dir,
             date=max(filter(None, [jmdict_date, jmnedict_date]), default=None),
-            cover_name="JMdict and JMnedict",
+            cover_name=cover_name,
+            cover_title=cover_title,
+            frontmatter=frontmatter(args.lang, "combined"),
             lang=args.lang,
             english=args.english,
         )

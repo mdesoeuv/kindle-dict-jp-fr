@@ -2,11 +2,11 @@
 
 Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherche des noms propres et des formes conjuguées. C'est un fork de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), qui produit le même dictionnaire en japonais-anglais.
 
-> **État du projet (30 décembre 2026) : la version française n'est pas encore développée.** Le dépôt contient le code d'origine, inchangé, et la documentation du projet. En l'état, `make` construit toujours les dictionnaires japonais-anglais. Les étapes prévues sont dans la [feuille de route](docs/feuille-de-route.md).
+> **État du projet (30 décembre 2026) : la génération du dictionnaire français fonctionne, mais le fichier n'a encore été ni compilé ni essayé sur une Kindle.** `make combined.opf` produit le dictionnaire japonais-français ; il reste le contrôle automatique de fidélité, la compilation avec `kindlegen` et l'essai sur l'appareil. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
 
 ## Ce que fera la version 1
 
-- **Aucune traduction inventée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html). Il n'y a ni traduction automatique ni définition produite par un modèle, et un contrôle automatique le vérifie à chaque build.
+- **Aucune traduction inventée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html). Il n'y a ni traduction automatique ni définition produite par un modèle, et un contrôle automatique le vérifiera à chaque build (étape 5). Seuls les libellés (types de nom, notes d'usage) et la page d'introduction sont écrits en français, dans `labels.py` et `Combined-Frontmatter.fr.html`.
 - **Repli sur l'anglais, signalé.** JMdict n'a une définition française que pour 7,0 % de ses entrées (54,4 % des mots courants). Les autres entrées affichent la définition anglaise, précédée du marqueur `[en]`.
 - **Noms propres.** Les 743 712 noms de [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) sont dans le même fichier que le vocabulaire, pour qu'un nom rencontré dans un livre donne sa lecture sans changer de dictionnaire.
 - **Formes conjuguées.** Un verbe ou un adjectif fléchi renvoie à son entrée, comme dans le projet d'origine.
@@ -35,7 +35,7 @@ Deux limites sont connues avant tout essai :
 
 ## Construire le dictionnaire
 
-Aujourd'hui, ces commandes construisent les dictionnaires japonais-anglais du projet d'origine.
+Ces commandes construisent le dictionnaire japonais-français. Avec `GLOSS_LANG=eng SENTENCES=5`, elles construisent les dictionnaires japonais-anglais du projet d'origine.
 
 Prérequis :
 
@@ -50,7 +50,7 @@ make combined.opf       # génération Python seule (HTML, couverture, OPF)
 make combined.mobi      # génération puis compilation kindlegen (Linux)
 ```
 
-Les options du build (compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`.
+Les options du build (langue des définitions, anglais affiché ou non à côté du français, compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`. Par exemple, `make combined.opf ENGLISH=always` affiche aussi les sens anglais des entrées qui ont une définition française.
 
 ## Installer sur la Kindle
 

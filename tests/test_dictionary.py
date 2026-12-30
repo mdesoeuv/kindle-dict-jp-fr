@@ -11,6 +11,7 @@ from dictionary import (
     Sense,
     entry_pos,
     select_senses,
+    shared_notes,
     sort_function,
 )
 
@@ -77,3 +78,15 @@ def test_entry_pos():
     # From the English senses, each once, in order of first appearance.
     senses = [EAT, Sense(["n", "vt"], [], ["x"], [], []), MANGER]
     assert entry_pos(senses) == ["v1", "vt", "n"]
+
+
+def test_shared_notes():
+    senses = [
+        Sense(["v5aru"], ["ksb"], ["to give"], ["honorific", "kana"], []),
+        Sense(["v5aru"], ["ksb"], ["to do for"], ["kana", "archaic"], []),
+        Sense([], [], ["donner"], [], [], "fre"),
+    ]
+    # Only what every English sense has, in the order of the first one.
+    assert shared_notes(senses) == ["ksb", "kana"]
+    assert shared_notes(senses[:1]) == ["ksb", "honorific", "kana"]
+    assert shared_notes(senses[2:]) == []

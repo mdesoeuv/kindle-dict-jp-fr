@@ -19,9 +19,10 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
-        # The French documentation and the excerpt of JMdict with all
-        # languages: codespell only knows English.
-        exclude: ^(README\.md|docs/|tests/data/JMdict\.xml$)
+        # The French documentation, labels, front matter and golden files,
+        # and the excerpt of JMdict with all languages: codespell only knows
+        # English.
+        exclude: ^(README\.md|docs/|labels\.py$|.*\.fr\.html$|tests/golden/combined-fr\.|tests/data/JMdict\.xml$)
         # A French gloss in the tests.
         args: [--ignore-words-list=manger]
   - repo: https://github.com/rhysd/actionlint

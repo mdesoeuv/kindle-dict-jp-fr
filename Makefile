@@ -2,8 +2,19 @@
 # but it is excruciatingly slow. That's why -c1 is selected by default.
 COMPRESSION ?= 1
 
+# The language of the definitions, as a JMdict xml:lang code: fre for French,
+# eng for the English dictionaries of jmdict-kindle. It can't be called LANG,
+# which is the locale.
+GLOSS_LANG ?= fre
+
+# When to show the English senses in another language, marked [en]: only for
+# the entries with no sense in that language (fallback), or after those
+# senses too (always).
+ENGLISH ?= fallback
+
 # Sets the max example sentences per entry (jmdict.mobi and combined.mobi).
-SENTENCES ?= 5
+# None by default: the Tatoeba sentences are translated into English.
+SENTENCES ?= 0
 
 # This flag determines whether only good and verified sentences are used in the
 # dictionary. Set it to TRUE if you only want those sentences.
@@ -41,6 +52,26 @@ endif
 SENTENCE_FLAGS = -s $(SENTENCES)
 ifneq ($(ONLY_CHECKED_SENTENCES), TRUE)
 	SENTENCE_FLAGS += -a
+endif
+
+# The Tatoeba downloads are only needed for the sentences.
+ifneq ($(SENTENCES), 0)
+	SENTENCE_FILES = sentences.tar.bz2 jpn_indices.tar.bz2
+endif
+
+# The English-only JMdict, or the one with all languages.
+ifeq ($(GLOSS_LANG), eng)
+	JMDICT = JMdict_e.gz
+else
+	JMDICT = JMdict.gz
+	FLAGS += --lang $(GLOSS_LANG) --english $(ENGLISH)
+endif
+
+# The front matter of the combined dictionary, as in labels.py.
+ifeq ($(GLOSS_LANG), fre)
+	COMBINED_FRONTMATTER = Combined-Frontmatter.fr.html
+else
+	COMBINED_FRONTMATTER = Combined-Frontmatter.html
 endif
 
 PYTHON3 ?= python3
@@ -82,7 +113,7 @@ sentences.tar.bz2:
 jpn_indices.tar.bz2:
 	$(call download,$(TATOEBA_URL)/$@)
 
-jmdict.opf: JMdict_e.gz sentences.tar.bz2 jpn_indices.tar.bz2 style.css JMdict-frontmatter.html
+jmdict.opf: $(JMDICT) $(SENTENCE_FILES) style.css JMdict-frontmatter.html
 	$(PYTHON3) jmdict.py $(SENTENCE_FLAGS) -d j $(FLAGS)
 
 jmnedict.opf: JMnedict.xml.gz style.css JMnedict-Frontmatter.html
@@ -97,7 +128,7 @@ jmnedict.opf: JMnedict.xml.gz style.css JMnedict-Frontmatter.html
 # pronunciations, additional info and unchecked sentences, and had at most 2
 # sentences per entry, for size reasons that no longer apply (see commits
 # b72a48c, 52429ea and 8dfb7be, and PR #7).
-combined.opf: JMdict_e.gz JMnedict.xml.gz sentences.tar.bz2 jpn_indices.tar.bz2 style.css Combined-Frontmatter.html
+combined.opf: $(JMDICT) JMnedict.xml.gz $(SENTENCE_FILES) style.css $(COMBINED_FRONTMATTER)
 	$(PYTHON3) jmdict.py $(SENTENCE_FLAGS) -d c $(FLAGS)
 
 %.mobi: %.opf kindlegen

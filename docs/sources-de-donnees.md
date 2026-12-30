@@ -48,9 +48,9 @@ L'exemple montre aussi la limite du français dans JMdict : six sens en anglais,
 
 ## JMnedict
 
-Le fichier est `JMnedict.xml.gz` (12 Mo). Il contient 743 712 noms propres, répartis en 25 types (nom de famille, prénom, lieu, gare, entreprise, etc.).
+Le fichier est `JMnedict.xml.gz` (12 Mo). Il contient 743 712 noms propres, répartis en 25 types (nom de famille, prénom, lieu, gare, entreprise, etc.). Le fichier en déclare 26 : le type « autre » (`oth`) n'est porté par aucun nom.
 
-Il n'y a pas de définitions à traduire : chaque nom porte une lecture en kana, une romanisation et un type. Seuls les 25 libellés de type sont en anglais ; ils seront traduits dans `labels.py`.
+Il n'y a pas de définitions à traduire : chaque nom porte une lecture en kana, une romanisation et un type. Seuls les libellés de type sont en anglais ; les 26 sont traduits dans `labels.py`.
 
 ## Licences
 

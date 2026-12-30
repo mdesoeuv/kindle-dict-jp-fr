@@ -2,8 +2,10 @@
 
 import os
 import re
+from html import unescape
 
 import pytest
+from conftest import ROOT
 from test_smoke import entries, find_entry
 
 
@@ -21,7 +23,7 @@ def test_multilingual_source_in_english(output, output_multilingual):
 def senses(entry):
     """The senses of an entry, as text without the tags."""
     return [
-        re.sub(r"<[^>]+>|\s+(?= )", "", li).strip()
+        unescape(re.sub(r"<[^>]+>|\s+(?= )", "", li)).strip()
         for li in re.findall(r"<li>(.*?)</li>", entry, re.DOTALL)
     ]
 
@@ -29,13 +31,13 @@ def senses(entry):
 @pytest.mark.parametrize(
     "fixture,taberu",
     [
-        ("output_french", ["v1,vt manger"]),
+        ("output_french", ["v1, vt manger"]),
         (
             "output_french_always",
             [
-                "v1,vt manger",
-                "[en] v1,vt to eat",
-                "[en] v1,vt to live on (e.g. a salary); to live off; to subsist on",
+                "v1, vt manger",
+                "[en] v1, vt to eat",
+                "[en] v1, vt to live on (e.g. a salary); to live off; to subsist on",
             ],
         ),
     ],
@@ -49,8 +51,34 @@ def test_french(request, fixture, taberu):
     assert senses(find_entry(combined, "食道")) == [
         "[en] n esophagus; oesophagus; gullet"
     ]
-    # The names are in English only, and not marked.
-    assert senses(find_entry(combined, "田中")) == ["surname,place Tanaka"]
+    # The names are not marked, and their types have French labels.
+    assert senses(find_entry(combined, "田中")) == ["nom de famille, lieu Tanaka"]
+
+
+def test_french_notes(output_french, output_french_always):
+    # Both English senses of 下さる are honorific and usually in kana, so
+    # the French sense is too. The notes have French labels.
+    notes = "v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana"
+    assert senses(find_entry(entries(output_french, "combined"), "下さる")) == [
+        f"{notes} donner (hum.)"
+    ]
+    always = senses(find_entry(entries(output_french_always, "combined"), "下さる"))
+    assert always[0] == f"{notes} donner (hum.)"
+    assert always[1].startswith(f"[en] {notes} to give;")
+
+
+def test_french_opf(output, output_french):
+    opf = (output_french / "combined.opf").read_text(encoding="utf-8")
+    assert "<DictionaryOutLanguage>fr</DictionaryOutLanguage>" in opf
+    assert "<h2>JP-FR JMdict + JMnedict</h2>" in opf
+    # The front matter is a file of the repository.
+    [frontmatter] = re.findall(r'id="frontmatter" href="([^"]+)"', opf)
+    assert frontmatter == "Combined-Frontmatter.fr.html"
+    assert os.path.exists(os.path.join(ROOT, frontmatter))
+    # Another title, so another identifier than the English dictionary.
+    english = (output / "combined.opf").read_text(encoding="utf-8")
+    uid = r'<dc:Identifier id="uid">(\w+)<'
+    assert re.search(uid, opf).group(1) != re.search(uid, english).group(1)
 
 
 @pytest.mark.parametrize("fixture", ["output_french", "output_french_always"])

@@ -81,11 +81,16 @@ def output_multilingual(tmp_path_factory):
     return build(tmp_path_factory.mktemp("multilingual"), "JMdict.gz")
 
 
+# The French dictionaries have no example sentences: those of Tatoeba are
+# translated into English.
+FRENCH = ("--lang", "fre", "-s", "0")
+
+
 @pytest.fixture(scope="session")
 def output_french(tmp_path_factory):
     """The three dictionaries in French, with the English senses only for
-    the entries with no French sense."""
-    return build(tmp_path_factory.mktemp("french"), "JMdict.gz", "--lang", "fre")
+    the entries with no French sense, and no example sentences."""
+    return build(tmp_path_factory.mktemp("french"), "JMdict.gz", *FRENCH)
 
 
 @pytest.fixture(scope="session")
@@ -94,8 +99,7 @@ def output_french_always(tmp_path_factory):
     return build(
         tmp_path_factory.mktemp("french-always"),
         "JMdict.gz",
-        "--lang",
-        "fre",
+        *FRENCH,
         "--english",
         "always",
     )

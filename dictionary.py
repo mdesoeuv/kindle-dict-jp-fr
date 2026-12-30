@@ -32,6 +32,7 @@ import htmlmin
 
 from cover import createCover
 from kana import is_kana
+from labels import OUT_LANGUAGE, TAG_SEPARATOR
 from pronunciation import format_pronunciations
 
 NAME_ENTRY, VOCAB_ENTRY = range(2)
@@ -71,6 +72,21 @@ def entry_pos(senses):
             for pos in sense.pos:
                 posses[pos] = None
     return list(posses)
+
+
+def shared_notes(senses):
+    """The dialects and usage notes that all the English senses have, in
+    the order of the first one. The senses in another language have none,
+    and are not aligned with the English ones: only a note on every
+    English sense is sure to apply to them."""
+    english = [sense for sense in senses if sense.lang == "eng"]
+    if not english:
+        return []
+    return [
+        note
+        for note in english[0].dial + english[0].misc
+        if all(note in sense.dial + sense.misc for sense in english)
+    ]
 
 
 def select_senses(senses, lang, english="fallback"):
@@ -188,6 +204,8 @@ def write_index(
     cover_name=None,
     lang="eng",
     english="fallback",
+    frontmatter=None,
+    cover_title=None,
 ):
     # http://www.mobipocket.com/dev/article.asp?basefolder=prcgen&file=indexing.htm
     # http://kindlegen.s3.amazonaws.com/AmazonKindlePublishingGuidelines.pdf
@@ -195,6 +213,8 @@ def write_index(
 
     # Sort entries alphabetically
     entries.sort(key=sort_function)
+
+    tag_separator = TAG_SEPARATOR.get(lang, ",")
 
     prev_section = None
     dictionary_file_name = dictionary_name.replace(" ", "_")
@@ -279,10 +299,10 @@ def write_index(
         head_pos = []
         if mark_english:
             senses = select_senses(senses, lang, english)
-            # The senses in lang have no POS: show those of the English
-            # senses once, on the first sense.
+            # The senses in lang have no POS and no notes: show those of
+            # the English senses once, on the first sense.
             if senses[0].lang == lang:
-                head_pos = entry_pos(entry.senses)
+                head_pos = entry_pos(entry.senses) + shared_notes(entry.senses)
 
         if len(senses) > 0:
             stream.write(" <ul>\n")
@@ -294,7 +314,7 @@ def write_index(
                 if i == 0:
                     tags = head_pos + tags
                 if tags:
-                    stream.write(f"      <i>{escape(','.join(tags))}</i>\n")
+                    stream.write(f"      <i>{escape(tag_separator.join(tags))}</i>\n")
                 stream.write(f"      {escape('; '.join(sense.gloss), quote=False)}")
                 if len(sense.s_inf) > 0 and add_entry_info:
                     stream.write("<br>\n")
@@ -347,7 +367,7 @@ def write_index(
     # create cover
     createCover(
         cover_name or dictionary_name,
-        title,
+        cover_title or title,
         dictionary_file_name,
         768,
         1024,
@@ -401,7 +421,9 @@ def write_index(
         stream.write("    <x-metadata>\n")
         stream.write('      <output encoding="UTF-8" flatten-dynamic-dir="yes"/>\n')
         stream.write("      <DictionaryInLanguage>ja</DictionaryInLanguage>\n")
-        stream.write("      <DictionaryOutLanguage>en</DictionaryOutLanguage>\n")
+        stream.write(
+            f"      <DictionaryOutLanguage>{OUT_LANGUAGE[lang]}</DictionaryOutLanguage>\n"
+        )
         # The index that opens first on lookup, named by the entries' name
         # attribute.
         if default_index == VOCAB_INDEX:
@@ -415,8 +437,10 @@ def write_index(
             f'    <item id="cover" href="{dictionary_file_name}-cover.jpg" media-type="image/jpeg" properties="cover-image"/>\n'
         )
         stream.write('    <item id="css" href="style.css" media-type="text/css"/>\n')
+        if frontmatter is None:
+            frontmatter = f"{dictionary_file_name}-frontmatter.html"
         stream.write(
-            f'    <item id="frontmatter" href="{dictionary_file_name}-frontmatter.html" media-type="text/x-oeb1-document"/>\n'
+            f'    <item id="frontmatter" href="{frontmatter}" media-type="text/x-oeb1-document"/>\n'
         )
         for i in range(len(sections)):
             section = sections[i]
