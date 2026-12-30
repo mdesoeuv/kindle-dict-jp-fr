@@ -1,0 +1,4909 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Rev 1.09
+        Added the g_type attribute
+-->
+<!-- Rev 1.08
+        Delete <info> and <example> elements. (The <example> element was
+        later restored.)
+-->
+<!-- Rev 1.07
+        Revised POS tags for the adjectives
+-->
+<!-- Rev 1.06
+        Dropped the "*" from the end of the entry element.
+        Dropped the g_lang attribute in favour of xml:lang
+        Dropped the <lang> element and replaced it with <lsource> at the
+        sense level.
+        Moved <dial> from the entry level to the sense level.
+        Changed "info*" to "info?".
+-->
+<!-- Rev 1.05
+        Changed the <gram> element name to <pos>
+        Added the g_gend attribute
+        moved the s_inf element
+-->
+<!-- Rev 1.04
+        Changes:
+        Rename the project  "JMdict" and add the g_lang attribute to the
+        <gloss> entity - 08 May 1999
+        Moved the <gram>, <field> and <misc> elements down to be in the
+        <sense> region, as suggested by Chris Czeyka. I have also tidied up
+        some of the "*" as he suggested.  - 27 May 2000
+        Added the re_nokanji element - Sep 2003.
+     -->
+<!DOCTYPE JMdict [
+<!ELEMENT JMdict (entry*)>
+<!--                                                                   -->
+<!ELEMENT entry (ent_seq, k_ele*, r_ele+, sense+)>
+        <!-- Entries consist of kanji elements, reading elements,
+        general information and sense elements. Each entry must have at
+        least one reading element and one sense element. Others are optional.
+        -->
+<!ELEMENT ent_seq (#PCDATA)>
+        <!-- A unique numeric sequence number for each entry
+        -->
+<!ELEMENT k_ele (keb, ke_inf*, ke_pri*)>
+        <!-- The kanji element, or in its absence, the reading element, is
+        the defining component of each entry.
+        The overwhelming majority of entries will have a single kanji
+        element associated with a word in Japanese. Where there are
+        multiple kanji elements within an entry, they will be orthographical
+        variants of the same word, either using variations in okurigana, or
+        alternative and equivalent kanji. Common "mis-spellings" may be
+        included, provided they are associated with appropriate information
+        fields. Synonyms are not included; they may be indicated in the
+        cross-reference field associated with the sense element.
+        -->
+<!ELEMENT keb (#PCDATA)>
+        <!-- This element will contain a word or short phrase in Japanese
+        which is written using at least one non-kana character (usually kanji,
+        but can be other characters). The valid characters are
+        kanji, kana, related characters such as chouon and kurikaeshi, and
+        in exceptional cases, letters from other alphabets.
+        -->
+<!ELEMENT ke_inf (#PCDATA)>
+        <!-- This is a coded information field related specifically to the
+        orthography of the keb, and will typically indicate some unusual
+        aspect, such as okurigana irregularity.
+        -->
+<!ELEMENT ke_pri (#PCDATA)>
+        <!-- This and the equivalent re_pri field are provided to record
+        information about the relative priority of the entry,  and consist
+        of codes indicating the word appears in various references which
+        can be taken as an indication of the frequency with which the word
+        is used. This field is intended for use either by applications which
+        want to concentrate on entries of  a particular priority, or to
+        generate subset files.
+        The current values in this field are:
+        - news1/2: appears in the "wordfreq" file compiled by Alexandre Girardi
+        from the Mainichi Shimbun. (See the Monash ftp archive for a copy.)
+        Words in the first 12,000 in that file are marked "news1" and words
+        in the second 12,000 are marked "news2".
+        - ichi1/2: appears in the "Ichimango goi bunruishuu", Senmon Kyouiku
+        Publishing, Tokyo, 1998.  (The entries marked "ichi2" were
+        demoted from ichi1 because they were observed to have low
+        frequencies in the WWW and newspapers.)
+        - spec1 and spec2: a small number of words use this marker when they
+        are detected as being common, but are not included in other lists.
+        - gai1/2: common loanwords, based on the wordfreq file.
+        - nfxx: this is an indicator of frequency-of-use ranking in the
+        wordfreq file. "xx" is the number of the set of 500 words in which
+        the entry can be found, with "01" assigned to the first 500, "02"
+        to the second, and so on. (The entries with news1, ichi1, spec1, spec2
+        and gai1 values are marked with a "(P)" in the EDICT and EDICT2
+        files.)
+
+        The reason both the kanji and reading elements are tagged is because
+        on occasions a priority is only associated with a particular
+        kanji/reading pair.
+        -->
+<!--                                                                   -->
+<!ELEMENT r_ele (reb, re_nokanji?, re_restr*, re_inf*, re_pri*)>
+        <!-- The reading element typically contains the valid readings
+        of the word(s) in the kanji element using modern kanadzukai.
+        Where there are multiple reading elements, they will typically be
+        alternative readings of the kanji element. In the absence of a
+        kanji element, i.e. in the case of a word or phrase written
+        entirely in kana, these elements will define the entry.
+        -->
+<!ELEMENT reb (#PCDATA)>
+        <!-- this element content is restricted to kana and related
+        characters such as chouon and kurikaeshi. Kana usage will be
+        consistent between the keb and reb elements; e.g. if the keb
+        contains katakana, so too will the reb.
+        -->
+<!ELEMENT re_nokanji (#PCDATA)>
+        <!-- This element, which will usually have a null value, indicates
+        that the reb, while associated with the keb, cannot be regarded
+        as a true reading of the kanji. It is typically used for words
+        such as foreign place names, gairaigo which can be in kanji or
+        katakana, etc.
+        -->
+<!ELEMENT re_restr (#PCDATA)>
+        <!-- This element is used to indicate when the reading only applies
+        to a subset of the keb elements in the entry. In its absence, all
+        readings apply to all kanji elements. The contents of this element
+        must exactly match those of one of the keb elements.
+        -->
+<!ELEMENT re_inf (#PCDATA)>
+        <!-- General coded information pertaining to the specific reading.
+        Typically it will be used to indicate some unusual aspect of
+        the reading. -->
+<!ELEMENT re_pri (#PCDATA)>
+        <!-- See the comment on ke_pri above. -->
+<!--                                                                   -->
+<!ELEMENT sense (stagk*, stagr*, pos*, xref*, ant*, field*, misc*, s_inf*, lsource*, dial*, gloss*, example*)>
+        <!-- The sense element will record the translational equivalent
+        of the Japanese word, plus other related information. Where there
+        are several distinctly different meanings of the word, multiple
+        sense elements will be employed.
+        -->
+<!ELEMENT stagk (#PCDATA)>
+<!ELEMENT stagr (#PCDATA)>
+        <!-- These elements, if present, indicate that the sense is restricted
+        to the lexeme represented by the keb and/or reb. -->
+<!ELEMENT xref (#PCDATA)*>
+        <!-- This element is used to indicate a cross-reference to another
+        entry with a similar or related meaning or sense. The content of
+        this element is typically a keb or reb element in another entry. In some
+        cases a keb will be followed by a reb and/or a sense number to provide
+        a precise target for the cross-reference. Where this happens, a JIS
+        "centre-dot" (0x2126) is placed between the components of the
+        cross-reference. The target keb or reb must not contain a centre-dot.
+        -->
+<!ELEMENT ant (#PCDATA)*>
+        <!-- This element is used to indicate another entry which is an
+        antonym of the current entry/sense. The content of this element
+        must exactly match that of a keb or reb element in another entry.
+        -->
+<!ELEMENT pos (#PCDATA)>
+        <!-- Part-of-speech information about the entry/sense. Should use
+        appropriate entity codes. In general where there are multiple senses
+        in an entry, the part-of-speech of an earlier sense will apply to
+        later senses unless there is a new part-of-speech indicated.
+        -->
+<!ELEMENT field (#PCDATA)>
+        <!-- Information about the field of application of the entry/sense.
+        When absent, general application is implied. Entity coding for
+        specific fields of application. -->
+<!ELEMENT misc (#PCDATA)>
+        <!-- This element is used for other relevant information about
+        the entry/sense. As with part-of-speech, information will usually
+        apply to several senses.
+        -->
+<!ELEMENT lsource (#PCDATA)>
+        <!-- This element records the information about the source
+        language(s) of a loan-word/gairaigo. If the source language is other
+        than English, the language is indicated by the xml:lang attribute.
+        The element value (if any) is the source word or phrase.
+        -->
+<!ATTLIST lsource xml:lang CDATA "eng">
+        <!-- The xml:lang attribute defines the language(s) from which
+        a loanword is drawn.  It will be coded using the three-letter language
+        code from the ISO 639-2 standard. When absent, the value "eng" (i.e.
+        English) is the default value. The bibliographic (B) codes are used. -->
+<!ATTLIST lsource ls_type CDATA #IMPLIED>
+        <!-- The ls_type attribute indicates whether the lsource element
+        fully or partially describes the source word or phrase of the
+        loanword. If absent, it will have the implied value of "full".
+        Otherwise it will contain "part".  -->
+<!ATTLIST lsource ls_wasei CDATA #IMPLIED>
+        <!-- The ls_wasei attribute indicates that the Japanese word
+        has been constructed from words in the source language, and
+        not from an actual phrase in that language. Most commonly used to
+        indicate "waseieigo". -->
+<!ELEMENT dial (#PCDATA)>
+        <!-- For words specifically associated with regional dialects in
+        Japanese, the entity code for that dialect, e.g. ksb for Kansaiben.
+        -->
+<!ELEMENT gloss (#PCDATA | pri)*>
+        <!-- Within each sense will be one or more "glosses", i.e.
+        target-language words or phrases which are equivalents to the
+        Japanese word. This element would normally be present, however it
+        may be omitted in entries which are purely for a cross-reference.
+        -->
+<!ATTLIST gloss xml:lang CDATA "eng">
+        <!-- The xml:lang attribute defines the target language of the
+        gloss. It will be coded using the three-letter language code from
+        the ISO 639 standard. When absent, the value "eng" (i.e. English)
+        is the default value. -->
+<!ATTLIST gloss g_gend CDATA #IMPLIED>
+        <!-- The g_gend attribute defines the gender of the gloss (typically
+        a noun in the target language. When absent, the gender is either
+        not relevant or has yet to be provided.
+        -->
+<!ATTLIST gloss g_type CDATA #IMPLIED>
+        <!-- The g_type attribute specifies that the gloss is of a particular
+        type, e.g. "lit" (literal), "fig" (figurative), "expl" (explanation).
+        -->
+<!ELEMENT pri (#PCDATA)>
+        <!-- These elements highlight particular target-language words which
+        are strongly associated with the Japanese word. The purpose is to
+        establish a set of target-language words which can effectively be
+        used as head-words in a reverse target-language/Japanese relationship.
+        -->
+<!ELEMENT s_inf (#PCDATA)>
+        <!-- The sense-information elements provided for additional
+        information to be recorded about a sense. Typical usage would
+        be to indicate such things as level of currency of a sense, the
+        regional variations, etc.
+        -->
+<!ELEMENT example (ex_srce,ex_text,ex_sent+)>
+    <!-- The example elements contain a Japanese sentence using the term
+    associated with the entry, and one or more translations of that sentence.
+    Within the element, the ex_srce element will indicate the source of the
+    sentences (typically the sequence number in the Tatoeba Project), the
+    ex_text element will contain the form of the term in the Japanese
+    sentence, and the ex_sent elements contain the example sentences.
+    -->
+<!ELEMENT ex_srce (#PCDATA)>
+<!ELEMENT ex_text (#PCDATA)>
+<!ELEMENT ex_sent (#PCDATA)>
+<!ATTLIST ex_sent xml:lang CDATA "eng">
+<!ATTLIST ex_srce exsrc_type CDATA #IMPLIED>
+<!-- The following entity codes are used for common elements within the
+various information fields.
+-->
+<!-- <dial> (dialect) entities -->
+<!ENTITY bra "Brazilian">
+<!ENTITY hob "Hokkaido-ben">
+<!ENTITY ksb "Kansai-ben">
+<!ENTITY ktb "Kantou-ben">
+<!ENTITY kyb "Kyoto-ben">
+<!ENTITY kyu "Kyuushuu-ben">
+<!ENTITY nab "Nagano-ben">
+<!ENTITY osb "Osaka-ben">
+<!ENTITY rkb "Ryuukyuu-ben">
+<!ENTITY thb "Touhoku-ben">
+<!ENTITY tsb "Tosa-ben">
+<!ENTITY tsug "Tsugaru-ben">
+<!-- <field> entities -->
+<!ENTITY agric "agriculture">
+<!ENTITY anat "anatomy">
+<!ENTITY archeol "archeology">
+<!ENTITY archit "architecture">
+<!ENTITY art "art, aesthetics">
+<!ENTITY astron "astronomy">
+<!ENTITY audvid "audiovisual">
+<!ENTITY aviat "aviation">
+<!ENTITY baseb "baseball">
+<!ENTITY biochem "biochemistry">
+<!ENTITY biol "biology">
+<!ENTITY bot "botany">
+<!ENTITY boxing "boxing">
+<!ENTITY Buddh "Buddhism">
+<!ENTITY bus "business">
+<!ENTITY cards "card games">
+<!ENTITY chem "chemistry">
+<!ENTITY chmyth "Chinese mythology">
+<!ENTITY Christn "Christianity">
+<!ENTITY civeng "civil engineering">
+<!ENTITY cloth "clothing">
+<!ENTITY comp "computing">
+<!ENTITY cryst "crystallography">
+<!ENTITY dent "dentistry">
+<!ENTITY ecol "ecology">
+<!ENTITY econ "economics">
+<!ENTITY elec "electricity, elec. eng.">
+<!ENTITY electr "electronics">
+<!ENTITY embryo "embryology">
+<!ENTITY engr "engineering">
+<!ENTITY ent "entomology">
+<!ENTITY figskt "figure skating">
+<!ENTITY film "film">
+<!ENTITY finc "finance">
+<!ENTITY fish "fishing">
+<!ENTITY food "food, cooking">
+<!ENTITY gardn "gardening, horticulture">
+<!ENTITY genet "genetics">
+<!ENTITY geogr "geography">
+<!ENTITY geol "geology">
+<!ENTITY geom "geometry">
+<!ENTITY go "go (game)">
+<!ENTITY golf "golf">
+<!ENTITY gramm "grammar">
+<!ENTITY grmyth "Greek mythology">
+<!ENTITY hanaf "hanafuda">
+<!ENTITY horse "horse racing">
+<!ENTITY internet "Internet">
+<!ENTITY jpmyth "Japanese mythology">
+<!ENTITY kabuki "kabuki">
+<!ENTITY law "law">
+<!ENTITY ling "linguistics">
+<!ENTITY logic "logic">
+<!ENTITY MA "martial arts">
+<!ENTITY mahj "mahjong">
+<!ENTITY manga "manga">
+<!ENTITY math "mathematics">
+<!ENTITY mech "mechanical engineering">
+<!ENTITY med "medicine">
+<!ENTITY met "meteorology">
+<!ENTITY mil "military">
+<!ENTITY min "mineralogy">
+<!ENTITY mining "mining">
+<!ENTITY motor "motorsport">
+<!ENTITY music "music">
+<!ENTITY noh "noh">
+<!ENTITY ornith "ornithology">
+<!ENTITY paleo "paleontology">
+<!ENTITY pathol "pathology">
+<!ENTITY pharm "pharmacology">
+<!ENTITY phil "philosophy">
+<!ENTITY photo "photography">
+<!ENTITY physics "physics">
+<!ENTITY physiol "physiology">
+<!ENTITY politics "politics">
+<!ENTITY print "printing">
+<!ENTITY prowres "professional wrestling">
+<!ENTITY psy "psychiatry">
+<!ENTITY psyanal "psychoanalysis">
+<!ENTITY psych "psychology">
+<!ENTITY rail "railway">
+<!ENTITY rommyth "Roman mythology">
+<!ENTITY Shinto "Shinto">
+<!ENTITY shogi "shogi">
+<!ENTITY ski "skiing">
+<!ENTITY sports "sports">
+<!ENTITY stat "statistics">
+<!ENTITY stockm "stock market">
+<!ENTITY sumo "sumo">
+<!ENTITY surg "surgery">
+<!ENTITY telec "telecommunications">
+<!ENTITY tradem "trademark">
+<!ENTITY tv "television">
+<!ENTITY vet "veterinary terms">
+<!ENTITY vidg "video games">
+<!ENTITY zool "zoology">
+<!-- <ke_inf> (kanji info) entities -->
+<!ENTITY ateji "ateji (phonetic) reading">
+<!ENTITY ik "word containing irregular kana usage">
+<!ENTITY iK "word containing irregular kanji usage">
+<!ENTITY io "irregular okurigana usage">
+<!ENTITY oK "word containing out-dated kanji or kanji usage">
+<!ENTITY rK "rarely used kanji form">
+<!ENTITY sK "search-only kanji form">
+<!-- <misc> (miscellaneous) entities -->
+<!ENTITY abbr "abbreviation">
+<!ENTITY arch "archaic">
+<!ENTITY char "character">
+<!ENTITY chn "children's language">
+<!ENTITY col "colloquial">
+<!ENTITY company "company name">
+<!ENTITY creat "creature">
+<!ENTITY dated "dated term">
+<!ENTITY dei "deity">
+<!ENTITY derog "derogatory">
+<!ENTITY doc "document">
+<!ENTITY euph "euphemistic">
+<!ENTITY ev "event">
+<!ENTITY fam "familiar language">
+<!ENTITY fem "female term or language">
+<!ENTITY fict "fiction">
+<!ENTITY form "formal or literary term">
+<!ENTITY given "given name or forename, gender not specified">
+<!ENTITY group "group">
+<!ENTITY hist "historical term">
+<!ENTITY hon "honorific or respectful (sonkeigo) language">
+<!ENTITY hum "humble (kenjougo) language">
+<!ENTITY id "idiomatic expression">
+<!ENTITY joc "jocular, humorous term">
+<!ENTITY leg "legend">
+<!ENTITY m-sl "manga slang">
+<!ENTITY male "male term or language">
+<!ENTITY myth "mythology">
+<!ENTITY net-sl "Internet slang">
+<!ENTITY obj "object">
+<!ENTITY obs "obsolete term">
+<!ENTITY on-mim "onomatopoeic or mimetic word">
+<!ENTITY organization "organization name">
+<!ENTITY oth "other">
+<!ENTITY person "full name of a particular person">
+<!ENTITY place "place name">
+<!ENTITY poet "poetical term">
+<!ENTITY pol "polite (teineigo) language">
+<!ENTITY product "product name">
+<!ENTITY proverb "proverb">
+<!ENTITY quote "quotation">
+<!ENTITY rare "rare term">
+<!ENTITY relig "religion">
+<!ENTITY sens "sensitive">
+<!ENTITY serv "service">
+<!ENTITY ship "ship name">
+<!ENTITY sl "slang">
+<!ENTITY station "railway station">
+<!ENTITY surname "family or surname">
+<!ENTITY uk "word usually written using kana alone">
+<!ENTITY unclass "unclassified name">
+<!ENTITY vulg "vulgar expression or word">
+<!ENTITY work "work of art, literature, music, etc. name">
+<!ENTITY X "rude or X-rated term (not displayed in educational software)">
+<!ENTITY yoji "yojijukugo">
+<!-- <pos> (part-of-speech) entities -->
+<!ENTITY adj-f "noun or verb acting prenominally">
+<!ENTITY adj-i "adjective (keiyoushi)">
+<!ENTITY adj-ix "adjective (keiyoushi) - yoi/ii class">
+<!ENTITY adj-kari "'kari' adjective (archaic)">
+<!ENTITY adj-ku "'ku' adjective (archaic)">
+<!ENTITY adj-na "adjectival nouns or quasi-adjectives (keiyodoshi)">
+<!ENTITY adj-nari "archaic/formal form of na-adjective">
+<!ENTITY adj-no "nouns which may take the genitive case particle 'no'">
+<!ENTITY adj-pn "pre-noun adjectival (rentaishi)">
+<!ENTITY adj-shiku "'shiku' adjective (archaic)">
+<!ENTITY adj-t "'taru' adjective">
+<!ENTITY adv "adverb (fukushi)">
+<!ENTITY adv-to "adverb taking the 'to' particle">
+<!ENTITY aux "auxiliary">
+<!ENTITY aux-adj "auxiliary adjective">
+<!ENTITY aux-v "auxiliary verb">
+<!ENTITY conj "conjunction">
+<!ENTITY cop "copula">
+<!ENTITY ctr "counter">
+<!ENTITY exp "expressions (phrases, clauses, etc.)">
+<!ENTITY int "interjection (kandoushi)">
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY n-adv "adverbial noun (fukushitekimeishi)">
+<!ENTITY n-pr "proper noun">
+<!ENTITY n-pref "noun, used as a prefix">
+<!ENTITY n-suf "noun, used as a suffix">
+<!ENTITY n-t "noun (temporal) (jisoumeishi)">
+<!ENTITY num "numeric">
+<!ENTITY pn "pronoun">
+<!ENTITY pref "prefix">
+<!ENTITY prt "particle">
+<!ENTITY suf "suffix">
+<!ENTITY unc "unclassified">
+<!ENTITY v-unspec "verb unspecified">
+<!ENTITY v1 "Ichidan verb">
+<!ENTITY v1-s "Ichidan verb - kureru special class">
+<!ENTITY v2a-s "Nidan verb with 'u' ending (archaic)">
+<!ENTITY v2b-k "Nidan verb (upper class) with 'bu' ending (archaic)">
+<!ENTITY v2b-s "Nidan verb (lower class) with 'bu' ending (archaic)">
+<!ENTITY v2d-k "Nidan verb (upper class) with 'dzu' ending (archaic)">
+<!ENTITY v2d-s "Nidan verb (lower class) with 'dzu' ending (archaic)">
+<!ENTITY v2g-k "Nidan verb (upper class) with 'gu' ending (archaic)">
+<!ENTITY v2g-s "Nidan verb (lower class) with 'gu' ending (archaic)">
+<!ENTITY v2h-k "Nidan verb (upper class) with 'hu/fu' ending (archaic)">
+<!ENTITY v2h-s "Nidan verb (lower class) with 'hu/fu' ending (archaic)">
+<!ENTITY v2k-k "Nidan verb (upper class) with 'ku' ending (archaic)">
+<!ENTITY v2k-s "Nidan verb (lower class) with 'ku' ending (archaic)">
+<!ENTITY v2m-k "Nidan verb (upper class) with 'mu' ending (archaic)">
+<!ENTITY v2m-s "Nidan verb (lower class) with 'mu' ending (archaic)">
+<!ENTITY v2n-s "Nidan verb (lower class) with 'nu' ending (archaic)">
+<!ENTITY v2r-k "Nidan verb (upper class) with 'ru' ending (archaic)">
+<!ENTITY v2r-s "Nidan verb (lower class) with 'ru' ending (archaic)">
+<!ENTITY v2s-s "Nidan verb (lower class) with 'su' ending (archaic)">
+<!ENTITY v2t-k "Nidan verb (upper class) with 'tsu' ending (archaic)">
+<!ENTITY v2t-s "Nidan verb (lower class) with 'tsu' ending (archaic)">
+<!ENTITY v2w-s "Nidan verb (lower class) with 'u' ending and 'we' conjugation (archaic)">
+<!ENTITY v2y-k "Nidan verb (upper class) with 'yu' ending (archaic)">
+<!ENTITY v2y-s "Nidan verb (lower class) with 'yu' ending (archaic)">
+<!ENTITY v2z-s "Nidan verb (lower class) with 'zu' ending (archaic)">
+<!ENTITY v4b "Yodan verb with 'bu' ending (archaic)">
+<!ENTITY v4g "Yodan verb with 'gu' ending (archaic)">
+<!ENTITY v4h "Yodan verb with 'hu/fu' ending (archaic)">
+<!ENTITY v4k "Yodan verb with 'ku' ending (archaic)">
+<!ENTITY v4m "Yodan verb with 'mu' ending (archaic)">
+<!ENTITY v4n "Yodan verb with 'nu' ending (archaic)">
+<!ENTITY v4r "Yodan verb with 'ru' ending (archaic)">
+<!ENTITY v4s "Yodan verb with 'su' ending (archaic)">
+<!ENTITY v4t "Yodan verb with 'tsu' ending (archaic)">
+<!ENTITY v5aru "Godan verb - -aru special class">
+<!ENTITY v5b "Godan verb with 'bu' ending">
+<!ENTITY v5g "Godan verb with 'gu' ending">
+<!ENTITY v5k "Godan verb with 'ku' ending">
+<!ENTITY v5k-s "Godan verb - Iku/Yuku special class">
+<!ENTITY v5m "Godan verb with 'mu' ending">
+<!ENTITY v5n "Godan verb with 'nu' ending">
+<!ENTITY v5r "Godan verb with 'ru' ending">
+<!ENTITY v5r-i "Godan verb with 'ru' ending (irregular verb)">
+<!ENTITY v5s "Godan verb with 'su' ending">
+<!ENTITY v5t "Godan verb with 'tsu' ending">
+<!ENTITY v5u "Godan verb with 'u' ending">
+<!ENTITY v5u-s "Godan verb with 'u' ending (special class)">
+<!ENTITY v5uru "Godan verb - Uru old class verb (old form of Eru)">
+<!ENTITY vi "intransitive verb">
+<!ENTITY vk "Kuru verb - special class">
+<!ENTITY vn "irregular nu verb">
+<!ENTITY vr "irregular ru verb, plain form ends with -ri">
+<!ENTITY vs "noun or participle which takes the aux. verb suru">
+<!ENTITY vs-c "su verb - precursor to the modern suru">
+<!ENTITY vs-i "suru verb - included">
+<!ENTITY vs-s "suru verb - special class">
+<!ENTITY vt "transitive verb">
+<!ENTITY vz "Ichidan verb - zuru verb (alternative form of -jiru verbs)">
+<!-- <re_inf> (reading info) entities -->
+<!ENTITY gikun "gikun (meaning as reading) or jukujikun (special kanji reading)">
+<!ENTITY ik "word containing irregular kana usage">
+<!ENTITY ok "out-dated or obsolete kana usage">
+<!ENTITY rk "rarely used kana form">
+<!ENTITY sk "search-only kana form">
+]>
+<!-- JMdict created: 2026-12-30 -->
+<JMdict>
+<entry>
+<ent_seq>1000940</ent_seq>
+<k_ele>
+<keb>居らっしゃる</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>いらっしゃる</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&v5aru;</pos>
+<pos>&vi;</pos>
+<misc>&hon;</misc>
+<gloss>to come</gloss>
+<gloss>to go</gloss>
+<gloss>to be (somewhere)</gloss>
+</sense>
+<sense>
+<pos>&v5aru;</pos>
+<pos>&aux-v;</pos>
+<misc>&hon;</misc>
+<s_inf>after a -te form, or the particle "de"</s_inf>
+<gloss>to be (doing)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">être</gloss>
+<gloss xml:lang="fre">aller</gloss>
+<gloss xml:lang="fre">venir</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1053350</ent_seq>
+<r_ele>
+<reb>コンピュータ</reb>
+<re_pri>gai1</re_pri>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<r_ele>
+<reb>コンピューター</reb>
+<re_pri>gai1</re_pri>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>computer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">computer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">ordinateur</gloss>
+<gloss xml:lang="fre">ordinateur</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Computer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">компьютер</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">računalnik</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">computadora (eng: computer)</gloss>
+<gloss xml:lang="spa">ordenador</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">dator</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1080510</ent_seq>
+<r_ele>
+<reb>テレビ</reb>
+<re_pri>gai1</re_pri>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<xref>テレビジョン</xref>
+<misc>&abbr;</misc>
+<gloss>television</gloss>
+<gloss>TV</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<gloss>TV program</gloss>
+<gloss>TV programme</gloss>
+<gloss>TV broadcast</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">televisie</gloss>
+<gloss xml:lang="dut">{inform.} tv</gloss>
+<gloss xml:lang="dut">teevee</gloss>
+<gloss xml:lang="dut">{meton.} beeldbuis</gloss>
+<gloss xml:lang="dut">kijkbuis</gloss>
+<gloss xml:lang="dut">buis</gloss>
+<gloss xml:lang="dut">scherm</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">televisietoestel</gloss>
+<gloss xml:lang="dut">televisieapparaat</gloss>
+<gloss xml:lang="dut">televisieontvanger</gloss>
+<gloss xml:lang="dut">tv-toestel</gloss>
+<gloss xml:lang="dut">teeveetoestel</gloss>
+<gloss xml:lang="dut">{meton.} toestel</gloss>
+<gloss xml:lang="dut">{inform.} kijkkast</gloss>
+<gloss xml:lang="dut">kastje</gloss>
+<gloss xml:lang="dut">kassie</gloss>
+<gloss xml:lang="dut">kijkdoos</gloss>
+<gloss xml:lang="dut">{scherts.} kwelbuis</gloss>
+<gloss xml:lang="dut">verrekijk</gloss>
+<gloss xml:lang="dut">{sarcastisch} treurbuis</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">TV</gloss>
+<gloss xml:lang="fre">télé</gloss>
+<gloss xml:lang="fre">télévision</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Fernsehen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Fernseher</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">televízió</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">((сокр. англ.) television) (разг.)</gloss>
+<gloss xml:lang="rus">1) телевидение</gloss>
+<gloss xml:lang="rus">2) телевизор</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">televizija</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">televisión</gloss>
+<gloss xml:lang="spa">TV</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">TV</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1150450</ent_seq>
+<k_ele>
+<keb>愛する</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf11</ke_pri>
+</k_ele>
+<r_ele>
+<reb>あいする</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf11</re_pri>
+</r_ele>
+<sense>
+<pos>&vs-s;</pos>
+<pos>&vt;</pos>
+<gloss>to love</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">houden van</gloss>
+<gloss xml:lang="dut">beminnen</gloss>
+<gloss xml:lang="dut">liefhebben</gloss>
+<gloss xml:lang="dut">liefde toedragen</gloss>
+<gloss xml:lang="dut">graag mogen</gloss>
+<gloss xml:lang="dut">{lit.t.} minnen</gloss>
+<gloss xml:lang="dut">{lit.t.} lieven</gloss>
+<gloss xml:lang="dut">{attr.} liefhebbend</gloss>
+<gloss xml:lang="dut">{attr.} dierbaar</gloss>
+<gloss xml:lang="dut">{attr.} geliefd</gloss>
+<gloss xml:lang="dut">{attr.} lief</gloss>
+<gloss xml:lang="dut">{attr.} bemind</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">être amoureux</gloss>
+<gloss xml:lang="fre">adorer</gloss>
+<gloss xml:lang="fre">aimer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">jmdn. lieben</gloss>
+<gloss xml:lang="ger">jmdn. gern haben</gloss>
+<gloss xml:lang="ger">jmdm. geneigt sein</gloss>
+<gloss xml:lang="ger">an jmdm. Gefallen finden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">élvezetet talál vmiben</gloss>
+<gloss xml:lang="hun">szerelmes vkibe</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">любить; (как опред.) любимый</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">amar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">älska</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1157170</ent_seq>
+<k_ele>
+<keb>為る</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>する</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>to do</gloss>
+<gloss>to carry out</gloss>
+<gloss>to perform</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>to cause to become</gloss>
+<gloss>to make (into)</gloss>
+<gloss>to turn (into)</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>to serve as</gloss>
+<gloss>to act as</gloss>
+<gloss>to work as</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>to wear (clothes, a facial expression, etc.)</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<s_inf>as 〜にする,〜とする</s_inf>
+<gloss>to judge as being</gloss>
+<gloss>to view as being</gloss>
+<gloss>to think of as</gloss>
+<gloss>to treat as</gloss>
+<gloss>to use as</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<s_inf>as 〜にする</s_inf>
+<gloss>to decide on</gloss>
+<gloss>to choose</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<s_inf>as 〜がする</s_inf>
+<gloss>to be sensed (of a smell, noise, etc.)</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to be (in a state, condition, etc.)</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to be worth</gloss>
+<gloss>to cost</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to pass (of time)</gloss>
+<gloss>to elapse</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vt;</pos>
+<misc>&uk;</misc>
+<s_inf>as AをBにする</s_inf>
+<gloss>to place, or raise, person A to a post or status B</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vt;</pos>
+<misc>&uk;</misc>
+<s_inf>as AをBにする</s_inf>
+<gloss>to transform A to B</gloss>
+<gloss>to make A into B</gloss>
+<gloss>to exchange A for B</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vt;</pos>
+<misc>&uk;</misc>
+<s_inf>as AをBにする</s_inf>
+<gloss>to make use of A for B</gloss>
+<gloss>to view A as B</gloss>
+<gloss>to handle A as if it were B</gloss>
+</sense>
+<sense>
+<pos>&vs-i;</pos>
+<pos>&vt;</pos>
+<misc>&uk;</misc>
+<s_inf>as AをBにする</s_inf>
+<gloss>to feel A about B</gloss>
+</sense>
+<sense>
+<pos>&suf;</pos>
+<pos>&vs-i;</pos>
+<misc>&uk;</misc>
+<gloss>verbalizing suffix (applies to nouns noted in this dictionary with the part of speech "vs")</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&vs-i;</pos>
+<xref>お願いします</xref>
+<xref>御・1</xref>
+<misc>&uk;</misc>
+<gloss>creates a humble verb (after a noun prefixed with "o" or "go")</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&vs-i;</pos>
+<xref>とする・1</xref>
+<misc>&uk;</misc>
+<s_inf>as 〜うとする,〜ようとする</s_inf>
+<gloss>to be just about to</gloss>
+<gloss>to be just starting to</gloss>
+<gloss>to try to</gloss>
+<gloss>to attempt to</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">coûter</gloss>
+<gloss xml:lang="fre">essayer</gloss>
+<gloss xml:lang="fre">faire</gloss>
+<gloss xml:lang="fre">jouer</gloss>
+<gloss xml:lang="fre">pratiquer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">tun</gloss>
+<gloss xml:lang="ger">machen</gloss>
+<gloss xml:lang="ger">verrichten</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">ausüben</gloss>
+<gloss xml:lang="ger">treiben (Beruf, Sport)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">kosten</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">haben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">verstreichen (Zeit)</gloss>
+<gloss xml:lang="ger">in (temporal)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">entscheiden</gloss>
+<gloss xml:lang="ger">im Begriff sein</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sein</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">cselekszik</gloss>
+<gloss xml:lang="hun">elvégez</gloss>
+<gloss xml:lang="hun">készít</gloss>
+<gloss xml:lang="hun">megtesz</gloss>
+<gloss xml:lang="hun">tesz</gloss>
+<gloss xml:lang="hun">ellenőriz</gloss>
+<gloss xml:lang="hun">igyekszik</gloss>
+<gloss xml:lang="hun">kipróbál</gloss>
+<gloss xml:lang="hun">megkísérel</gloss>
+<gloss xml:lang="hun">megpróbál</gloss>
+<gloss xml:lang="hun">megvizsgál</gloss>
+<gloss xml:lang="hun">próbára tesz</gloss>
+<gloss xml:lang="hun">eljátszik</gloss>
+<gloss xml:lang="hun">előad</gloss>
+<gloss xml:lang="hun">kivégez</gloss>
+<gloss xml:lang="hun">megvalósít</gloss>
+<gloss xml:lang="hun">teljesít</gloss>
+<gloss xml:lang="hun">végrehajt</gloss>
+<gloss xml:lang="hun">alakít</gloss>
+<gloss xml:lang="hun">bánik vkivel</gloss>
+<gloss xml:lang="hun">fáraszt</gloss>
+<gloss xml:lang="hun">játszik</gloss>
+<gloss xml:lang="hun">kezel</gloss>
+<gloss xml:lang="hun">kifáraszt</gloss>
+<gloss xml:lang="hun">kihív</gloss>
+<gloss xml:lang="hun">kijátszik</gloss>
+<gloss xml:lang="hun">kotyog</gloss>
+<gloss xml:lang="hun">megcéloz</gloss>
+<gloss xml:lang="hun">megjátszik</gloss>
+<gloss xml:lang="hun">működik</gloss>
+<gloss xml:lang="hun">ráirányít</gloss>
+<gloss xml:lang="hun">rátesz</gloss>
+<gloss xml:lang="hun">szerepel</gloss>
+<gloss xml:lang="hun">szól</gloss>
+<gloss xml:lang="hun">alkalmaz</gloss>
+<gloss xml:lang="hun">folytat</gloss>
+<gloss xml:lang="hun">gyakorlatba átvisz</gloss>
+<gloss xml:lang="hun">gyakorlatot folytat</gloss>
+<gloss xml:lang="hun">gyakorol</gloss>
+<gloss xml:lang="hun">gyakoroltat</gloss>
+<gloss xml:lang="hun">praktizál</gloss>
+<gloss xml:lang="hun">próbál</gloss>
+<gloss xml:lang="hun">szoktat</gloss>
+<gloss xml:lang="hun">űz</gloss>
+<gloss xml:lang="hun">jön vmibe</gloss>
+<gloss xml:lang="hun">kerül vmibe</gloss>
+<gloss xml:lang="hun">kóstál vmibe</gloss>
+<gloss xml:lang="hun">vmibe kerül</gloss>
+<gloss xml:lang="hun">átmegy</gloss>
+<gloss xml:lang="hun">átsiklik vmin</gloss>
+<gloss xml:lang="hun">elfogadtat</gloss>
+<gloss xml:lang="hun">elhalad</gloss>
+<gloss xml:lang="hun">elléptet</gloss>
+<gloss xml:lang="hun">elmegy</gloss>
+<gloss xml:lang="hun">elmúlik</gloss>
+<gloss xml:lang="hun">előfordul</gloss>
+<gloss xml:lang="hun">előz</gloss>
+<gloss xml:lang="hun">eltelik</gloss>
+<gloss xml:lang="hun">eltölt</gloss>
+<gloss xml:lang="hun">eltűnik</gloss>
+<gloss xml:lang="hun">elvonultat</gloss>
+<gloss xml:lang="hun">felülmúl</gloss>
+<gloss xml:lang="hun">halad</gloss>
+<gloss xml:lang="hun">határozatba megy</gloss>
+<gloss xml:lang="hun">keresztülmegy</gloss>
+<gloss xml:lang="hun">megelőz</gloss>
+<gloss xml:lang="hun">meghal</gloss>
+<gloss xml:lang="hun">meghalad</gloss>
+<gloss xml:lang="hun">megszavaz</gloss>
+<gloss xml:lang="hun">megy</gloss>
+<gloss xml:lang="hun">múlik</gloss>
+<gloss xml:lang="hun">nem vesz észre</gloss>
+<gloss xml:lang="hun">telik</gloss>
+<gloss xml:lang="hun">továbbad</gloss>
+<gloss xml:lang="hun">továbbhalad</gloss>
+<gloss xml:lang="hun">történik</gloss>
+<gloss xml:lang="hun">túlhalad</gloss>
+<gloss xml:lang="hun">túljut</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">hacer</gloss>
+<gloss xml:lang="spa">intentar</gloss>
+<gloss xml:lang="spa">ejecutar</gloss>
+<gloss xml:lang="spa">jugar</gloss>
+<gloss xml:lang="spa">practicar</gloss>
+<gloss xml:lang="spa">costar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">servir como</gloss>
+<gloss xml:lang="spa">transcurrir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">servir</gloss>
+<gloss xml:lang="spa">actuar como</gloss>
+<gloss xml:lang="spa">trabajar como</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">ponerse (ropa, una expresión facial, etc.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">sentirse (una aroma, ruido, etc.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">valer</gloss>
+<gloss xml:lang="spa">costar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">pasar (tiempo)</gloss>
+<gloss xml:lang="spa">sufijo verbalizador (aplica a los sustantivos anotados en este diccionario con la parte del habla "vs")</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">crea un verbo humilde (después de un sustantivo con prefijo "o" o "go")</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar a punto de</gloss>
+<gloss xml:lang="spa">tratat de</gloss>
+<gloss xml:lang="spa">intentar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">göra</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1174340</ent_seq>
+<k_ele>
+<keb>泳ぐ</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf20</ke_pri>
+</k_ele>
+<k_ele>
+<keb>游ぐ</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>およぐ</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf20</re_pri>
+</r_ele>
+<sense>
+<pos>&v5g;</pos>
+<pos>&vi;</pos>
+<gloss>to swim</gloss>
+</sense>
+<sense>
+<pos>&v5g;</pos>
+<pos>&vi;</pos>
+<gloss>to struggle through (a crowd)</gloss>
+</sense>
+<sense>
+<pos>&v5g;</pos>
+<pos>&vi;</pos>
+<gloss>to make one's way through the world</gloss>
+<gloss>to get along (in life)</gloss>
+</sense>
+<sense>
+<pos>&v5g;</pos>
+<pos>&vi;</pos>
+<gloss>to totter</gloss>
+<gloss>to lose one's balance</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">zwemmen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">wankelen</gloss>
+<gloss xml:lang="dut">waggelen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{fig.} het hoofd boven water houden</gloss>
+<gloss xml:lang="dut">de eindjes aan elkaar kunnen knopen</gloss>
+<gloss xml:lang="dut">zich taai houden</gloss>
+<gloss xml:lang="dut">het maken</gloss>
+<gloss xml:lang="dut">zich een weg banen {doorheen een mensenzee}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">nager</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">schwimmen</gloss>
+<gloss xml:lang="ger">baden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich durch eine Menschenmenge bewegen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">wanken</gloss>
+<gloss xml:lang="ger">die Balance verlieren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich durchmogeln</gloss>
+<gloss xml:lang="ger">sich durchschlängeln</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich den Ausschweifungen des Freudenviertels hingeben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Diebesgut verkaufen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">einen Platz für einen Diebstahl ausbaldowern</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">káprázik</gloss>
+<gloss xml:lang="hun">kóvályog</gloss>
+<gloss xml:lang="hun">kusza lesz</gloss>
+<gloss xml:lang="hun">leúszik</gloss>
+<gloss xml:lang="hun">összefolyik</gloss>
+<gloss xml:lang="hun">zavaros lesz</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) плавать, плыть (о человеке); купаться (в реке, в море)</gloss>
+<gloss xml:lang="rus">2) идти неверной (нетвёрдой) походкой, идти пошатываясь</gloss>
+<gloss xml:lang="rus">3) благоденствовать</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">plavati</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">nadar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">simma</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1176790</ent_seq>
+<k_ele>
+<keb>演ずる</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf22</ke_pri>
+</k_ele>
+<r_ele>
+<reb>えんずる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf22</re_pri>
+</r_ele>
+<sense>
+<pos>&vz;</pos>
+<pos>&vt;</pos>
+<xref>演じる・1</xref>
+<gloss>to act (a part)</gloss>
+<gloss>to play (a role)</gloss>
+</sense>
+<sense>
+<pos>&vz;</pos>
+<pos>&vt;</pos>
+<gloss>to perform (a play, etc.)</gloss>
+<gloss>to put on (a production)</gloss>
+</sense>
+<sense>
+<pos>&vz;</pos>
+<pos>&vt;</pos>
+<gloss>to commit (a blunder)</gloss>
+<gloss>to pretend (e.g. to be a good father)</gloss>
+<gloss>to disgrace oneself</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">uitvoeren</gloss>
+<gloss xml:lang="dut">opvoeren</gloss>
+<gloss xml:lang="dut">vertolken</gloss>
+<gloss xml:lang="dut">vertonen</gloss>
+<gloss xml:lang="dut">spelen</gloss>
+<gloss xml:lang="dut">acteren</gloss>
+<gloss xml:lang="dut">de rol spelen van</gloss>
+<gloss xml:lang="dut">uitbeelden</gloss>
+<gloss xml:lang="dut">neerzetten</gloss>
+<gloss xml:lang="dut">op de planken</gloss>
+<gloss xml:lang="dut">het toneel brengen</gloss>
+<gloss xml:lang="dut">ten tonele brengen</gloss>
+<gloss xml:lang="dut">{醜態を} bieden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">spelen</gloss>
+<gloss xml:lang="dut">zich gedragen als</gloss>
+<gloss xml:lang="dut">zich voordoen als</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">jouer (théatre...)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">spielen</gloss>
+<gloss xml:lang="ger">aufführen</gloss>
+<gloss xml:lang="ger">darstellen</gloss>
+<gloss xml:lang="ger">vorführen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">eljátszik</gloss>
+<gloss xml:lang="hun">előad</gloss>
+<gloss xml:lang="hun">játszik</gloss>
+<gloss xml:lang="hun">szerepel</gloss>
+<gloss xml:lang="hun">alakít</gloss>
+<gloss xml:lang="hun">bánik vkivel</gloss>
+<gloss xml:lang="hun">fáraszt</gloss>
+<gloss xml:lang="hun">hangszeren játszik</gloss>
+<gloss xml:lang="hun">játéka van</gloss>
+<gloss xml:lang="hun">játékosan mozog</gloss>
+<gloss xml:lang="hun">játszadozik</gloss>
+<gloss xml:lang="hun">játszódik</gloss>
+<gloss xml:lang="hun">kezel</gloss>
+<gloss xml:lang="hun">megcéloz</gloss>
+<gloss xml:lang="hun">megjátszik</gloss>
+<gloss xml:lang="hun">mozgása van</gloss>
+<gloss xml:lang="hun">ráirányít</gloss>
+<gloss xml:lang="hun">szabad játéka van</gloss>
+<gloss xml:lang="hun">szabad mozgása van</gloss>
+<gloss xml:lang="hun">viselkedik vkivel</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">(см.) えんじる【演じる】</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">interpretar</gloss>
+<gloss xml:lang="spa">ejecutar</gloss>
+<gloss xml:lang="spa">representar</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1178960</ent_seq>
+<k_ele>
+<keb>汚す</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf40</ke_pri>
+</k_ele>
+<k_ele>
+<keb>穢す</keb>
+</k_ele>
+<r_ele>
+<reb>よごす</reb>
+<re_restr>汚す</re_restr>
+<re_pri>ichi1</re_pri>
+<re_pri>news2</re_pri>
+<re_pri>nf40</re_pri>
+</r_ele>
+<r_ele>
+<reb>けがす</reb>
+</r_ele>
+<sense>
+<pos>&v5s;</pos>
+<pos>&vt;</pos>
+<gloss>to pollute</gloss>
+<gloss>to contaminate</gloss>
+<gloss>to soil</gloss>
+<gloss>to make dirty</gloss>
+<gloss>to stain</gloss>
+</sense>
+<sense>
+<pos>&v5s;</pos>
+<pos>&vt;</pos>
+<s_inf>esp. けがす</s_inf>
+<gloss>to disgrace</gloss>
+<gloss>to dishonour</gloss>
+<gloss>to dishonor</gloss>
+<gloss>to defile</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">bevuilen</gloss>
+<gloss xml:lang="dut">vuilmaken</gloss>
+<gloss xml:lang="dut">smerig maken</gloss>
+<gloss xml:lang="dut">bezoedelen</gloss>
+<gloss xml:lang="dut">bevlekken</gloss>
+<gloss xml:lang="dut">besmeuren</gloss>
+<gloss xml:lang="dut">besmeren</gloss>
+<gloss xml:lang="dut">smetten</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">onteren</gloss>
+<gloss xml:lang="dut">te schande maken</gloss>
+<gloss xml:lang="dut">schande aandoen</gloss>
+<gloss xml:lang="dut">schande brengen over</gloss>
+<gloss xml:lang="dut">in ongenade doen vallen</gloss>
+<gloss xml:lang="dut">een slechte naam bezorgen</gloss>
+<gloss xml:lang="dut">de naam bezoedelen van</gloss>
+<gloss xml:lang="dut">zijn eer doen verliezen</gloss>
+<gloss xml:lang="dut">bezwalken</gloss>
+<gloss xml:lang="dut">bezwadderen</gloss>
+<gloss xml:lang="dut">zwart maken</gloss>
+<gloss xml:lang="dut">bekladden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">onteren</gloss>
+<gloss xml:lang="dut">schenden</gloss>
+<gloss xml:lang="dut">aanranden</gloss>
+<gloss xml:lang="dut">verkrachten</gloss>
+<gloss xml:lang="dut">misbruiken</gloss>
+<gloss xml:lang="dut">schofferen</gloss>
+<gloss xml:lang="dut">zich vergrijpen aan</gloss>
+<gloss xml:lang="dut">te na komen</gloss>
+<gloss xml:lang="dut">{Sur.N.} rossen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{末席を} de eer hebben aanwezig te zijn bij</gloss>
+<gloss xml:lang="dut">te zetelen in</gloss>
+<gloss xml:lang="dut">zitting te hebben in</gloss>
+<gloss xml:lang="dut">lid te zijn van</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">vuilmaken</gloss>
+<gloss xml:lang="dut">besmeuren</gloss>
+<gloss xml:lang="dut">besmeren</gloss>
+<gloss xml:lang="dut">bevuilen</gloss>
+<gloss xml:lang="dut">bekladden</gloss>
+<gloss xml:lang="dut">zwart maken</gloss>
+<gloss xml:lang="dut">bezwalken</gloss>
+<gloss xml:lang="dut">bezoedelen</gloss>
+<gloss xml:lang="dut">bezwadderen</gloss>
+<gloss xml:lang="dut">bevlekken</gloss>
+<gloss xml:lang="dut">verontreinigen</gloss>
+<gloss xml:lang="dut">smetten</gloss>
+<gloss xml:lang="dut">vervuilen</gloss>
+<gloss xml:lang="dut">smerig maken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{sla} aanmaken</gloss>
+<gloss xml:lang="dut">toebereiden</gloss>
+<gloss xml:lang="dut">{brood} smeren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">salir</gloss>
+<gloss xml:lang="fre">saloper(pop)</gloss>
+<gloss xml:lang="fre">souiller</gloss>
+<gloss xml:lang="fre">salir</gloss>
+<gloss xml:lang="fre">(pop)saloper</gloss>
+<gloss xml:lang="fre">souiller</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">schmutzig machen</gloss>
+<gloss xml:lang="ger">beschmutzen</gloss>
+<gloss xml:lang="ger">dreckig machen</gloss>
+<gloss xml:lang="ger">besudeln</gloss>
+<gloss xml:lang="ger">beflecken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">entehren</gloss>
+<gloss xml:lang="ger">schänden</gloss>
+<gloss xml:lang="ger">entweihen</gloss>
+<gloss xml:lang="ger">entheiligen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">vergewaltigen</gloss>
+<gloss xml:lang="ger">schänden (eine Frau)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">in eine hohe Position aufsteigen (eine charakterlose oder unfähige Person)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">anwesend sein</gloss>
+<gloss xml:lang="ger">Mitglied sein</gloss>
+<gloss xml:lang="ger"> (sehr bescheiden) etw. durch die eigene Anwesenheit Unehre machen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">schmutzig machen</gloss>
+<gloss xml:lang="ger">beschmutzen</gloss>
+<gloss xml:lang="ger">besudeln</gloss>
+<gloss xml:lang="ger">verschmutzen</gloss>
+<gloss xml:lang="ger">verunreinigen (im Gegensatz zum Homographen kegasu meist im konkreten Sinn benutzt)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Aemono machen</gloss>
+<gloss xml:lang="ger">einen gemischten Salat machen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">becsületébe gázol vkinek</gloss>
+<gloss xml:lang="hun">lefokoz</gloss>
+<gloss xml:lang="hun">megszégyenít</gloss>
+<gloss xml:lang="hun">megvonja kegyeit vkitől</gloss>
+<gloss xml:lang="hun">szégyenére van</gloss>
+<gloss xml:lang="hun">meggyaláz</gloss>
+<gloss xml:lang="hun">nem fogad el</gloss>
+<gloss xml:lang="hun">nem vált be</gloss>
+<gloss xml:lang="hun">szennyez</gloss>
+<gloss xml:lang="hun">beszennyez</gloss>
+<gloss xml:lang="hun">fertőz</gloss>
+<gloss xml:lang="hun">megfertőz</gloss>
+<gloss xml:lang="hun">bemocskol</gloss>
+<gloss xml:lang="hun">bepiszkít</gloss>
+<gloss xml:lang="hun">megtrágyáz</gloss>
+<gloss xml:lang="hun">színez</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">пачкать</gloss>
+<gloss xml:lang="rus">загрязнять</gloss>
+<gloss xml:lang="rus">пачкать, загрязнять; обрастать ракушками и водорослями (о судне)</gloss>
+<gloss xml:lang="rus">1) пачкать, марать, загрязнять</gloss>
+<gloss xml:lang="rus">2) осквернять; бесчестить, позорить</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">umazati</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">manchar</gloss>
+<gloss xml:lang="spa">ensuciar</gloss>
+<gloss xml:lang="spa">desgraciar</gloss>
+<gloss xml:lang="spa">deshonrar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">contaminar</gloss>
+<gloss xml:lang="spa">ensuciar</gloss>
+<gloss xml:lang="spa">manchar</gloss>
+<gloss xml:lang="spa">manchar</gloss>
+<gloss xml:lang="spa">ensuciar</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1184280</ent_seq>
+<k_ele>
+<keb>下さる</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf18</ke_pri>
+</k_ele>
+<r_ele>
+<reb>くださる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf18</re_pri>
+</r_ele>
+<sense>
+<pos>&v5aru;</pos>
+<pos>&vt;</pos>
+<misc>&hon;</misc>
+<misc>&uk;</misc>
+<gloss>to give</gloss>
+<gloss>to confer</gloss>
+<gloss>to bestow</gloss>
+</sense>
+<sense>
+<pos>&v5aru;</pos>
+<pos>&vt;</pos>
+<misc>&hon;</misc>
+<misc>&uk;</misc>
+<gloss>to kindly do for one</gloss>
+<gloss>to oblige</gloss>
+<gloss>to favour</gloss>
+<gloss>to favor</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">geven</gloss>
+<gloss xml:lang="dut">schenken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">eten</gloss>
+<gloss xml:lang="dut">drinken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">zo goed zijn te ~</gloss>
+<gloss xml:lang="dut">zo vriendelijk zijn te ~</gloss>
+<gloss xml:lang="dut">de welwillendheid hebben om ~</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">donner (hum.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">geben</gloss>
+<gloss xml:lang="ger">schenken</gloss>
+<gloss xml:lang="ger">spenden</gloss>
+<gloss xml:lang="ger">gewähren</gloss>
+<gloss xml:lang="ger">verleihen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">etw. für jmdn. tun</gloss>
+<gloss xml:lang="ger">so freundlich sein, … zu tun</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">ajándékoz</gloss>
+<gloss xml:lang="hun">értésére ad</gloss>
+<gloss xml:lang="hun">közöl</gloss>
+<gloss xml:lang="hun">nyúlik</gloss>
+<gloss xml:lang="hun">odaad</gloss>
+<gloss xml:lang="hun">szolgál</gloss>
+<gloss xml:lang="hun">átruház</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) (вежливо о 2-м и 3-м лице) давать; дарить</gloss>
+<gloss xml:lang="rus">2) (после деепр. указывает на действие 2-го или 3-го лица, совершаемое по отношению к 1-му или 3-го по отношению ко 2-му, или высшего к низшему:)</gloss>
+<gloss xml:lang="rus">3) (в форме) ください (после деепр. образует вежливую форму повел. наклонения:)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">dati {meni}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">dar</gloss>
+<gloss xml:lang="spa">conferir</gloss>
+<gloss xml:lang="spa">hacer el favor</gloss>
+<gloss xml:lang="spa">tener la amabilidad de</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1193060</ent_seq>
+<k_ele>
+<keb>果物</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf09</ke_pri>
+</k_ele>
+<k_ele>
+<keb>菓物</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>くだもの</reb>
+<re_inf>&gikun;</re_inf>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf09</re_pri>
+</r_ele>
+<r_ele>
+<reb>かぶつ</reb>
+<re_restr>果物</re_restr>
+<re_inf>&rk;</re_inf>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>fruit</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">vrucht</gloss>
+<gloss xml:lang="dut">fruit</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">fruit</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Obst</gloss>
+<gloss xml:lang="ger">Frucht</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">gyümölcs</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">фрукт</gloss>
+<gloss xml:lang="rus">(кн. см.) くだもの</gloss>
+<gloss xml:lang="rus">фрукты, плоды</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">sadje</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">fruta</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">frukt</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1203250</ent_seq>
+<k_ele>
+<keb>外</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf02</ke_pri>
+</k_ele>
+<r_ele>
+<reb>そと</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf02</re_pri>
+</r_ele>
+<r_ele>
+<reb>と</reb>
+<re_inf>&ok;</re_inf>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>outside</gloss>
+<gloss>exterior</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<gloss>the open (air)</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<ant>うち・6</ant>
+<gloss>other place</gloss>
+<gloss>somewhere else</gloss>
+<gloss>outside one's group (family, company, etc.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">buiten</gloss>
+<gloss xml:lang="dut">buitenkant</gloss>
+<gloss xml:lang="dut">buitenzijde</gloss>
+<gloss xml:lang="dut">{attr.} buiten-</gloss>
+<gloss xml:lang="dut">{loc.} eruit</gloss>
+<gloss xml:lang="dut">{loc.} naar buiten</gloss>
+<gloss xml:lang="dut">{loc.} buitenwaarts</gloss>
+<gloss xml:lang="dut">{loc.} uiterlijk</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">buitenwereld</gloss>
+<gloss xml:lang="dut">{attr.} openlucht-</gloss>
+<gloss xml:lang="dut">{attr.} outdoor ~</gloss>
+<gloss xml:lang="dut">{loc.} buitenshuis</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">à l'extérieur</gloss>
+<gloss xml:lang="fre">extérieur</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Außengebiet</gloss>
+<gloss xml:lang="ger">Gebiet außerhalb von etw</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">das Freie</gloss>
+<gloss xml:lang="ger">Exterieur</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Außenseite</gloss>
+<gloss xml:lang="ger">Äußeres</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">anderer Ort</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Außenwelt</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">kinn</gloss>
+<gloss xml:lang="hun">kívül</gloss>
+<gloss xml:lang="hun">külső</gloss>
+<gloss xml:lang="hun">külszín</gloss>
+<gloss xml:lang="hun">látszat</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">снаружи; во вне</gloss>
+<gloss xml:lang="rus">{～に} снаружи; на дворе, на улице, на свежем воздухе</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">zunaj</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">afuera</gloss>
+<gloss xml:lang="spa">exterior</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">al aire libre</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">otro lugar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">ute</gloss>
+<gloss xml:lang="swe">utsida</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1203260</ent_seq>
+<k_ele>
+<keb>他</keb>
+<ke_pri>ichi1</ke_pri>
+</k_ele>
+<k_ele>
+<keb>外</keb>
+</k_ele>
+<r_ele>
+<reb>ほか</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>another place</gloss>
+<gloss>some other place</gloss>
+<gloss>somewhere else</gloss>
+<gloss>outside</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<pos>&adj-no;</pos>
+<gloss>another (person or thing)</gloss>
+<gloss>other</gloss>
+<gloss>different</gloss>
+<gloss>something else</gloss>
+<gloss>someone else</gloss>
+<gloss>the rest</gloss>
+<gloss>et al.</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<pos>&adj-no;</pos>
+<xref>思いのほか</xref>
+<misc>&uk;</misc>
+<s_inf>esp. 外</s_inf>
+<gloss>beyond (one's expectations, imagination, etc.)</gloss>
+<gloss>outside</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<s_inf>with neg. sentence; as ...ほかに...ない, ...するほかない, etc.</s_inf>
+<gloss>except</gloss>
+<gloss>but</gloss>
+<gloss>other than</gloss>
+<gloss>apart from</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<pos>&adv;</pos>
+<s_inf>as ...のほか（に）, ...するほか（に）etc.</s_inf>
+<gloss>besides</gloss>
+<gloss>in addition to</gloss>
+<gloss>as well as</gloss>
+<gloss>on top of</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">een ander …</gloss>
+<gloss xml:lang="dut">(een) andere …</gloss>
+<gloss xml:lang="dut">nog een …</gloss>
+<gloss xml:lang="dut">elders</gloss>
+<gloss xml:lang="dut">ergens anders</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">iemand anders</gloss>
+<gloss xml:lang="dut">een ander</gloss>
+<gloss xml:lang="dut">nog iemand</gloss>
+<gloss xml:lang="dut">iets anders</gloss>
+<gloss xml:lang="dut">nog iets</gloss>
+<gloss xml:lang="dut">daarbuiten</gloss>
+<gloss xml:lang="dut">buiten ~</gloss>
+<gloss xml:lang="dut">naast ~</gloss>
+<gloss xml:lang="dut">boven ~</gloss>
+<gloss xml:lang="dut">behalve ~</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{benadrukt de afwezigheid van een alternatief}</gloss>
+<gloss xml:lang="dut">{…ほか…ない} {duidt de enige overblijvende optie aan} niets anders dan</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">ailleurs</gloss>
+<gloss xml:lang="fre">le reste !</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">anderer Ort</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">außen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">anderer</gloss>
+<gloss xml:lang="ger">jemand anderes</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">etw. anderes</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Übersteigen eines Limits</gloss>
+<gloss xml:lang="ger">anderer</gloss>
+<gloss xml:lang="ger">jmds. anderen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">másformán</gloss>
+<gloss xml:lang="hun">máshogyan</gloss>
+<gloss xml:lang="hun">másik</gloss>
+<gloss xml:lang="hun">másikat</gloss>
+<gloss xml:lang="hun">másként</gloss>
+<gloss xml:lang="hun">másmilyen</gloss>
+<gloss xml:lang="hun">mást</gloss>
+<gloss xml:lang="hun">többi</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">другой</gloss>
+<gloss xml:lang="rus">кроме</gloss>
+<gloss xml:lang="rus">1): {～の} другой</gloss>
+<gloss xml:lang="rus">2): …の外に(は) кроме (помимо) этого; исключая, за исключением</gloss>
+<gloss xml:lang="rus">K氏外三名 три человека, не считая г-на K</gloss>
+<gloss xml:lang="rus">3) другое место</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">(nekdo) drug, drugo</gloss>
+<gloss xml:lang="slv">ostalo</gloss>
+<gloss xml:lang="slv">drugi kraj</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">otro (especialmente gente y materia abstracta)</gloss>
+<gloss xml:lang="spa">otro</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1221270</ent_seq>
+<k_ele>
+<keb>帰る</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf37</ke_pri>
+</k_ele>
+<k_ele>
+<keb>還る</keb>
+</k_ele>
+<k_ele>
+<keb>歸る</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>復る</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>かえる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news2</re_pri>
+<re_pri>nf37</re_pri>
+</r_ele>
+<sense>
+<pos>&v5r;</pos>
+<pos>&vi;</pos>
+<gloss>to return</gloss>
+<gloss>to come home</gloss>
+<gloss>to go home</gloss>
+<gloss>to go back</gloss>
+</sense>
+<sense>
+<pos>&v5r;</pos>
+<pos>&vi;</pos>
+<gloss>to leave (of a guest, customer, etc.)</gloss>
+</sense>
+<sense>
+<pos>&v5r;</pos>
+<pos>&vi;</pos>
+<field>&baseb;</field>
+<gloss>to get home</gloss>
+<gloss>to get to home plate</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">(terug) naar huis gaan</gloss>
+<gloss xml:lang="dut">terugkeren</gloss>
+<gloss xml:lang="dut">naar huis keren</gloss>
+<gloss xml:lang="dut">zich omkeren</gloss>
+<gloss xml:lang="dut">teruggaan</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">rentrer</gloss>
+<gloss xml:lang="fre">retourner</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">zurückgehen</gloss>
+<gloss xml:lang="ger">zurückkommen</gloss>
+<gloss xml:lang="ger">heimkehren</gloss>
+<gloss xml:lang="ger">heimkommen</gloss>
+<gloss xml:lang="ger">nach Hause gehen</gloss>
+<gloss xml:lang="ger">nach Hause kommen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">weggehen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">umkehren</gloss>
+<gloss xml:lang="ger">sich umwenden</gloss>
+<gloss xml:lang="ger">kehrt machen</gloss>
+<gloss xml:lang="ger">zurückkehren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">beszámol</gloss>
+<gloss xml:lang="hun">ismét jelentkezik</gloss>
+<gloss xml:lang="hun">visszaérkezik</gloss>
+<gloss xml:lang="hun">visszajön</gloss>
+<gloss xml:lang="hun">visszajuttat</gloss>
+<gloss xml:lang="hun">visszamegy</gloss>
+<gloss xml:lang="hun">elpatkol</gloss>
+<gloss xml:lang="hun">hazamegy</gloss>
+<gloss xml:lang="hun">hazatér</gloss>
+<gloss xml:lang="hun">hazaérkezik</gloss>
+<gloss xml:lang="hun">hazajön</gloss>
+<gloss xml:lang="hun">bejelent</gloss>
+<gloss xml:lang="hun">beszámol</gloss>
+<gloss xml:lang="hun">hoz</gloss>
+<gloss xml:lang="hun">ismétlődik</gloss>
+<gloss xml:lang="hun">megismétlődik</gloss>
+<gloss xml:lang="hun">megválaszt</gloss>
+<gloss xml:lang="hun">visszafizet</gloss>
+<gloss xml:lang="hun">visszajön</gloss>
+<gloss xml:lang="hun">visszatér</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">возвращаться</gloss>
+<gloss xml:lang="rus">уходить</gloss>
+<gloss xml:lang="rus">уезжать</gloss>
+<gloss xml:lang="rus">приходить (домой, к прежнему состоянию)</gloss>
+<gloss xml:lang="rus">1) возвращаться, приходить [домой]; уходить (уезжать) [домой]; поворачивать (приходить) назад</gloss>
+<gloss xml:lang="rus">2) ((чаще) 返る, 復る) возвращаться (к чему-л.)</gloss>
+<gloss xml:lang="rus">3) возвращаться (о чём-л.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">vrniti se {na izhodišče, domov}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">regresar</gloss>
+<gloss xml:lang="spa">enviar de regreso</gloss>
+<gloss xml:lang="spa">irse a casa</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">(de un cliente) dejar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">(de un jugador de béisbol cuando recorre todas las bases) hacer home</gloss>
+<gloss xml:lang="spa">regresar</gloss>
+<gloss xml:lang="spa">volver</gloss>
+<gloss xml:lang="spa">irse a casa</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1222230</ent_seq>
+<k_ele>
+<keb>気持ちいい</keb>
+<ke_pri>spec1</ke_pri>
+</k_ele>
+<k_ele>
+<keb>気持ち良い</keb>
+<ke_pri>spec2</ke_pri>
+</k_ele>
+<k_ele>
+<keb>気持ちよい</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>気持ち好い</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>きもちいい</reb>
+<re_pri>spec1</re_pri>
+<re_pri>spec2</re_pri>
+</r_ele>
+<r_ele>
+<reb>きもちよい</reb>
+<re_restr>気持ち良い</re_restr>
+</r_ele>
+<sense>
+<pos>&adj-ix;</pos>
+<gloss>pleasant (of a sensation)</gloss>
+<gloss>comfortable</gloss>
+<gloss>nice</gloss>
+</sense>
+<sense>
+<pos>&adj-ix;</pos>
+<gloss>cheerful</gloss>
+<gloss>happy</gloss>
+<gloss>feeling good</gloss>
+</sense>
+<sense>
+<pos>&adj-ix;</pos>
+<gloss>smooth (of function)</gloss>
+<gloss>working well</gloss>
+</sense>
+<sense>
+<pos>&adj-ix;</pos>
+<gloss>agreeable</gloss>
+<gloss>frank</gloss>
+<gloss>open</gloss>
+<gloss>willing</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich gut anfühlen</gloss>
+<gloss xml:lang="ger">gut tun</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">buen sentimiento</gloss>
+<gloss xml:lang="spa">sentirse bien</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1269130</ent_seq>
+<k_ele>
+<keb>呉れる</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>くれる</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&v1-s;</pos>
+<pos>&vt;</pos>
+<misc>&uk;</misc>
+<s_inf>the receiver is the speaker or someone close to the speaker</s_inf>
+<gloss>to give</gloss>
+<gloss>to let (one) have</gloss>
+</sense>
+<sense>
+<pos>&v1-s;</pos>
+<pos>&vt;</pos>
+<xref>くれてやる</xref>
+<misc>&uk;</misc>
+<s_inf>often as くれてやる; shows mild disdain for the receiver</s_inf>
+<gloss>to give</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&v1-s;</pos>
+<misc>&uk;</misc>
+<s_inf>after the -te form of a verb</s_inf>
+<gloss>to do for one</gloss>
+<gloss>to take the trouble to do</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&v1-s;</pos>
+<misc>&uk;</misc>
+<s_inf>after the -te form of a verb</s_inf>
+<gloss>to do to someone's disadvantage</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">geven</gloss>
+<gloss xml:lang="dut">schenken</gloss>
+<gloss xml:lang="dut">aanbieden</gloss>
+<gloss xml:lang="dut">cadeau doen</gloss>
+<gloss xml:lang="dut">verlenen {aan een persoon die met de spreker samenvalt</gloss>
+<gloss xml:lang="dut">tot de groep van de spreker behoort</gloss>
+<gloss xml:lang="dut">of waarmee de spreker zich identificeert}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">zo vriendelijk zijn te ~</gloss>
+<gloss xml:lang="dut">de moeite doen te ~ {na de て-form van een werkwoord; voor een persoon die met de spreker samenvalt</gloss>
+<gloss xml:lang="dut">tot de groep van de spreker behoort</gloss>
+<gloss xml:lang="dut">of waarmee de spreker zich identificeert}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">donner</gloss>
+<gloss xml:lang="fre">faire pour quelqu'un</gloss>
+<gloss xml:lang="fre">recevoir de</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">geben</gloss>
+<gloss xml:lang="ger">weggeben</gloss>
+<gloss xml:lang="ger">vergeben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">schenken</gloss>
+<gloss xml:lang="ger">spenden</gloss>
+<gloss xml:lang="ger">bescheren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">etw. für jmdn. tun</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">értésére ad</gloss>
+<gloss xml:lang="hun">közöl</gloss>
+<gloss xml:lang="hun">megmond</gloss>
+<gloss xml:lang="hun">nyúlik</gloss>
+<gloss xml:lang="hun">odaad</gloss>
+<gloss xml:lang="hun">szolgál</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) (о 2-м и 3-м лице, фамильярно тж. и о 1-м) давать; дарить; снабжать (чем-л.); совать (что-л.)</gloss>
+<gloss xml:lang="rus">2) (после деепр. указывает на направленность действия от 3-го лица к любому, или от 2-го к 1-му, или от высшего к низшему:)</gloss>
+<gloss xml:lang="rus">3) (в форме) くれ (образует фамильярную форму повел. накл.:)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">dati {nekdo meni}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">dar</gloss>
+<gloss xml:lang="spa">dar al hablante</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">ge</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1283190</ent_seq>
+<k_ele>
+<keb>高い</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf08</ke_pri>
+</k_ele>
+<k_ele>
+<keb>高価い</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>高ーい</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>たかい</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf08</re_pri>
+</r_ele>
+<r_ele>
+<reb>たかーい</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<r_ele>
+<reb>たっけー</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<r_ele>
+<reb>たっかーい</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<sense>
+<pos>&adj-i;</pos>
+<ant>低い・1</ant>
+<gloss>high</gloss>
+<gloss>tall</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<gloss>expensive</gloss>
+<gloss>high-priced</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<gloss>high (level)</gloss>
+<gloss>above average (in degree, quality, etc.)</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<gloss>loud</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<gloss>high-pitched</gloss>
+<gloss>shrill</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">hoog</gloss>
+<gloss xml:lang="dut">{背が〜} groot</gloss>
+<gloss xml:lang="dut">lang</gloss>
+<gloss xml:lang="dut">rijzig</gloss>
+<gloss xml:lang="dut">scheutig</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">hoog</gloss>
+<gloss xml:lang="dut">schel</gloss>
+<gloss xml:lang="dut">schril</gloss>
+<gloss xml:lang="dut">schetterig</gloss>
+<gloss xml:lang="dut">snerpend</gloss>
+<gloss xml:lang="dut">hard</gloss>
+<gloss xml:lang="dut">luid</gloss>
+<gloss xml:lang="dut">doordringend</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">alom bekend</gloss>
+<gloss xml:lang="dut">welbekend</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">hooggeplaatst</gloss>
+<gloss xml:lang="dut">aanzienlijk</gloss>
+<gloss xml:lang="dut">voornaam</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">verheven</gloss>
+<gloss xml:lang="dut">hooggestemd</gloss>
+<gloss xml:lang="dut">nobel</gloss>
+<gloss xml:lang="dut">edel</gloss>
+<gloss xml:lang="dut">hoogstaand</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">hooghartig</gloss>
+<gloss xml:lang="dut">laatdunkend</gloss>
+<gloss xml:lang="dut">superieur</gloss>
+<gloss xml:lang="dut">trots</gloss>
+<gloss xml:lang="dut">{fig.} opgeblazen</gloss>
+<gloss xml:lang="dut">uit de hoogte</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">hoog in prijs</gloss>
+<gloss xml:lang="dut">duur</gloss>
+<gloss xml:lang="dut">prijzig</gloss>
+<gloss xml:lang="dut">kostbaar</gloss>
+<gloss xml:lang="dut">duurkoop</gloss>
+<gloss xml:lang="dut">aan de prijs</gloss>
+<gloss xml:lang="dut">hoog genoteerd</gloss>
+<gloss xml:lang="dut">expensief</gloss>
+<gloss xml:lang="dut">{gew.} kostelijk</gloss>
+<gloss xml:lang="dut">{Barg.} jouker</gloss>
+<gloss xml:lang="dut">{Barg.} branderig</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">élevé</gloss>
+<gloss xml:lang="fre">cher</gloss>
+<gloss xml:lang="fre">grand</gloss>
+<gloss xml:lang="fre">haut</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">hoch</gloss>
+<gloss xml:lang="ger">groß</gloss>
+<gloss xml:lang="ger">lang</gloss>
+<gloss xml:lang="ger">großgewachsen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">teuer</gloss>
+<gloss xml:lang="ger">kostbar</gloss>
+<gloss xml:lang="ger">kostspielig</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">laut</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">hochgestellt</gloss>
+<gloss xml:lang="ger">vornehm</gloss>
+<gloss xml:lang="ger">edel</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">scharf</gloss>
+<gloss xml:lang="ger">genau</gloss>
+<gloss xml:lang="ger">tief</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">hoch</gloss>
+<gloss xml:lang="ger">schrill</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">berühmt</gloss>
+<gloss xml:lang="ger">berüchtigt</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">emelkedett</gloss>
+<gloss xml:lang="hun">felül</gloss>
+<gloss xml:lang="hun">fenséges</gloss>
+<gloss xml:lang="hun">fent</gloss>
+<gloss xml:lang="hun">fő</gloss>
+<gloss xml:lang="hun">magas</gloss>
+<gloss xml:lang="hun">magasztos</gloss>
+<gloss xml:lang="hun">nagyfokú</gloss>
+<gloss xml:lang="hun">nagyon</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) высокий</gloss>
+<gloss xml:lang="rus">2) громкий</gloss>
+<gloss xml:lang="rus">3) дорогой</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">visok</gloss>
+<gloss xml:lang="slv">drag</gloss>
+<gloss xml:lang="slv">velik</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">alto</gloss>
+<gloss xml:lang="spa">elevado</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">caro</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">hög</gloss>
+<gloss xml:lang="swe">dyr</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1296400</ent_seq>
+<k_ele>
+<keb>有る</keb>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf23</ke_pri>
+<ke_pri>spec1</ke_pri>
+</k_ele>
+<k_ele>
+<keb>在る</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf05</ke_pri>
+</k_ele>
+<r_ele>
+<reb>ある</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf05</re_pri>
+<re_pri>nf23</re_pri>
+<re_pri>spec1</re_pri>
+</r_ele>
+<sense>
+<pos>&v5r-i;</pos>
+<pos>&vi;</pos>
+<xref>居る・いる・1</xref>
+<misc>&uk;</misc>
+<s_inf>usu. of inanimate objects</s_inf>
+<gloss>to be</gloss>
+<gloss>to exist</gloss>
+<gloss>to live</gloss>
+</sense>
+<sense>
+<pos>&v5r-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to have</gloss>
+</sense>
+<sense>
+<pos>&v5r-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to be located</gloss>
+</sense>
+<sense>
+<pos>&v5r-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to be equipped with</gloss>
+</sense>
+<sense>
+<pos>&v5r-i;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<gloss>to happen</gloss>
+<gloss>to come about</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&v5r-i;</pos>
+<misc>&uk;</misc>
+<s_inf>after the ～て form of a transitive verb</s_inf>
+<gloss>to exist (in a completed state)</gloss>
+<gloss>to be (something unchanged in its current state)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">bestaan</gloss>
+<gloss xml:lang="dut">zijn</gloss>
+<gloss xml:lang="dut">existeren</gloss>
+<gloss xml:lang="dut">aanwezig zijn</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">être</gloss>
+<gloss xml:lang="fre">exister</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sein</gloss>
+<gloss xml:lang="ger">vorhanden sein</gloss>
+<gloss xml:lang="ger">existieren</gloss>
+<gloss xml:lang="ger">stehen (z. B. Möbel)</gloss>
+<gloss xml:lang="ger">liegen (z. B. Bleistift)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich befinden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">haben</gloss>
+<gloss xml:lang="ger">besitzen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">stattfinden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">él</gloss>
+<gloss xml:lang="hun">lakik</gloss>
+<gloss xml:lang="hun">létezik</gloss>
+<gloss xml:lang="hun">tartózkodik</gloss>
+<gloss xml:lang="hun">megy vhova</gloss>
+<gloss xml:lang="hun">van</gloss>
+<gloss xml:lang="hun">fennáll</gloss>
+<gloss xml:lang="hun">eltűr</gloss>
+<gloss xml:lang="hun">enged</gloss>
+<gloss xml:lang="hun">kap</gloss>
+<gloss xml:lang="hun">mond</gloss>
+<gloss xml:lang="hun">szerez</gloss>
+<gloss xml:lang="hun">tűr</gloss>
+<gloss xml:lang="hun">adódik</gloss>
+<gloss xml:lang="hun">előfordul</gloss>
+<gloss xml:lang="hun">megesik</gloss>
+<gloss xml:lang="hun">megtörténik</gloss>
+<gloss xml:lang="hun">történik</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) быть, существовать, иметься; найтись, оказаться</gloss>
+<gloss xml:lang="rus">(ср.) あらぬ, あらんかぎり, ありそう, ありうる</gloss>
+<gloss xml:lang="rus">2) ((тж.) 在る) находиться (где-л.); содержаться (в чём-л.)</gloss>
+<gloss xml:lang="rus">3) происходить, случаться; состояться</gloss>
+<gloss xml:lang="rus">4) ((тж.) 在る) состоять, заключаться (в чём-л.); сводиться (к чему-л.)</gloss>
+<gloss xml:lang="rus">5) (при указании на количество:)</gloss>
+<gloss xml:lang="rus">6) ((чаще) ある):</gloss>
+<gloss xml:lang="rus">(ср.) あらざる, あらず, あろう, あるまいし</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">biti</gloss>
+<gloss xml:lang="slv">nahajati se {za nežive stvari in rastline}</gloss>
+<gloss xml:lang="slv">imeti</gloss>
+<gloss xml:lang="slv">obstajati {redkeje, ob opisu določene kategorije ljudi ali živali}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar (objetos inanimados y plantas)</gloss>
+<gloss xml:lang="spa">vivir</gloss>
+<gloss xml:lang="spa">existir</gloss>
+<gloss xml:lang="spa">tener</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar equipado con</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">suceder</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar (objetos inanimados)</gloss>
+<gloss xml:lang="spa">existir</gloss>
+<gloss xml:lang="spa">haber</gloss>
+<gloss xml:lang="spa">vivir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">tener</gloss>
+<gloss xml:lang="spa">poseer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">ser</gloss>
+<gloss xml:lang="spa">estar localizado</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">ocurrir</gloss>
+<gloss xml:lang="spa">pasar</gloss>
+<gloss xml:lang="spa">producirse</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">tener lugar</gloss>
+<gloss xml:lang="spa">suceder en</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar equipado con</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1310730</ent_seq>
+<k_ele>
+<keb>死ぬ</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf46</ke_pri>
+</k_ele>
+<r_ele>
+<reb>しぬ</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news2</re_pri>
+<re_pri>nf46</re_pri>
+</r_ele>
+<r_ele>
+<reb>ﾀﾋぬ</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<sense>
+<pos>&v5n;</pos>
+<pos>&vi;</pos>
+<gloss>to die</gloss>
+<gloss>to pass away</gloss>
+</sense>
+<sense>
+<pos>&v5n;</pos>
+<pos>&vi;</pos>
+<gloss>to lose spirit</gloss>
+<gloss>to lose vigor</gloss>
+<gloss>to look dead</gloss>
+</sense>
+<sense>
+<pos>&v5n;</pos>
+<pos>&vi;</pos>
+<gloss>to cease</gloss>
+<gloss>to stop</gloss>
+</sense>
+<sense>
+<pos>&v5n;</pos>
+<pos>&vi;</pos>
+<field>&go;</field>
+<gloss>to die (of stones that are captured or cannot avoid capture)</gloss>
+</sense>
+<sense>
+<pos>&v5n;</pos>
+<pos>&vi;</pos>
+<field>&baseb;</field>
+<gloss>to be put out</gloss>
+<gloss>to be out</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">sterven</gloss>
+<gloss xml:lang="dut">doodgaan</gloss>
+<gloss xml:lang="dut">overlijden</gloss>
+<gloss xml:lang="dut">{euf.} heengaan</gloss>
+<gloss xml:lang="dut">{fig.</gloss>
+<gloss xml:lang="dut">euf.} inslapen</gloss>
+<gloss xml:lang="dut">{euf.} ontslapen</gloss>
+<gloss xml:lang="dut">{form.} expireren</gloss>
+<gloss xml:lang="dut">{arch.} verscheiden</gloss>
+<gloss xml:lang="dut">{i.h.b.} omkomen</gloss>
+<gloss xml:lang="dut">vergaan</gloss>
+<gloss xml:lang="dut">{euf.} het leven laten</gloss>
+<gloss xml:lang="dut">{uitdr.} de wereld verlaten</gloss>
+<gloss xml:lang="dut">{i.h.b.} de dood vinden</gloss>
+<gloss xml:lang="dut">{i.h.b.} om het leven komen</gloss>
+<gloss xml:lang="dut">{inform.} kapotgaan</gloss>
+<gloss xml:lang="dut">{inform.} opkrassen</gloss>
+<gloss xml:lang="dut">{vulg.} verrekken</gloss>
+<gloss xml:lang="dut">{m.b.t. dieren</gloss>
+<gloss xml:lang="dut">volkst.} creperen</gloss>
+<gloss xml:lang="dut">{m.b.t. dieren</gloss>
+<gloss xml:lang="dut">volkst.} peigeren</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} uit dit leven scheiden</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} de geest geven</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} de laatste adem(tocht) uitblazen</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} de doodssnik geven</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} de laatste snik geven</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} tot een beter leven overgaan</gloss>
+<gloss xml:lang="dut">{uitdr.} de grote reis aanvaarden</gloss>
+<gloss xml:lang="dut">{uitdr.} ad patres gaan</gloss>
+<gloss xml:lang="dut">{uitdr.} de weg van alle vlees gaan</gloss>
+<gloss xml:lang="dut">{uitdr.} de eeuwigheid in gaan</gloss>
+<gloss xml:lang="dut">{uitdr.} voor Gods rechterstoel verschijnen</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} het (moede) hoofd neerleggen</gloss>
+<gloss xml:lang="dut">{uitdr.} het tijdelijke met het eeuwige verwisselen</gloss>
+<gloss xml:lang="dut">{uitdr.</gloss>
+<gloss xml:lang="dut">euf.} naar betere oorden verhuizen</gloss>
+<gloss xml:lang="dut">{uitdr.} het hoekje omgaan</gloss>
+<gloss xml:lang="dut">{uitdr.} de pijp uitgaan</gloss>
+<gloss xml:lang="dut">{uitdr.} er geweest zijn</gloss>
+<gloss xml:lang="dut">{uitdr.} het loodje leggen</gloss>
+<gloss xml:lang="dut">{uitdr.} de ogen sluiten</gloss>
+<gloss xml:lang="dut">{uitdr.} de pijp aan Maarten geven</gloss>
+<gloss xml:lang="dut">{uitdr.} om zeep gaan</gloss>
+<gloss xml:lang="dut">{uitdr.} naar de barbiesjes gaan</gloss>
+<gloss xml:lang="dut">{uitdr.} de kraaienmars blazen</gloss>
+<gloss xml:lang="dut">{uitdr.} zijn poeperd dichtknijpen</gloss>
+<gloss xml:lang="dut">{uitdr.} het afleggen</gloss>
+<gloss xml:lang="dut">{uitdr.} het leven afleggen</gloss>
+<gloss xml:lang="dut">{uitdr.} de doodschuld afleggen</gloss>
+<gloss xml:lang="dut">{uitdr.} 'm piepen</gloss>
+<gloss xml:lang="dut">{uitdr.} zijn hachje erbij inschieten</gloss>
+<gloss xml:lang="dut">{Barg.} kassiewijle gaan</gloss>
+<gloss xml:lang="dut">{Barg.} het afpikken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">levendigheid</gloss>
+<gloss xml:lang="dut">glans verliezen</gloss>
+<gloss xml:lang="dut">futloos</gloss>
+<gloss xml:lang="dut">lusteloos</gloss>
+<gloss xml:lang="dut">doods worden</gloss>
+<gloss xml:lang="dut">onbezield raken</gloss>
+<gloss xml:lang="dut">zielloos worden</gloss>
+<gloss xml:lang="dut">{fig.} wegsterven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">verspild worden</gloss>
+<gloss xml:lang="dut">nutteloos besteed worden</gloss>
+<gloss xml:lang="dut">verdaan worden</gloss>
+<gloss xml:lang="dut">onbenut blijven</gloss>
+<gloss xml:lang="dut">ongebruikt blijven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{go-jargon} geslagen worden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{honkbaljargon} van het veld af gespeeld worden</gloss>
+<gloss xml:lang="dut">"uit" geslagen worden</gloss>
+<gloss xml:lang="dut">uitgetikt worden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">mourir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sterben</gloss>
+<gloss xml:lang="ger">hinscheiden</gloss>
+<gloss xml:lang="ger">verscheiden</gloss>
+<gloss xml:lang="ger">den letzten Atem aushauchen</gloss>
+<gloss xml:lang="ger">versterben</gloss>
+<gloss xml:lang="ger">umkommen</gloss>
+<gloss xml:lang="ger">verenden</gloss>
+<gloss xml:lang="ger">fallen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">gefangen sein</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">aus dem Spiel genommen werden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">meghal</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">умирать, умереть</gloss>
+<gloss xml:lang="rus">(ср.) しんだ, しなれる【死なれる】, しぬべき</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">umreti</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">morir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">dö</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1343950</ent_seq>
+<k_ele>
+<keb>書く</keb>
+<ke_pri>ichi1</ke_pri>
+</k_ele>
+<r_ele>
+<reb>かく</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&v5k;</pos>
+<pos>&vt;</pos>
+<gloss>to write</gloss>
+<gloss>to compose</gloss>
+<gloss>to pen</gloss>
+</sense>
+<sense>
+<pos>&v5k;</pos>
+<pos>&vt;</pos>
+<xref>描く・かく・1</xref>
+<gloss>to draw</gloss>
+<gloss>to paint</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">schrijven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">tekenen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">écrire</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">megír</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) писать</gloss>
+<gloss xml:lang="rus">2) ((тж.) 描く) писать (картину); рисовать; чертить</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">pisati</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">escribir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">skriva</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1358280</ent_seq>
+<k_ele>
+<keb>食べる</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf25</ke_pri>
+</k_ele>
+<k_ele>
+<keb>喰べる</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>たべる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news2</re_pri>
+<re_pri>nf25</re_pri>
+</r_ele>
+<sense>
+<pos>&v1;</pos>
+<pos>&vt;</pos>
+<gloss>to eat</gloss>
+</sense>
+<sense>
+<pos>&v1;</pos>
+<pos>&vt;</pos>
+<gloss>to live on (e.g. a salary)</gloss>
+<gloss>to live off</gloss>
+<gloss>to subsist on</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">eten</gloss>
+<gloss xml:lang="dut">opeten</gloss>
+<gloss xml:lang="dut">consumeren</gloss>
+<gloss xml:lang="dut">gebruiken</gloss>
+<gloss xml:lang="dut">nemen</gloss>
+<gloss xml:lang="dut">nuttigen</gloss>
+<gloss xml:lang="dut">verorberen</gloss>
+<gloss xml:lang="dut">naar binnen werken</gloss>
+<gloss xml:lang="dut">wegwerken</gloss>
+<gloss xml:lang="dut">{inform.} bikken</gloss>
+<gloss xml:lang="dut">{inform.} binnenslaan</gloss>
+<gloss xml:lang="dut">{i.h.b.} zich voeden met</gloss>
+<gloss xml:lang="dut">{uitdr.} de inwendige mens versterken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">de kost verdienen</gloss>
+<gloss xml:lang="dut">aan de kost komen</gloss>
+<gloss xml:lang="dut">in zijn onderhoud voorzien</gloss>
+<gloss xml:lang="dut">leven (van)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">manger</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">essen</gloss>
+<gloss xml:lang="ger">speisen</gloss>
+<gloss xml:lang="ger">zu sich nehmen</gloss>
+<gloss xml:lang="ger">fressen</gloss>
+<gloss xml:lang="ger">probieren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">leben von</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">kiesz</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) есть</gloss>
+<gloss xml:lang="rus">2) (перен.) жить, существовать</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">jesti</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">comer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">äta</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1358570</ent_seq>
+<k_ele>
+<keb>食道</keb>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf16</ke_pri>
+</k_ele>
+<r_ele>
+<reb>しょくどう</reb>
+<re_pri>news1</re_pri>
+<re_pri>nf16</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<field>&anat;</field>
+<gloss>esophagus</gloss>
+<gloss>oesophagus</gloss>
+<gloss>gullet</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{anat.} slokdarm</gloss>
+<gloss xml:lang="dut">oesophagus</gloss>
+<gloss xml:lang="dut">strot</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Speiseröhre</gloss>
+<gloss xml:lang="ger">Ösophagus</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Proviantweg</gloss>
+<gloss xml:lang="ger">Weg für die Proviantzufuhr</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">(анат.) пищевод</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">esófago</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1381820</ent_seq>
+<k_ele>
+<keb>静か</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf05</ke_pri>
+</k_ele>
+<k_ele>
+<keb>閑か</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>徐か</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>しずか</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf05</re_pri>
+</r_ele>
+<sense>
+<pos>&adj-na;</pos>
+<gloss>quiet</gloss>
+<gloss>silent</gloss>
+</sense>
+<sense>
+<pos>&adj-na;</pos>
+<gloss>slow</gloss>
+<gloss>unhurried</gloss>
+</sense>
+<sense>
+<pos>&adj-na;</pos>
+<gloss>calm</gloss>
+<gloss>peaceful</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">rustig</gloss>
+<gloss xml:lang="dut">kalm</gloss>
+<gloss xml:lang="dut">stil</gloss>
+<gloss xml:lang="dut">bedaard</gloss>
+<gloss xml:lang="dut">gerust</gloss>
+<gloss xml:lang="dut">placide</gloss>
+<gloss xml:lang="dut">vredig</gloss>
+<gloss xml:lang="dut">vreedzaam</gloss>
+<gloss xml:lang="dut">sereen</gloss>
+<gloss xml:lang="dut">{pred.} koest</gloss>
+<gloss xml:lang="dut">{inform.} gedeisd</gloss>
+<gloss xml:lang="dut">{m.b.t. regen} mild</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">stil</gloss>
+<gloss xml:lang="dut">zacht</gloss>
+<gloss xml:lang="dut">rustig</gloss>
+<gloss xml:lang="dut">geluidloos</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">rustig</gloss>
+<gloss xml:lang="dut">kalm</gloss>
+<gloss xml:lang="dut">stil</gloss>
+<gloss xml:lang="dut">bedaard</gloss>
+<gloss xml:lang="dut">gerust</gloss>
+<gloss xml:lang="dut">placide</gloss>
+<gloss xml:lang="dut">vredig</gloss>
+<gloss xml:lang="dut">vreedzaam</gloss>
+<gloss xml:lang="dut">sereen</gloss>
+<gloss xml:lang="dut">{pred.} koest</gloss>
+<gloss xml:lang="dut">{inform.} gedeisd</gloss>
+<gloss xml:lang="dut">{m.b.t. regen} mild</gloss>
+<gloss xml:lang="dut">{muz.} quieto</gloss>
+<gloss xml:lang="dut">{muz.} tranquillo</gloss>
+<gloss xml:lang="dut">{muz.} tranquillamente</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">stil</gloss>
+<gloss xml:lang="dut">zacht</gloss>
+<gloss xml:lang="dut">rustig</gloss>
+<gloss xml:lang="dut">geluidloos</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">calme</gloss>
+<gloss xml:lang="fre">silencieux</gloss>
+<gloss xml:lang="fre">tranquille, paisible</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">still</gloss>
+<gloss xml:lang="ger">ruhig</gloss>
+<gloss xml:lang="ger">leise</gloss>
+<gloss xml:lang="ger">sanft</gloss>
+<gloss xml:lang="ger">gelassen</gloss>
+<gloss xml:lang="ger">sacht</gloss>
+<gloss xml:lang="ger">lautlos</gloss>
+<gloss xml:lang="ger">schweigsam</gloss>
+<gloss xml:lang="ger">friedlich</gloss>
+<gloss xml:lang="ger">langsam</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">béke</gloss>
+<gloss xml:lang="hun">békés</gloss>
+<gloss xml:lang="hun">csend</gloss>
+<gloss xml:lang="hun">csendes</gloss>
+<gloss xml:lang="hun">halk</gloss>
+<gloss xml:lang="hun">nyugalom</gloss>
+<gloss xml:lang="hun">nyugodt</gloss>
+<gloss xml:lang="hun">szelíd</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">тихий</gloss>
+<gloss xml:lang="rus">спокойный</gloss>
+<gloss xml:lang="rus">1): {～な} тихий</gloss>
+<gloss xml:lang="rus">2): {～な} тихий, спокойный</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">tih</gloss>
+<gloss xml:lang="slv">miren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">calmado (tranquilo</gloss>
+<gloss xml:lang="spa">sereno)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">tyst</gloss>
+<gloss xml:lang="swe">lugn</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1410590</ent_seq>
+<k_ele>
+<keb>待つ</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf18</ke_pri>
+</k_ele>
+<k_ele>
+<keb>俟つ</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>まつ</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf18</re_pri>
+</r_ele>
+<sense>
+<pos>&v5t;</pos>
+<pos>&vt;</pos>
+<pos>&vi;</pos>
+<gloss>to wait</gloss>
+</sense>
+<sense>
+<pos>&v5t;</pos>
+<pos>&vt;</pos>
+<pos>&vi;</pos>
+<gloss>to await</gloss>
+<gloss>to look forward to</gloss>
+<gloss>to anticipate</gloss>
+</sense>
+<sense>
+<pos>&v5t;</pos>
+<pos>&vt;</pos>
+<pos>&vi;</pos>
+<s_inf>usu. in negative form</s_inf>
+<gloss>to depend on</gloss>
+<gloss>to need</gloss>
+</sense>
+<sense>
+<pos>&v5t;</pos>
+<pos>&vi;</pos>
+<gloss>to hold on</gloss>
+<gloss>to stop for a moment</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">wachten (op)</gloss>
+<gloss xml:lang="dut">verbeiden</gloss>
+<gloss xml:lang="dut">afwachten</gloss>
+<gloss xml:lang="dut">beiden</gloss>
+<gloss xml:lang="dut">opwachten</gloss>
+<gloss xml:lang="dut">verwachten</gloss>
+<gloss xml:lang="dut">tegemoet zien</gloss>
+<gloss xml:lang="dut">uitzien naar</gloss>
+<gloss xml:lang="dut">in afwachting zijn van</gloss>
+<gloss xml:lang="dut">inwachten</gloss>
+<gloss xml:lang="dut">{Barg.</gloss>
+<gloss xml:lang="dut">volkst.} darren</gloss>
+<gloss xml:lang="dut">{arch.} vertoeven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">rekenen op</gloss>
+<gloss xml:lang="dut">staat maken op</gloss>
+<gloss xml:lang="dut">aangewezen zijn op</gloss>
+<gloss xml:lang="dut">behoeven</gloss>
+<gloss xml:lang="dut">vergen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">attendre</gloss>
+<gloss xml:lang="fre">mettre ses espérances dans quelque chose</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">warten</gloss>
+<gloss xml:lang="ger">entgegensehen</gloss>
+<gloss xml:lang="ger">harren</gloss>
+<gloss xml:lang="ger">sich freuen auf …</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">erwarten</gloss>
+<gloss xml:lang="ger">ersehnen</gloss>
+<gloss xml:lang="ger">sich versprechen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich verlassen auf …</gloss>
+<gloss xml:lang="ger">bauen auf …</gloss>
+<gloss xml:lang="ger">rechnen auf …</gloss>
+<gloss xml:lang="ger">vertrauen auf …</gloss>
+<gloss xml:lang="ger">zählen auf …</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">behandeln</gloss>
+<gloss xml:lang="ger">begegnen</gloss>
+<gloss xml:lang="ger">umgehen mit …</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">várakozik</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">нуждаться (в чём-л.), зависеть (от чего-л.)</gloss>
+<gloss xml:lang="rus">1) ждать, ожидать; выжидать</gloss>
+<gloss xml:lang="rus">2) оказывать приём</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">čakati</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">esperar de</gloss>
+<gloss xml:lang="spa">tener la esperanza puesta en</gloss>
+<gloss xml:lang="spa">tener expectativas de</gloss>
+<gloss xml:lang="spa">contar con</gloss>
+<gloss xml:lang="spa">esperar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">vänta</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1412930</ent_seq>
+<k_ele>
+<keb>大きに</keb>
+</k_ele>
+<r_ele>
+<reb>おおきに</reb>
+</r_ele>
+<sense>
+<pos>&adv;</pos>
+<misc>&uk;</misc>
+<gloss>greatly</gloss>
+<gloss>very much</gloss>
+</sense>
+<sense>
+<pos>&int;</pos>
+<misc>&uk;</misc>
+<s_inf>abbr. of おおきにありがとう</s_inf>
+<dial>&ksb;</dial>
+<gloss>thanks a lot</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sehr</gloss>
+<gloss xml:lang="ger">überaus</gloss>
+<gloss xml:lang="ger">außergewöhnlich</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">vielen Dank!</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">(см.) おおきに</gloss>
+<gloss xml:lang="rus">очень, значительно, весьма</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">gracias</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1456360</ent_seq>
+<k_ele>
+<keb>読む</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf12</ke_pri>
+</k_ele>
+<k_ele>
+<keb>讀む</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>訓む</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>よむ</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf12</re_pri>
+</r_ele>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<gloss>to read</gloss>
+</sense>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<gloss>to recite (e.g. a sutra)</gloss>
+<gloss>to chant</gloss>
+</sense>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<gloss>to predict</gloss>
+<gloss>to guess</gloss>
+<gloss>to forecast</gloss>
+<gloss>to read (someone's thoughts)</gloss>
+<gloss>to see (e.g. into someone's heart)</gloss>
+<gloss>to divine</gloss>
+</sense>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<gloss>to pronounce</gloss>
+<gloss>to read (e.g. a kanji)</gloss>
+</sense>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<gloss>to decipher</gloss>
+<gloss>to read (a meter, graph, music, etc.)</gloss>
+<gloss>to tell (the time)</gloss>
+</sense>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<xref>サバを読む</xref>
+<s_inf>now mostly used in idioms</s_inf>
+<gloss>to count</gloss>
+<gloss>to estimate</gloss>
+</sense>
+<sense>
+<pos>&v5m;</pos>
+<pos>&vt;</pos>
+<s_inf>also written as 訓む</s_inf>
+<gloss>to read (a kanji) with its native Japanese reading</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">voorlezen</gloss>
+<gloss xml:lang="dut">oplezen</gloss>
+<gloss xml:lang="dut">opzeggen</gloss>
+<gloss xml:lang="dut">uitspreken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">verzen maken</gloss>
+<gloss xml:lang="dut">dichten</gloss>
+<gloss xml:lang="dut">{een gedicht} samenstellen</gloss>
+<gloss xml:lang="dut">componeren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">lezen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">(één voor één) tellen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">de Japanse uitspraak van een karakter geven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">inschatten</gloss>
+<gloss xml:lang="dut">duiden</gloss>
+<gloss xml:lang="dut">doorgronden</gloss>
+<gloss xml:lang="dut">peilen</gloss>
+<gloss xml:lang="dut">doorzien</gloss>
+<gloss xml:lang="dut">doorhebben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">lire</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">aussprechen</gloss>
+<gloss xml:lang="ger">lesen (die Aussprache eines Zeichens)</gloss>
+<gloss xml:lang="ger">lesen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">genau durchlesen</gloss>
+<gloss xml:lang="ger">untersuchen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">rezitieren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">entziffern</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">voraussehen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">schätzen</gloss>
+<gloss xml:lang="ger">zählen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">elolvas</gloss>
+<gloss xml:lang="hun">leolvas</gloss>
+<gloss xml:lang="hun">olvas</gloss>
+<gloss xml:lang="hun">vhogyan hat</gloss>
+<gloss xml:lang="hun">vmilyen benyomást kelt</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) читать</gloss>
+<gloss xml:lang="rus">2) ((тж.) 誦む) читать [вслух] (нараспев  сутры, стихи и т. п.)</gloss>
+<gloss xml:lang="rus">3) ((тж.) 詠む) слагать (стихи)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">brati (tiho, naglas)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">leer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">läsa</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1473740</ent_seq>
+<k_ele>
+<keb>買う</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf10</ke_pri>
+</k_ele>
+<r_ele>
+<reb>かう</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf10</re_pri>
+</r_ele>
+<sense>
+<pos>&v5u;</pos>
+<pos>&vt;</pos>
+<gloss>to buy</gloss>
+<gloss>to purchase</gloss>
+</sense>
+<sense>
+<pos>&v5u;</pos>
+<pos>&vt;</pos>
+<gloss>to value (highly)</gloss>
+<gloss>to think highly of</gloss>
+<gloss>to have a high opinion of</gloss>
+<gloss>to appreciate</gloss>
+<gloss>to recognize</gloss>
+</sense>
+<sense>
+<pos>&v5u;</pos>
+<pos>&vt;</pos>
+<gloss>to incur (someone's anger, displeasure, etc.)</gloss>
+<gloss>to elicit (e.g. sneers)</gloss>
+<gloss>to invite (e.g. scorn)</gloss>
+<gloss>to evoke</gloss>
+<gloss>to arouse</gloss>
+<gloss>to win (someone's favour)</gloss>
+</sense>
+<sense>
+<pos>&v5u;</pos>
+<pos>&vt;</pos>
+<gloss>to accept</gloss>
+<gloss>to take on</gloss>
+<gloss>to take up</gloss>
+</sense>
+<sense>
+<pos>&v5u;</pos>
+<pos>&vt;</pos>
+<gloss>to pay for (a prostitute, geisha, etc.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">kopen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">acheter</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">kaufen</gloss>
+<gloss xml:lang="ger">einkaufen</gloss>
+<gloss xml:lang="ger">einhandeln</gloss>
+<gloss xml:lang="ger">erstehen</gloss>
+<gloss xml:lang="ger">besorgen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich einhandeln</gloss>
+<gloss xml:lang="ger">sich zuziehen</gloss>
+<gloss xml:lang="ger">auf sich ziehen</gloss>
+<gloss xml:lang="ger">auf sich laden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">schätzen</gloss>
+<gloss xml:lang="ger">anerkennen</gloss>
+<gloss xml:lang="ger">gerecht werden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">megvásárol</gloss>
+<gloss xml:lang="hun">megvesz</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) покупать; приобретать</gloss>
+<gloss xml:lang="rus">2) навлекать [на себя] (чьи-л. чувства, действия)</gloss>
+<gloss xml:lang="rus">3) (разг.) ценить, признавать; быть высокого мнения (о ком-чём-л.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">kupiti</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">comprar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">köpa</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1512670</ent_seq>
+<k_ele>
+<keb>勉強</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf03</ke_pri>
+</k_ele>
+<r_ele>
+<reb>べんきょう</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf03</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<pos>&vs;</pos>
+<pos>&vt;</pos>
+<gloss>study</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<pos>&vs;</pos>
+<pos>&vi;</pos>
+<gloss>diligence</gloss>
+<gloss>working hard</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<gloss>experience</gloss>
+<gloss>knowledge</gloss>
+<gloss>lesson (for the future)</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<pos>&vs;</pos>
+<pos>&vt;</pos>
+<pos>&vi;</pos>
+<gloss>discount</gloss>
+<gloss>price reduction</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">studie</gloss>
+<gloss xml:lang="dut">les</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">ijver</gloss>
+<gloss xml:lang="dut">vlijt</gloss>
+<gloss xml:lang="dut">naarstigheid</gloss>
+<gloss xml:lang="dut">noestheid</gloss>
+<gloss xml:lang="dut">applicatie</gloss>
+<gloss xml:lang="dut">arbeidzaamheid</gloss>
+<gloss xml:lang="dut">werkzaamheid</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">ijverig</gloss>
+<gloss xml:lang="dut">vlijtig</gloss>
+<gloss xml:lang="dut">naarstig</gloss>
+<gloss xml:lang="dut">noest</gloss>
+<gloss xml:lang="dut">arbeidzaam</gloss>
+<gloss xml:lang="dut">werkzaam</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">studeren</gloss>
+<gloss xml:lang="dut">z'n lessen leren</gloss>
+<gloss xml:lang="dut">zich bekwamen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">afdoen (van de prijs)</gloss>
+<gloss xml:lang="dut">voor een lage(re) prijs verkopen</gloss>
+<gloss xml:lang="dut">korting geven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">études</gloss>
+<gloss xml:lang="fre">rabais</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Studium</gloss>
+<gloss xml:lang="ger">Studien</gloss>
+<gloss xml:lang="ger">Lernen</gloss>
+<gloss xml:lang="ger">Forschen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Fleiß</gloss>
+<gloss xml:lang="ger">Eifer</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Preisnachlass</gloss>
+<gloss xml:lang="ger">Rabatt</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">studieren</gloss>
+<gloss xml:lang="ger">lernen</gloss>
+<gloss xml:lang="ger">pauken</gloss>
+<gloss xml:lang="ger">untersuchen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">fleißig sein</gloss>
+<gloss xml:lang="ger">sich bemühen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">den Preis ermäßigen</gloss>
+<gloss xml:lang="ger">Rabatt geben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">árengedmény</gloss>
+<gloss xml:lang="hun">leszámítolás</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) занятия (наукой), изучение, учение</gloss>
+<gloss xml:lang="rus">{～する} учиться, заниматься</gloss>
+<gloss xml:lang="rus">2) прилежание, усердие; трудолюбие</gloss>
+<gloss xml:lang="rus">{～な} прилежный, старательный</gloss>
+<gloss xml:lang="rus">3): {～する} продавать дешевле; уступать (в цене)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">študij</gloss>
+<gloss xml:lang="slv">učenje</gloss>
+<gloss xml:lang="slv">študirati</gloss>
+<gloss xml:lang="slv">učiti se</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estudio</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">diligencia</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">descuento</gloss>
+<gloss xml:lang="spa">reducción</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">studera</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1536000</ent_seq>
+<k_ele>
+<keb>問う</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf02</ke_pri>
+</k_ele>
+<k_ele>
+<keb>訪う</keb>
+</k_ele>
+<r_ele>
+<reb>とう</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf02</re_pri>
+</r_ele>
+<sense>
+<pos>&v5u-s;</pos>
+<pos>&vt;</pos>
+<gloss>to ask</gloss>
+<gloss>to inquire</gloss>
+</sense>
+<sense>
+<pos>&v5u-s;</pos>
+<pos>&vt;</pos>
+<gloss>to blame (someone) for</gloss>
+<gloss>to accuse of</gloss>
+<gloss>to pursue (question of responsibility)</gloss>
+<gloss>to charge with</gloss>
+</sense>
+<sense>
+<pos>&v5u-s;</pos>
+<pos>&vt;</pos>
+<xref>問わず</xref>
+<s_inf>used in neg. form</s_inf>
+<gloss>to care about</gloss>
+<gloss>to regard as important</gloss>
+</sense>
+<sense>
+<pos>&v5u-s;</pos>
+<pos>&vt;</pos>
+<s_inf>usu. in passive form</s_inf>
+<gloss>to call into question</gloss>
+<gloss>to doubt</gloss>
+<gloss>to question</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">vragen naar {iems. gezondheid enz.}</gloss>
+<gloss xml:lang="dut">informeren naar</gloss>
+<gloss xml:lang="dut">navraag doen naar</gloss>
+<gloss xml:lang="dut">navragen</gloss>
+<gloss xml:lang="dut">{veroud.} bevragen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{i.c.m. sekinin o 責任を} ter verantwoording roepen</gloss>
+<gloss xml:lang="dut">{i.c.m. sekinin o 責任を} iems. consciëntie onderzoeken</gloss>
+<gloss xml:lang="dut">{i.c.m. tsumi ni 罪に} beschuldigen van</gloss>
+<gloss xml:lang="dut">betichten van</gloss>
+<gloss xml:lang="dut">ten laste leggen</gloss>
+<gloss xml:lang="dut">aantijgen</gloss>
+<gloss xml:lang="dut">aanklagen wegens</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{zonder te} letten op</gloss>
+<gloss xml:lang="dut">{geen} rekening houden met</gloss>
+<gloss xml:lang="dut">{geen} acht slaan op</gloss>
+<gloss xml:lang="dut">zich {niet} storen aan</gloss>
+<gloss xml:lang="dut">zich {niet} bekommeren om</gloss>
+<gloss xml:lang="dut">zich {niets} gelegen laten liggen aan</gloss>
+<gloss xml:lang="dut">zich {niets} aantrekken van</gloss>
+<gloss xml:lang="dut">{niet} geven om</gloss>
+<gloss xml:lang="dut">{niet} talen naar</gloss>
+<gloss xml:lang="dut">ongeacht</gloss>
+<gloss xml:lang="dut">onverschillig of</gloss>
+<gloss xml:lang="dut">met voorbijgaan van {i.c.m. ontkenningspartikels}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">accuser de</gloss>
+<gloss xml:lang="fre">demander</gloss>
+<gloss xml:lang="fre">douter de</gloss>
+<gloss xml:lang="fre">questionner</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">besuchen</gloss>
+<gloss xml:lang="ger">aufsuchen</gloss>
+<gloss xml:lang="ger">fragen</gloss>
+<gloss xml:lang="ger">eine Frage stellen</gloss>
+<gloss xml:lang="ger">befragen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich erkundigen</gloss>
+<gloss xml:lang="ger">nachfragen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">beschuldigen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">kér</gloss>
+<gloss xml:lang="hun">kérdez</gloss>
+<gloss xml:lang="hun">kérdezősködik</gloss>
+<gloss xml:lang="hun">kétségbe von</gloss>
+<gloss xml:lang="hun">kihallgat</gloss>
+<gloss xml:lang="hun">kikérdez</gloss>
+<gloss xml:lang="hun">nyomoz</gloss>
+<gloss xml:lang="hun">vizsgálatot folytat</gloss>
+<gloss xml:lang="hun">felszámít</gloss>
+<gloss xml:lang="hun">megbíz</gloss>
+<gloss xml:lang="hun">megterhel</gloss>
+<gloss xml:lang="hun">megtölt</gloss>
+<gloss xml:lang="hun">megvádol</gloss>
+<gloss xml:lang="hun">vádol</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) спрашивать, задавать вопрос; осведомляться</gloss>
+<gloss xml:lang="rus">2) (тк. в отриц. форме) не придавать значения (чему-л.)</gloss>
+<gloss xml:lang="rus">(ср.) とわず, とわれる</gloss>
+<gloss xml:lang="rus">посещать, навещать (кого-л.); заходить (к кому-л.)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">vprašati</gloss>
+<gloss xml:lang="slv">povpraševati</gloss>
+<gloss xml:lang="slv">poizvedeti</gloss>
+<gloss xml:lang="slv">pozanimati se o</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">preguntar</gloss>
+<gloss xml:lang="spa">cuestionar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">acusar(de un crimen)</gloss>
+<gloss xml:lang="spa">culpar</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1542160</ent_seq>
+<k_ele>
+<keb>遊ぶ</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf25</ke_pri>
+</k_ele>
+<r_ele>
+<reb>あそぶ</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news2</re_pri>
+<re_pri>nf25</re_pri>
+</r_ele>
+<r_ele>
+<reb>あすぶ</reb>
+<re_inf>&ok;</re_inf>
+</r_ele>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<gloss>to play (games, sports)</gloss>
+<gloss>to enjoy oneself</gloss>
+<gloss>to have a good time</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<gloss>to mess about (with alcohol, gambling, philandering, etc.)</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<gloss>to be idle</gloss>
+<gloss>to do nothing</gloss>
+<gloss>to be unused</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<gloss>to meet up (with friends)</gloss>
+<gloss>to hang out</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<gloss>to give oneself up (to gambling, drinking, etc.)</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<s_inf>as 〜に遊ぶ</s_inf>
+<gloss>to go to (for pleasure or for study)</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<xref>もてあそぶ・2</xref>
+<gloss>to tease (someone)</gloss>
+<gloss>to play (with)</gloss>
+</sense>
+<sense>
+<pos>&v5b;</pos>
+<pos>&vi;</pos>
+<field>&baseb;</field>
+<gloss>to intentionally throw a ball to lower the batter's concentration</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">spelen</gloss>
+<gloss xml:lang="dut">zich vermaken</gloss>
+<gloss xml:lang="dut">pret maken</gloss>
+<gloss xml:lang="dut">plezier maken</gloss>
+<gloss xml:lang="dut">zich amuseren</gloss>
+<gloss xml:lang="dut">zich bezighouden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">niets uitvoeren</gloss>
+<gloss xml:lang="dut">nietsdoen</gloss>
+<gloss xml:lang="dut">niksen</gloss>
+<gloss xml:lang="dut">niets te doen hebben</gloss>
+<gloss xml:lang="dut">er z'n gemak van nemen</gloss>
+<gloss xml:lang="dut">z'n tijd verdoen</gloss>
+<gloss xml:lang="dut">werkeloos blijven</gloss>
+<gloss xml:lang="dut">luieren</gloss>
+<gloss xml:lang="dut">rondhangen</gloss>
+<gloss xml:lang="dut">lummelen</gloss>
+<gloss xml:lang="dut">lanterfanten</gloss>
+<gloss xml:lang="dut">{gew.} wepele armen hebben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">werkloos zijn</gloss>
+<gloss xml:lang="dut">inactief zijn</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">het ervan nemen</gloss>
+<gloss xml:lang="dut">de bloemetjes buitenzetten</gloss>
+<gloss xml:lang="dut">fuiven</gloss>
+<gloss xml:lang="dut">uitgaan</gloss>
+<gloss xml:lang="dut">stappen</gloss>
+<gloss xml:lang="dut">cafés bezoeken</gloss>
+<gloss xml:lang="dut">aan de boemel gaan</gloss>
+<gloss xml:lang="dut">boemelen</gloss>
+<gloss xml:lang="dut">aan de zwier gaan</gloss>
+<gloss xml:lang="dut">pierewaaien</gloss>
+<gloss xml:lang="dut">zwierbollen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{土地が} braak liggen</gloss>
+<gloss xml:lang="dut">{機械が} ongebruikt liggen</gloss>
+<gloss xml:lang="dut">onbenut blijven</gloss>
+<gloss xml:lang="dut">stilliggen</gloss>
+<gloss xml:lang="dut">buiten bedrijf zijn</gloss>
+<gloss xml:lang="dut">buiten werking zijn</gloss>
+<gloss xml:lang="dut">sluimeren</gloss>
+<gloss xml:lang="dut">{手が} niets omhanden hebben</gloss>
+<gloss xml:lang="dut">{資本が} slapen</gloss>
+<gloss xml:lang="dut">renteloos liggen</gloss>
+<gloss xml:lang="dut">op stok liggen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{…に～} reizen</gloss>
+<gloss xml:lang="dut">een tocht maken</gloss>
+<gloss xml:lang="dut">een uitstapje maken</gloss>
+<gloss xml:lang="dut">een bezoek afleggen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{…に～} studeren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{honkb.} opzettelijk wijd gooien</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">een spel drijven</gloss>
+<gloss xml:lang="dut">sollen</gloss>
+<gloss xml:lang="dut">dollen</gloss>
+<gloss xml:lang="dut">gekscheren</gloss>
+<gloss xml:lang="dut">de draak steken met</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">verzen maken</gloss>
+<gloss xml:lang="dut">muziek maken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">jouer à</gloss>
+<gloss xml:lang="fre">s'amuser</gloss>
+<gloss xml:lang="fre">visiter</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">être inactif</gloss>
+<gloss xml:lang="fre">ne rien faire</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">spielen</gloss>
+<gloss xml:lang="ger">sich vergnügen</gloss>
+<gloss xml:lang="ger">sich amüsieren</gloss>
+<gloss xml:lang="ger">sich unterhalten</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">faul sein</gloss>
+<gloss xml:lang="ger">nichts tun</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">nicht in Gebrauch sein</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">einen Auslandstudienaufenthalt machen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">eine Reise machen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">ins Rotlichtviertel gehen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">arbeitslos sein</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">hangszeren játszik</gloss>
+<gloss xml:lang="hun">játéka van</gloss>
+<gloss xml:lang="hun">játékosan mozog</gloss>
+<gloss xml:lang="hun">játszadozik</gloss>
+<gloss xml:lang="hun">játszódik</gloss>
+<gloss xml:lang="hun">mozgása van</gloss>
+<gloss xml:lang="hun">szabad játéka van</gloss>
+<gloss xml:lang="hun">szabad mozgása van</gloss>
+<gloss xml:lang="hun">viselkedik vkivel</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) играть (тж. и в какую-л. игру)</gloss>
+<gloss xml:lang="rus">2) развлекаться, забавляться; гулять</gloss>
+<gloss xml:lang="rus">3) вести весёлую (беспутную) жизнь, кутить</gloss>
+<gloss xml:lang="rus">4) гулять, ничего не делать, бездельничать</gloss>
+<gloss xml:lang="rus">5) быть без работы (о ком-л.); простаивать; не использоваться, оставаться без употребления (о чём-л.)</gloss>
+<gloss xml:lang="rus">6) совершить экскурсию; съездить, проехаться (куда-л.)</gloss>
+<gloss xml:lang="rus">7) учиться (не по месту жительства)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">igrati se</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">jugar</gloss>
+<gloss xml:lang="spa">hacer una visita (esp. por placer)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">estar ocioso</gloss>
+<gloss xml:lang="spa">hacer nada</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1547720</ent_seq>
+<k_ele>
+<keb>来る</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf16</ke_pri>
+</k_ele>
+<k_ele>
+<keb>來る</keb>
+<ke_inf>&sK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>くる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf16</re_pri>
+</r_ele>
+<r_ele>
+<reb>クる</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<sense>
+<pos>&vk;</pos>
+<pos>&vi;</pos>
+<gloss>to come (spatially or temporally)</gloss>
+<gloss>to approach</gloss>
+<gloss>to arrive</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&vk;</pos>
+<xref>行ってくる・2</xref>
+<misc>&uk;</misc>
+<s_inf>after the -te form of a verb</s_inf>
+<gloss>to come back</gloss>
+<gloss>to do ... and come back</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&vk;</pos>
+<misc>&uk;</misc>
+<s_inf>after the -te form of a verb</s_inf>
+<gloss>to come to be</gloss>
+<gloss>to become</gloss>
+<gloss>to get</gloss>
+<gloss>to grow</gloss>
+<gloss>to continue</gloss>
+</sense>
+<sense>
+<pos>&vk;</pos>
+<pos>&vi;</pos>
+<gloss>to come from</gloss>
+<gloss>to be caused by</gloss>
+<gloss>to derive from</gloss>
+</sense>
+<sense>
+<pos>&vk;</pos>
+<pos>&vi;</pos>
+<xref>と来たら</xref>
+<gloss>to come to (e.g. "when it comes to spinach ...")</gloss>
+</sense>
+<sense>
+<pos>&vk;</pos>
+<pos>&vi;</pos>
+<gloss>to affect (the body or mind)</gloss>
+<gloss>to hit</gloss>
+<gloss>to get to one</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">komen</gloss>
+<gloss xml:lang="dut">verschijnen</gloss>
+<gloss xml:lang="dut">opdagen</gloss>
+<gloss xml:lang="dut">naderen</gloss>
+<gloss xml:lang="dut">niet achterwege blijven</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">aankomen</gloss>
+<gloss xml:lang="dut">arriveren</gloss>
+<gloss xml:lang="dut">(zijn bestemming) bereiken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">bezoeken</gloss>
+<gloss xml:lang="dut">een visite brengen</gloss>
+<gloss xml:lang="dut">op bezoek gaan bij</gloss>
+<gloss xml:lang="dut">te gast zijn bij</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">aanbreken</gloss>
+<gloss xml:lang="dut">beginnen</gloss>
+<gloss xml:lang="dut">voor de deur staan</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">worden</gloss>
+<gloss xml:lang="dut">in een bepaalde toestand raken</gloss>
+<gloss xml:lang="dut">in een bepaalde hoedanigheid raken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">(een houding) aannemen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">invoeren</gloss>
+<gloss xml:lang="dut">introduceren</gloss>
+<gloss xml:lang="dut">in gebruik laten komen</gloss>
+<gloss xml:lang="dut">in zwang brengen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">zijn oorzaak vinden in</gloss>
+<gloss xml:lang="dut">toe te schrijven zijn aan</gloss>
+<gloss xml:lang="dut">te wijten zijn aan</gloss>
+<gloss xml:lang="dut">veroorzaakt zijn door</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">ontsproten zijn uit</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">arriver</gloss>
+<gloss xml:lang="fre">atteindre</gloss>
+<gloss xml:lang="fre">provenir de</gloss>
+<gloss xml:lang="fre">venir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">kommen</gloss>
+<gloss xml:lang="ger">ankommen</gloss>
+<gloss xml:lang="ger">herankommen</gloss>
+<gloss xml:lang="ger">eintreffen</gloss>
+<gloss xml:lang="ger">besuchen</gloss>
+<gloss xml:lang="ger">aufsuchen</gloss>
+<gloss xml:lang="ger">vorsprechen</gloss>
+<gloss xml:lang="ger">sich nähern</gloss>
+<gloss xml:lang="ger">herkommen</gloss>
+<gloss xml:lang="ger">fällig werden</gloss>
+<gloss xml:lang="ger">ablaufen</gloss>
+<gloss xml:lang="ger">verfallen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">herüberkommen</gloss>
+<gloss xml:lang="ger">überliefert werden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">stammen</gloss>
+<gloss xml:lang="ger">herstammen</gloss>
+<gloss xml:lang="ger">herrühren</gloss>
+<gloss xml:lang="ger">entstehen</gloss>
+<gloss xml:lang="ger">sich ergeben</gloss>
+<gloss xml:lang="ger">zurückzuführen sein</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">jön</gloss>
+<gloss xml:lang="hun">következik</gloss>
+<gloss xml:lang="hun">lesz</gloss>
+<gloss xml:lang="hun">megérkezik</gloss>
+<gloss xml:lang="hun">megtesz</gloss>
+<gloss xml:lang="hun">származik</gloss>
+<gloss xml:lang="hun">válik vmilyenné</gloss>
+<gloss xml:lang="hun">kézhez kap</gloss>
+<gloss xml:lang="hun">közeledik</gloss>
+<gloss xml:lang="hun">közelít</gloss>
+<gloss xml:lang="hun">megközelít</gloss>
+<gloss xml:lang="hun">belép a színre</gloss>
+<gloss xml:lang="hun">halad</gloss>
+<gloss xml:lang="hun">jól fejlődik</gloss>
+<gloss xml:lang="hun">jól nő</gloss>
+<gloss xml:lang="hun">sorra kerül</gloss>
+<gloss xml:lang="hun">beáll</gloss>
+<gloss xml:lang="hun">kezdődik</gloss>
+<gloss xml:lang="hun">part felé folyik</gloss>
+<gloss xml:lang="hun">válik vmivé</gloss>
+<gloss xml:lang="hun">nő</gloss>
+<gloss xml:lang="hun">növekszik</gloss>
+<gloss xml:lang="hun">állapotba juttat</gloss>
+<gloss xml:lang="hun">beszerez</gloss>
+<gloss xml:lang="hun">elcsíp</gloss>
+<gloss xml:lang="hun">elejt</gloss>
+<gloss xml:lang="hun">elfog</gloss>
+<gloss xml:lang="hun">elhoz</gloss>
+<gloss xml:lang="hun">eljut</gloss>
+<gloss xml:lang="hun">elvégeztet</gloss>
+<gloss xml:lang="hun">ért</gloss>
+<gloss xml:lang="hun">helyre juttat</gloss>
+<gloss xml:lang="hun">hoz</gloss>
+<gloss xml:lang="hun">hozzáfog</gloss>
+<gloss xml:lang="hun">jut</gloss>
+<gloss xml:lang="hun">kap</gloss>
+<gloss xml:lang="hun">kerül vhova</gloss>
+<gloss xml:lang="hun">kerül</gloss>
+<gloss xml:lang="hun">kinyer</gloss>
+<gloss xml:lang="hun">lelő</gloss>
+<gloss xml:lang="hun">lesz vmilyen</gloss>
+<gloss xml:lang="hun">leterít</gloss>
+<gloss xml:lang="hun">magához vesz</gloss>
+<gloss xml:lang="hun">megfog</gloss>
+<gloss xml:lang="hun">megszerez</gloss>
+<gloss xml:lang="hun">nemz</gloss>
+<gloss xml:lang="hun">odaér</gloss>
+<gloss xml:lang="hun">rávesz</gloss>
+<gloss xml:lang="hun">szert tesz</gloss>
+<gloss xml:lang="hun">tesz vmilyenné</gloss>
+<gloss xml:lang="hun">vesz</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) приходить, прибывать; приезжать; приходить в гости</gloss>
+<gloss xml:lang="rus">2) приходить, наступать (о чём-л.)</gloss>
+<gloss xml:lang="rus">3) происходить, проистекать (из чего-л.)</gloss>
+<gloss xml:lang="rus">4) (после деепр.:)</gloss>
+<gloss xml:lang="rus">а) (имеет значение приходить и приближаться, но не переводится:)</gloss>
+<gloss xml:lang="rus">б) (указывает на наступление действия:)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">priti {tja, kjer je govorec}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">llegar</gloss>
+<gloss xml:lang="spa">venir</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1562350</ent_seq>
+<k_ele>
+<keb>話す</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf21</ke_pri>
+</k_ele>
+<k_ele>
+<keb>咄す</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>はなす</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf21</re_pri>
+</r_ele>
+<sense>
+<pos>&v5s;</pos>
+<pos>&vt;</pos>
+<gloss>to talk</gloss>
+<gloss>to speak</gloss>
+<gloss>to converse</gloss>
+<gloss>to chat</gloss>
+</sense>
+<sense>
+<pos>&v5s;</pos>
+<pos>&vt;</pos>
+<gloss>to tell</gloss>
+<gloss>to explain</gloss>
+<gloss>to narrate</gloss>
+<gloss>to mention</gloss>
+<gloss>to describe</gloss>
+<gloss>to discuss</gloss>
+</sense>
+<sense>
+<pos>&v5s;</pos>
+<pos>&vt;</pos>
+<gloss>to speak (a language)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">spreken</gloss>
+<gloss xml:lang="dut">praten</gloss>
+<gloss xml:lang="dut">vertellen</gloss>
+<gloss xml:lang="dut">zeggen</gloss>
+<gloss xml:lang="dut">verhalen</gloss>
+<gloss xml:lang="dut">relateren</gloss>
+<gloss xml:lang="dut">snakken</gloss>
+<gloss xml:lang="dut">snappen</gloss>
+<gloss xml:lang="dut">{oneig.} melden</gloss>
+<gloss xml:lang="dut">{Barg.} dibberen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">bepraten</gloss>
+<gloss xml:lang="dut">zich onderhouden (met)</gloss>
+<gloss xml:lang="dut">spreken (met)</gloss>
+<gloss xml:lang="dut">een gesprek voeren</gloss>
+<gloss xml:lang="dut">converseren</gloss>
+<gloss xml:lang="dut">{Barg.} bedibberen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{een taal} spreken</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">discuter</gloss>
+<gloss xml:lang="fre">parler</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sagen</gloss>
+<gloss xml:lang="ger">sprechen</gloss>
+<gloss xml:lang="ger">reden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">erzählen</gloss>
+<gloss xml:lang="ger">äußern</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">sich unterhalten</gloss>
+<gloss xml:lang="ger">plaudern</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">beschreiben</gloss>
+<gloss xml:lang="ger">schildern</gloss>
+<gloss xml:lang="ger">berichten</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">beszél</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) говорить; разговаривать, беседовать (с кем-л.)</gloss>
+<gloss xml:lang="rus">(ср.) はなせる</gloss>
+<gloss xml:lang="rus">2) рассказывать; повествовать</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">govoriti</gloss>
+<gloss xml:lang="slv">pripovedovati</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">hablar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">tala</gloss>
+<gloss xml:lang="swe">prata</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1578850</ent_seq>
+<k_ele>
+<keb>行く</keb>
+<ke_pri>ichi1</ke_pri>
+</k_ele>
+<k_ele>
+<keb>往く</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>いく</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<r_ele>
+<reb>ゆく</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<r_ele>
+<reb>イク</reb>
+<re_inf>&sk;</re_inf>
+</r_ele>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<xref>来る・1</xref>
+<gloss>to go</gloss>
+<gloss>to move (towards)</gloss>
+<gloss>to head (towards)</gloss>
+<gloss>to leave (for)</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to move through</gloss>
+<gloss>to travel across</gloss>
+<gloss>to walk along (e.g. a road)</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to go (well, badly, etc.)</gloss>
+<gloss>to proceed</gloss>
+<gloss>to turn out</gloss>
+<gloss>to get along</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<s_inf>oft. as で〜</s_inf>
+<gloss>to do (in a particular way)</gloss>
+<gloss>to go (with; a choice)</gloss>
+<gloss>to try</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to pass (of time, seasons, etc.)</gloss>
+<gloss>to go by</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to stream</gloss>
+<gloss>to flow</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<s_inf>usu. written as 逝く</s_inf>
+<gloss>to die</gloss>
+<gloss>to pass away</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to reach (a stage, extent, age, etc.)</gloss>
+<gloss>to get to</gloss>
+<gloss>to go (so far as ...)</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<gloss>to reach (of information, instructions, wind, etc.)</gloss>
+<gloss>to arrive</gloss>
+</sense>
+<sense>
+<pos>&aux-v;</pos>
+<pos>&v5k-s;</pos>
+<misc>&uk;</misc>
+<s_inf>after the -te form of a verb; い sometimes omitted in casual speech</s_inf>
+<gloss>to continue ...</gloss>
+<gloss>to go on ...</gloss>
+<gloss>to (progress) steadily</gloss>
+<gloss>to gradually ...</gloss>
+<gloss>to progressively ...</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<misc>&col;</misc>
+<s_inf>oft. written as イク</s_inf>
+<gloss>to have an orgasm</gloss>
+<gloss>to come</gloss>
+<gloss>to cum</gloss>
+</sense>
+<sense>
+<pos>&v5k-s;</pos>
+<pos>&vi;</pos>
+<misc>&uk;</misc>
+<misc>&sl;</misc>
+<gloss>to trip</gloss>
+<gloss>to get high</gloss>
+<gloss>to have a drug-induced hallucination</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">gaan</gloss>
+<gloss xml:lang="dut">lopen</gloss>
+<gloss xml:lang="dut">wandelen</gloss>
+<gloss xml:lang="dut">zich begeven naar</gloss>
+<gloss xml:lang="dut">aangaan op</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">naar wens lopen</gloss>
+<gloss xml:lang="dut">lekker lopen</gloss>
+<gloss xml:lang="dut">goed werken</gloss>
+<gloss xml:lang="dut">succesvol zijn</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">sterven</gloss>
+<gloss xml:lang="dut">overlijden</gloss>
+<gloss xml:lang="dut">heengaan</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">klaarkomen</gloss>
+<gloss xml:lang="dut">afgaan</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">gaan</gloss>
+<gloss xml:lang="dut">zich bewegen naar</gloss>
+<gloss xml:lang="dut">zich begeven</gloss>
+<gloss xml:lang="dut">stevenen</gloss>
+<gloss xml:lang="dut">koersen</gloss>
+<gloss xml:lang="dut">koers zetten</gloss>
+<gloss xml:lang="dut">aangaan op</gloss>
+<gloss xml:lang="dut">tijgen</gloss>
+<gloss xml:lang="dut">varen</gloss>
+<gloss xml:lang="dut">treden</gloss>
+<gloss xml:lang="dut">trekken</gloss>
+<gloss xml:lang="dut">{m.b.t. wegen} leiden</gloss>
+<gloss xml:lang="dut">voeren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">komen</gloss>
+<gloss xml:lang="dut">aankomen</gloss>
+<gloss xml:lang="dut">arriveren</gloss>
+<gloss xml:lang="dut">bereiken</gloss>
+<gloss xml:lang="dut">bezoeken</gloss>
+<gloss xml:lang="dut">aandoen</gloss>
+<gloss xml:lang="dut">langskomen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">langsgaan</gloss>
+<gloss xml:lang="dut">passeren</gloss>
+<gloss xml:lang="dut">voorbijgaan</gloss>
+<gloss xml:lang="dut">vlieden</gloss>
+<gloss xml:lang="dut">vervlieden</gloss>
+<gloss xml:lang="dut">verstrijken</gloss>
+<gloss xml:lang="dut">verlopen</gloss>
+<gloss xml:lang="dut">langskomen</gloss>
+<gloss xml:lang="dut">langstrekken</gloss>
+<gloss xml:lang="dut">voorbijlopen</gloss>
+<gloss xml:lang="dut">wegstromen</gloss>
+<gloss xml:lang="dut">vlieten</gloss>
+<gloss xml:lang="dut">overwaaien</gloss>
+<gloss xml:lang="dut">verdwijnen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">heengaan</gloss>
+<gloss xml:lang="dut">sterven</gloss>
+<gloss xml:lang="dut">verscheiden</gloss>
+<gloss xml:lang="dut">verlaten</gloss>
+<gloss xml:lang="dut">vertrekken</gloss>
+<gloss xml:lang="dut">weggaan</gloss>
+<gloss xml:lang="dut">afreizen</gloss>
+<gloss xml:lang="dut">afvaren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">{als bruid</gloss>
+<gloss xml:lang="dut">schoonzoon</gloss>
+<gloss xml:lang="dut">adoptiekind enz.} toetreden tot haar</gloss>
+<gloss xml:lang="dut">zijn nieuwe familie</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">genoegen vinden</gloss>
+<gloss xml:lang="dut">tevreden zijn</gloss>
+<gloss xml:lang="dut">vergenoegd zijn</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">vooruitgaan</gloss>
+<gloss xml:lang="dut">vorderen</gloss>
+<gloss xml:lang="dut">voortgaan</gloss>
+<gloss xml:lang="dut">opschieten</gloss>
+<gloss xml:lang="dut">gedaan worden</gloss>
+<gloss xml:lang="dut">uitgevoerd worden</gloss>
+<gloss xml:lang="dut">toegepast worden</gloss>
+<gloss xml:lang="dut">vallen</gloss>
+<gloss xml:lang="dut">uitvallen</gloss>
+<gloss xml:lang="dut">uitpakken</gloss>
+<gloss xml:lang="dut">aflopen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">ontstaan</gloss>
+<gloss xml:lang="dut">opleveren</gloss>
+<gloss xml:lang="dut">resulteren in</gloss>
+<gloss xml:lang="dut">brengen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">komen</gloss>
+<gloss xml:lang="dut">klaarkomen</gloss>
+<gloss xml:lang="dut">{volkst.} aan zijn gerief komen</gloss>
+<gloss xml:lang="dut">een orgasme krijgen</gloss>
+<gloss xml:lang="dut">afgaan</gloss>
+<gloss xml:lang="dut">{volkst.</gloss>
+<gloss xml:lang="dut">m.b.t. mannen} schieten</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">blijven ~ {drukt voortduring</gloss>
+<gloss xml:lang="dut">voortgang van een handeling of toestand uit}</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">aller</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">décéder</gloss>
+<gloss xml:lang="fre">mourir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">gehen</gloss>
+<gloss xml:lang="ger">sich begeben</gloss>
+<gloss xml:lang="ger">fahren</gloss>
+<gloss xml:lang="ger">reisen</gloss>
+<gloss xml:lang="ger">fliegen</gloss>
+<gloss xml:lang="ger">kommen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">fortgehen</gloss>
+<gloss xml:lang="ger">weggehen</gloss>
+<gloss xml:lang="ger">weglaufen</gloss>
+<gloss xml:lang="ger">sich entfernen</gloss>
+<gloss xml:lang="ger">abfahren</gloss>
+<gloss xml:lang="ger">abreisen</gloss>
+<gloss xml:lang="ger">abhauen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">besuchen</gloss>
+<gloss xml:lang="ger">aufsuchen</gloss>
+<gloss xml:lang="ger">vorsprechen</gloss>
+<gloss xml:lang="ger">vorbeikommen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">zu Fuß gehen</gloss>
+<gloss xml:lang="ger">laufen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">zu Ende gehen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">kommen</gloss>
+<gloss xml:lang="ger">einen Orgasmus haben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">gehen</gloss>
+<gloss xml:lang="ger">sich begeben</gloss>
+<gloss xml:lang="ger">fahren</gloss>
+<gloss xml:lang="ger">reisen</gloss>
+<gloss xml:lang="ger">fliegen</gloss>
+<gloss xml:lang="ger">kommen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">fortgehen</gloss>
+<gloss xml:lang="ger">weggehen</gloss>
+<gloss xml:lang="ger">weglaufen</gloss>
+<gloss xml:lang="ger">sich entfernen</gloss>
+<gloss xml:lang="ger">abfahren</gloss>
+<gloss xml:lang="ger">abreisen</gloss>
+<gloss xml:lang="ger">abhauen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">besuchen</gloss>
+<gloss xml:lang="ger">aufsuchen</gloss>
+<gloss xml:lang="ger">vorsprechen</gloss>
+<gloss xml:lang="ger">vorbeikommen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">zu Fuß gehen</gloss>
+<gloss xml:lang="ger">laufen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">zu Ende gehen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">belemegy vhova</gloss>
+<gloss xml:lang="hun">elmegy</gloss>
+<gloss xml:lang="hun">elvész</gloss>
+<gloss xml:lang="hun">menni</gloss>
+<gloss xml:lang="hun">szól vmiről</gloss>
+<gloss xml:lang="hun">való vhova</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">(см.) ゆく【行く】</gloss>
+<gloss xml:lang="rus">1) идти, ходить (о ком-л.)</gloss>
+<gloss xml:lang="rus">2) идти, ехать, направляться, следовать (куда-л. (о ком-л.; тж. о поезде, пароходе и т. п.); вести (куда-л.) ((о дороге; ср.) ゆくさき, ゆくすえ, ゆくて, ゆくゆく)</gloss>
+<gloss xml:lang="rus">3) [по]бывать (где-л.)</gloss>
+<gloss xml:lang="rus">4) ((тж. уст.) 往く) уходить; уезжать ((ант.) くる【来る】; (ср.) ゆくさくさ); (перен.) пропадать [из виду]</gloss>
+<gloss xml:lang="rus">5) течь (а) о воде; б) о времени; о чём-л. происходящем)</gloss>
+<gloss xml:lang="rus">6) выходить [замуж]</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">iti, hoditi (tudi: na delo, v šolo)</gloss>
+<gloss xml:lang="slv">iti</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">ir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">continuar</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">gå</gloss>
+<gloss xml:lang="swe">åka</gloss>
+<gloss xml:lang="swe">åka</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1579110</ent_seq>
+<k_ele>
+<keb>今日</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf02</ke_pri>
+</k_ele>
+<r_ele>
+<reb>きょう</reb>
+<re_inf>&gikun;</re_inf>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<r_ele>
+<reb>こんにち</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf02</re_pri>
+</r_ele>
+<r_ele>
+<reb>こんち</reb>
+</r_ele>
+<r_ele>
+<reb>こんじつ</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<pos>&adv;</pos>
+<gloss>today</gloss>
+<gloss>this day</gloss>
+</sense>
+<sense>
+<stagr>こんにち</stagr>
+<pos>&n;</pos>
+<pos>&adv;</pos>
+<gloss>these days</gloss>
+<gloss>recently</gloss>
+<gloss>nowadays</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">vandaag</gloss>
+<gloss xml:lang="dut">vandaag</gloss>
+<gloss xml:lang="dut">(op) deze dag</gloss>
+<gloss xml:lang="dut">heden</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">vandaag de dag</gloss>
+<gloss xml:lang="dut">heden ten dage</gloss>
+<gloss xml:lang="dut">tegenwoordig</gloss>
+<gloss xml:lang="dut">(in de) tegenwoordige tijd</gloss>
+<gloss xml:lang="dut">in onze dagen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">aujourd'hui</gloss>
+<gloss xml:lang="fre">ce jour</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">heute</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">heutzutage</gloss>
+<gloss xml:lang="ger">in der heutigen Zeit</gloss>
+<gloss xml:lang="ger">heute</gloss>
+<gloss xml:lang="ger">dieser Tag</gloss>
+<gloss xml:lang="ger">heutiger Tag</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">ma</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">сегодня; этот (нынешний) день</gloss>
+<gloss xml:lang="rus">{～の} сегодняшний</gloss>
+<gloss xml:lang="rus">(ср.) こんにち</gloss>
+<gloss xml:lang="rus">сегодня; [в] этот день; сегодняшний день; (перен.) теперь, в настоящее (в наше) время, в наши дни</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">danes</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">hoy</gloss>
+<gloss xml:lang="spa">este día</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">idag</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1582710</ent_seq>
+<k_ele>
+<keb>日本</keb>
+<ke_pri>news2</ke_pri>
+<ke_pri>nf25</ke_pri>
+<ke_pri>spec1</ke_pri>
+</k_ele>
+<r_ele>
+<reb>にほん</reb>
+<re_pri>news2</re_pri>
+<re_pri>nf25</re_pri>
+<re_pri>spec1</re_pri>
+</r_ele>
+<r_ele>
+<reb>にっぽん</reb>
+<re_pri>spec1</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>Japan</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">Japan</gloss>
+<gloss xml:lang="dut">Nippon</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">Japon</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">Japan (Inselstaat in Ostasien; ca. 127 Mio. Einwohner)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">japán lakk</gloss>
+<gloss xml:lang="hun">japán porcelán</gloss>
+<gloss xml:lang="hun">szigetelőlakk</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">(см.) にほん</gloss>
+<gloss xml:lang="rus">Япония</gloss>
+<gloss xml:lang="rus">: {～[の]} японский ((в сложн. сл. см. тж.) にっぽん…)</gloss>
+<gloss xml:lang="rus">Япония</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">Japón</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">Japan</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1591270</ent_seq>
+<k_ele>
+<keb>来る</keb>
+</k_ele>
+<k_ele>
+<keb>来たる</keb>
+</k_ele>
+<r_ele>
+<reb>きたる</reb>
+</r_ele>
+<sense>
+<pos>&adj-pn;</pos>
+<ant>去る・6</ant>
+<gloss>next (e.g. "next April")</gloss>
+<gloss>forthcoming</gloss>
+<gloss>coming</gloss>
+</sense>
+<sense>
+<pos>&v5r;</pos>
+<pos>&vi;</pos>
+<s_inf>orig. meaning</s_inf>
+<gloss>to come</gloss>
+<gloss>to arrive</gloss>
+<gloss>to be due to</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">komen</gloss>
+<gloss xml:lang="dut">arriveren</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">verslijten</gloss>
+<gloss xml:lang="dut">aftakelen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">dolverliefd worden op</gloss>
+<gloss xml:lang="dut">z'n hart verliezen aan</gloss>
+<gloss xml:lang="dut">vallen voor</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">aanstaand(e)</gloss>
+<gloss xml:lang="dut">komend(e)</gloss>
+<gloss xml:lang="dut">eerstkomend(e)</gloss>
+<gloss xml:lang="dut">volgend(e)</gloss>
+<gloss xml:lang="dut">{gew.} naast(e)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">arriver</gloss>
+<gloss xml:lang="fre">venir</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">kommen</gloss>
+<gloss xml:lang="ger">herankommen</gloss>
+<gloss xml:lang="ger">alt und nutzlos werden</gloss>
+<gloss xml:lang="ger">unbrauchbar werden</gloss>
+<gloss xml:lang="ger">sich verlieben</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">kommend</gloss>
+<gloss xml:lang="ger">bevorstehend</gloss>
+<gloss xml:lang="ger">nächste</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">eljön</gloss>
+<gloss xml:lang="hun">jön</gloss>
+<gloss xml:lang="hun">megérkezik</gloss>
+<gloss xml:lang="hun">válik vmilyenné</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) (кн. уст.) приходить; (см.) くる【来る】</gloss>
+<gloss xml:lang="rus">2) проистекать, происходить (от чего-л.); корениться (в чём-л.)</gloss>
+<gloss xml:lang="rus">3) (как опред.) будущий, предстоящий (о дате; в переводе часто опускается)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">venir</gloss>
+<gloss xml:lang="spa">llegar</gloss>
+<gloss xml:lang="spa">ser el próximo</gloss>
+<gloss xml:lang="spa">ser debido a</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1605820</ent_seq>
+<k_ele>
+<keb>良い</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf08</ke_pri>
+</k_ele>
+<k_ele>
+<keb>好い</keb>
+</k_ele>
+<k_ele>
+<keb>善い</keb>
+</k_ele>
+<k_ele>
+<keb>佳い</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>吉い</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>宜い</keb>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>よい</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>news1</re_pri>
+<re_pri>nf08</re_pri>
+</r_ele>
+<r_ele>
+<reb>えい</reb>
+<re_inf>&ok;</re_inf>
+</r_ele>
+<sense>
+<pos>&adj-i;</pos>
+<xref>いい・1</xref>
+<s_inf>also いい (all senses)</s_inf>
+<gloss>good</gloss>
+<gloss>excellent</gloss>
+<gloss>fine</gloss>
+<gloss>nice</gloss>
+<gloss>pleasant</gloss>
+<gloss>agreeable</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<xref>いい・2</xref>
+<gloss>sufficient</gloss>
+<gloss>enough</gloss>
+<gloss>ready</gloss>
+<gloss>prepared</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<xref>いい・3</xref>
+<gloss>profitable (deal, business offer, etc.)</gloss>
+<gloss>beneficial</gloss>
+</sense>
+<sense>
+<pos>&adj-i;</pos>
+<xref>いい・4</xref>
+<s_inf>as て(も)良い, と(も)良い, etc.; indicates permission or compromise</s_inf>
+<gloss>OK</gloss>
+<gloss>all right</gloss>
+<gloss>fine</gloss>
+<gloss>no problem</gloss>
+</sense>
+<sense>
+<pos>&suf;</pos>
+<pos>&adj-i;</pos>
+<s_inf>after the -masu stem of a verb</s_inf>
+<gloss>easy to ...</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">goed</gloss>
+<gloss xml:lang="dut">juist</gloss>
+<gloss xml:lang="dut">correct</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">goed</gloss>
+<gloss xml:lang="dut">knap</gloss>
+<gloss xml:lang="dut">uitstekend</gloss>
+<gloss xml:lang="dut">mooi</gloss>
+<gloss xml:lang="dut">welgevallig</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">geschikt</gloss>
+<gloss xml:lang="dut">passend</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">acceptabel</gloss>
+<gloss xml:lang="dut">aanvaardbaar</gloss>
+<gloss xml:lang="dut">geoorloofd</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">makkelijk te ~</gloss>
+<gloss xml:lang="dut">eenvoudig</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">agréable</gloss>
+<gloss xml:lang="fre">bien</gloss>
+<gloss xml:lang="fre">bon</gloss>
+<gloss xml:lang="fre">ok</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">gut</gloss>
+<gloss xml:lang="ger">schön</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">hervorragend</gloss>
+<gloss xml:lang="ger">ausgezeichnet</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">wohl</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">günstig</gloss>
+<gloss xml:lang="ger">richtig</gloss>
+<gloss xml:lang="ger">passend</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">besser</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">derék</gloss>
+<gloss xml:lang="hun">jó</gloss>
+<gloss xml:lang="hun">kedves</gloss>
+<gloss xml:lang="hun">megfelelő</gloss>
+<gloss xml:lang="hun">szép</gloss>
+<gloss xml:lang="hun">finom</gloss>
+<gloss xml:lang="hun">kellemes</gloss>
+<gloss xml:lang="hun">cifra</gloss>
+<gloss xml:lang="hun">csodálatos</gloss>
+<gloss xml:lang="hun">derült</gloss>
+<gloss xml:lang="hun">éles</gloss>
+<gloss xml:lang="hun">jól</gloss>
+<gloss xml:lang="hun">nagyszerű</gloss>
+<gloss xml:lang="hun">nemes</gloss>
+<gloss xml:lang="hun">nyúlánk</gloss>
+<gloss xml:lang="hun">pompás</gloss>
+<gloss xml:lang="hun">pontosan</gloss>
+<gloss xml:lang="hun">remek</gloss>
+<gloss xml:lang="hun">vég</gloss>
+<gloss xml:lang="hun">szeretetre méltó</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">хороший</gloss>
+<gloss xml:lang="rus">хороший</gloss>
+<gloss xml:lang="rus">(ср.) いい【善い】, よく【良く】, よからぬ</gloss>
+</sense>
+<sense>
+<gloss xml:lang="slv">dober</gloss>
+<gloss xml:lang="slv">prijazen</gloss>
+<gloss xml:lang="slv">prijeten</gloss>
+<gloss xml:lang="slv">OK</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">bueno</gloss>
+<gloss xml:lang="spa">placentero</gloss>
+<gloss xml:lang="spa">fino</gloss>
+<gloss xml:lang="spa">excelente</gloss>
+<gloss xml:lang="spa">agradable</gloss>
+<gloss xml:lang="spa">está bien</gloss>
+<gloss xml:lang="spa">bueno</gloss>
+<gloss xml:lang="spa">justo</gloss>
+<gloss xml:lang="spa">correcto</gloss>
+<gloss xml:lang="spa">honrado</gloss>
+<gloss xml:lang="spa">bueno</gloss>
+<gloss xml:lang="spa">bello</gloss>
+<gloss xml:lang="spa">espléndido</gloss>
+<gloss xml:lang="spa">excelente</gloss>
+<gloss xml:lang="spa">bueno</gloss>
+<gloss xml:lang="spa">placentero</gloss>
+<gloss xml:lang="spa">fino</gloss>
+<gloss xml:lang="spa">excelente</gloss>
+<gloss xml:lang="spa">agradable</gloss>
+<gloss xml:lang="spa">está bien</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">suficiente (puede usarse para negar un ofrecimiento)</gloss>
+<gloss xml:lang="spa">listo</gloss>
+<gloss xml:lang="spa">preparado</gloss>
+<gloss xml:lang="spa">provechoso (negocios, etc)</gloss>
+<gloss xml:lang="spa">beneficioso</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">Está bien</gloss>
+</sense>
+<sense>
+<gloss xml:lang="swe">bra</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1949190</ent_seq>
+<k_ele>
+<keb>他</keb>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf03</ke_pri>
+</k_ele>
+<r_ele>
+<reb>た</reb>
+<re_pri>news1</re_pri>
+<re_pri>nf03</re_pri>
+</r_ele>
+<sense>
+<pos>&adv;</pos>
+<pos>&n;</pos>
+<pos>&adj-no;</pos>
+<gloss>other (esp. people and abstract matters)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">het andere</gloss>
+<gloss xml:lang="dut">iets anders</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">de andere</gloss>
+<gloss xml:lang="dut">een ander</gloss>
+<gloss xml:lang="dut">de rest</gloss>
+<gloss xml:lang="dut">de overigen</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">elders</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">autre (en part. les gens et les questions abstraites)</gloss>
+</sense>
+<sense>
+<gloss xml:lang="ger">anderer</gloss>
+<gloss xml:lang="ger">ein anderer</gloss>
+<gloss xml:lang="ger">etw. anderes</gloss>
+</sense>
+<sense>
+<gloss xml:lang="hun">másformán</gloss>
+<gloss xml:lang="hun">máshogyan</gloss>
+<gloss xml:lang="hun">másik</gloss>
+<gloss xml:lang="hun">másikat</gloss>
+<gloss xml:lang="hun">másként</gloss>
+<gloss xml:lang="hun">másmilyen</gloss>
+<gloss xml:lang="hun">mást</gloss>
+<gloss xml:lang="hun">többi</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">1) другое</gloss>
+<gloss xml:lang="rus">{～の} другой, другие, прочие</gloss>
+<gloss xml:lang="rus">2) другое место (время)</gloss>
+<gloss xml:lang="rus">3) другой [человек]</gloss>
+<gloss xml:lang="rus">{～の} другие; остальные</gloss>
+</sense>
+<sense>
+<gloss xml:lang="spa">otro (especialmente gente y materia abstracta)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>2227930</ent_seq>
+<k_ele>
+<keb>外</keb>
+<ke_pri>spec1</ke_pri>
+</k_ele>
+<r_ele>
+<reb>がい</reb>
+<re_pri>spec1</re_pri>
+</r_ele>
+<sense>
+<pos>&suf;</pos>
+<ant>内</ant>
+<gloss>outside ...</gloss>
+<gloss>beyond ...</gloss>
+<gloss>not included in ...</gloss>
+</sense>
+<sense>
+<gloss xml:lang="dut">buiten</gloss>
+<gloss xml:lang="dut">uit</gloss>
+</sense>
+<sense>
+<gloss xml:lang="fre">en dehors de</gloss>
+<gloss xml:lang="fre">à l'extérieur de</gloss>
+<gloss xml:lang="fre">non couvert par</gloss>
+</sense>
+<sense>
+<gloss xml:lang="rus">вне (чего-л.)</gloss>
+</sense>
+</entry>
+</JMdict>

@@ -238,11 +238,14 @@ class XmlParser:
 class JMdictParser(XmlParser):
     # http://www.csse.monash.edu.au/~jwb/jmdict_dtd_h.html
 
-    def __init__(self, filename, max_entries=None):
+    def __init__(self, filename, max_entries=None, lang="eng"):
         # Read as parsing goes, so it stays open as long as the parser.
         XmlParser.__init__(self, gzip.open(filename, "rb"))  # noqa: SIM115
         # Limit the number of entries, for quick experiments.
         self.max_entries = max_entries
+        # The senses in other languages are dropped. The English ones are
+        # always kept, as only they have the POS and the usage notes.
+        self.langs = {"eng", lang}
 
     def parse(self):
         entries = []
@@ -274,16 +277,19 @@ class JMdictParser(XmlParser):
                 orthos.append(Ortho(reading.reb, reading.rank, {}))
             elif self.token.name_or_data == "sense":
                 sense = self.parse_sense()
-                senses.append(sense)
+                if sense.gloss and sense.lang in self.langs:
+                    senses.append(sense)
             else:
                 self.skip_element()
         self.element_end("entry")
 
-        # Aggregate the POS of all senses, in order of first appearance (a
-        # set's order would change from run to run, and with it the order of
-        # the inflection groups in the output).
+        # Aggregate the POS of all English senses (the others have none), in
+        # order of first appearance (a set's order would change from run to
+        # run, and with it the order of the inflection groups in the output).
         posses = {}
         for sense in senses:
+            if sense.lang != "eng":
+                continue
             for pos in sense.pos:
                 posses[pos] = None
 
@@ -356,6 +362,8 @@ class JMdictParser(XmlParser):
         posses = []
         dialects = []
         glosses = []
+        # The language of the first gloss. JMdict has one per sense.
+        lang = None
         misc_info = []
         sense_info = []
         self.element_start("sense")
@@ -371,8 +379,16 @@ class JMdictParser(XmlParser):
                 dial = self.tokenizer.entities[dial]
                 dialects.append(dial)
             elif self.token.name_or_data == "gloss":
+                gloss_lang = self.token.attrs.get("xml:lang", "eng")
                 gloss = self.element_character_data("gloss")
-                glosses.append(gloss)
+                if lang is None:
+                    lang = gloss_lang
+                if gloss_lang == lang:
+                    glosses.append(gloss)
+                else:
+                    sys.stderr.write(
+                        f"warning: {gloss_lang} gloss in a {lang} sense: {gloss}\n"
+                    )
             elif self.token.name_or_data == "misc":
                 misc = self.element_character_data("misc")
                 misc_info.append(misc)
@@ -383,7 +399,7 @@ class JMdictParser(XmlParser):
                 self.skip_element()
         self.element_end("sense")
 
-        sense = Sense(posses, dialects, glosses, misc_info, sense_info)
+        sense = Sense(posses, dialects, glosses, misc_info, sense_info, lang or "eng")
         return sense
 
     def element_character_data(self, name):
@@ -537,10 +553,15 @@ def get_args(argv=None):
         help="Parse only the first count entries of each source, for quick experiments.",
     )
     arg_parser.add_argument(
+        "--lang",
+        default="eng",
+        metavar="code",
+        help="Language of the glosses, as a JMdict xml:lang code (fre for French). The English glosses are kept too. Default is eng",
+    )
+    arg_parser.add_argument(
         "--jmdict",
-        default="JMdict_e.gz",
         metavar="path",
-        help="JMdict file. Default is JMdict_e.gz",
+        help="JMdict file. Default is JMdict_e.gz, or JMdict.gz (all languages) with --lang",
     )
     arg_parser.add_argument(
         "--jmnedict",
@@ -580,12 +601,14 @@ def get_args(argv=None):
 
 def main(argv=None):
     args = get_args(argv)
+    if args.jmdict is None:
+        args.jmdict = "JMdict_e.gz" if args.lang == "eng" else "JMdict.gz"
     os.makedirs(args.output_dir, exist_ok=True)
 
     # Create files
     if args.dictionary.create_jmdict or args.dictionary.create_combined:
         sys.stderr.write(f"Parsing {args.jmdict}...\n")
-        parser = JMdictParser(args.jmdict, args.max_entries)
+        parser = JMdictParser(args.jmdict, args.max_entries, args.lang)
         jmdict_entries = parser.parse()
         jmdict_date = parser.tokenizer.created
         if args.pronunciation:

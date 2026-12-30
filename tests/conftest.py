@@ -21,14 +21,14 @@ def pytest_addoption(parser):
     )
 
 
-@pytest.fixture(scope="session")
-def output(tmp_path_factory):
-    """Pack the fixtures like the real downloads, and run jmdict.py on them."""
-    tmp = tmp_path_factory.mktemp("smoke")
+def build(tmp, jmdict_file, *args):
+    """Pack the fixtures like the real downloads, and run jmdict.py on them,
+    with jmdict_file (JMdict_e.gz or JMdict.gz) and the given arguments."""
     inputs = tmp / "in"
     inputs.mkdir()
     for name, packed in (
         ("JMdict_e.xml", "JMdict_e.gz"),
+        ("JMdict.xml", "JMdict.gz"),
         ("JMnedict.xml", "JMnedict.xml.gz"),
     ):
         with (
@@ -54,7 +54,7 @@ def output(tmp_path_factory):
                 "-p",
                 "-i",
                 "--jmdict",
-                str(inputs / "JMdict_e.gz"),
+                str(inputs / jmdict_file),
                 "--jmnedict",
                 str(inputs / "JMnedict.xml.gz"),
                 "--tatoeba-sentences",
@@ -63,6 +63,19 @@ def output(tmp_path_factory):
                 str(inputs / "jpn_indices.tar.bz2"),
                 "-o",
                 str(out),
+                *args,
             ]
         )
     return out
+
+
+@pytest.fixture(scope="session")
+def output(tmp_path_factory):
+    """The three dictionaries, built from the English-only JMdict."""
+    return build(tmp_path_factory.mktemp("smoke"), "JMdict_e.gz")
+
+
+@pytest.fixture(scope="session")
+def output_multilingual(tmp_path_factory):
+    """The same, built from the JMdict with all languages."""
+    return build(tmp_path_factory.mktemp("multilingual"), "JMdict.gz")

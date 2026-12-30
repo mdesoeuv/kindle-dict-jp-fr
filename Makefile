@@ -69,6 +69,10 @@ kindlegen: cache/kindlegen_linux_2.6_i386_v2_9.tar.gz
 JMdict_e.gz:
 	$(call download,$(EDRDG_URL)/$@)
 
+# The same with the glosses in all languages, for jmdict.py --lang.
+JMdict.gz:
+	$(call download,$(EDRDG_URL)/$@)
+
 JMnedict.xml.gz:
 	$(call download,$(EDRDG_URL)/$@)
 

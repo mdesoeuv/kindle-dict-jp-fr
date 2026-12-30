@@ -2,7 +2,7 @@
 
 Le projet produit un seul fichier, `combined.mobi` : un dictionnaire japonais-français pour Kindle e-ink. Il l'obtient en ajoutant un paramètre de langue à [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), sans réécrire de générateur.
 
-Ce document décrit la cible de la version 1. Rien n'en est encore développé : le code du dépôt est celui du projet d'origine (version 3.0, commit `1b3b7f4`).
+Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). Seule la lecture de la langue des définitions (étape 2 de la [feuille de route](feuille-de-route.md)) est réalisée.
 
 ## Exigences
 
@@ -61,7 +61,7 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 
 ## Règle de sélection des sens
 
-1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict sont écartées dès la lecture.
+1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict, et les sens vides, sont écartés dès la lecture.
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
 3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois en tête d'entrée.
 4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]`.
@@ -84,7 +84,7 @@ Une entrée sans français, comme 食道, donne dans les deux modes : **食道**
 
 | Fichier | Modification |
 |---|---|
-| `Makefile` | Variables `LANG ?= fre` et `ENGLISH ?= fallback` ; cible `JMdict.gz` à la place de `JMdict_e.gz` ; `SENTENCES ?= 0` |
+| `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= fallback` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
 | `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang` et `--english` ; titres pris dans `labels.py` |
 | `dictionary.py` | Champ `lang` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et le marqueur `[en]` |
 | `labels.py` (nouveau) | Textes fixes en français : titres, les 25 types de nom de JMnedict |

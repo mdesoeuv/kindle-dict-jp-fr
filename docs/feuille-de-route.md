@@ -1,6 +1,6 @@
 # Feuille de route
 
-La version 1 repose sur JMdict et JMnedict seuls. Aucune étape n'est commencée au 30 décembre 2026 : le dépôt contient le code du projet d'origine et la documentation.
+La version 1 repose sur JMdict et JMnedict seuls. Au 30 décembre 2026, l'étape 2 est réalisée ; l'étape 1, qui demande la Paperwhite et la publication du dépôt sur GitHub, reste à faire.
 
 ## Décisions prises
 
@@ -19,7 +19,7 @@ La version 1 repose sur JMdict et JMnedict seuls. Aucune étape n'est commencée
 Chaque étape se termine par un résultat vérifiable. La première lève les inconnues matérielles avant toute modification du code.
 
 1. **Valider la chaîne sans rien changer.** Installer sur la Paperwhite le `combined.mobi` anglais publié par le projet d'origine, et vérifier un mot, un verbe conjugué et un nom propre. Publier le dépôt sur GitHub et obtenir un build vert dans GitHub Actions.
-2. **Lire la langue des définitions.** `JMdict.gz`, attribut `xml:lang`, champ `lang` sur `Sense`, option `--lang`. Critère : avec `--lang eng`, les tests de référence passent sans mise à jour.
+2. **Lire la langue des définitions.** `JMdict.gz`, attribut `xml:lang`, champ `lang` sur `Sense`, option `--lang`. Critère : avec `--lang eng`, les tests de référence passent sans mise à jour. *Réalisée.* Avec `--lang eng`, le build depuis `JMdict.gz` donne les mêmes fichiers, à l'octet près, que depuis `JMdict_e.gz`, sur l'extrait de test (`tests/test_lang.py`) comme sur les données complètes du 30 décembre 2026. Avec `--lang fre`, l'analyse lit 16 488 sens français dans 15 336 entrées, et l'index des formes fléchies est identique à celui du build anglais. La sortie affiche encore tous les sens lus : la sélection est l'étape 3.
 3. **Sélection des sens.** `select_senses`, option `--english`, marqueur `[en]`, catégories grammaticales en tête d'entrée. Critère : tests unitaires des quatre cas.
 4. **Sortie française.** `labels.py`, `DictionaryOutLanguage` à `fr`, introduction française, types de nom de JMnedict. Critère : fichiers de référence français relus.
 5. **Contrôles.** `coverage.py` et contrôle de fidélité sur le build complet. Critère : zéro écart.

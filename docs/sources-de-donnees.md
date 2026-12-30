@@ -27,11 +27,12 @@ La couverture française est donc faible sur l'ensemble, et moyenne sur le vocab
 
 ### Structure des définitions françaises
 
-Trois faits, vérifiés dans le fichier, conditionnent le code :
+Quatre faits, vérifiés dans le fichier, conditionnent le code :
 
 - La langue d'une définition est portée par l'attribut `xml:lang` de l'élément `<gloss>`. Sans attribut, c'est de l'anglais. Le français porte le code `fre`.
 - Les définitions françaises sont dans des éléments `<sense>` séparés, placés après les sens anglais. Aucun sens ne mélange deux langues, et les sens français ne sont pas alignés un à un sur les sens anglais.
 - Aucun sens français ne porte de catégorie grammaticale (`<pos>`) ni de note d'usage (`<misc>`). Ces informations n'existent que sur les sens anglais de la même entrée.
+- Le fichier contient 42 éléments `<sense>` vides, absents de `JMdict_e.gz`. L'élément `<lsource>` (langue d'origine d'un emprunt, 4 314 fois) porte lui aussi un attribut `xml:lang`, qui ne dit rien de la langue des définitions : seul celui de `<gloss>` compte.
 
 Exemple, l'entrée 猫 (ねこ), abrégée :
 

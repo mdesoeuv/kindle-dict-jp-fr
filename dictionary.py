@@ -50,7 +50,11 @@ class Reading:
         self.pronunciation = pronunciation
 
 
-Sense = namedtuple("Sense", ["pos", "dial", "gloss", "misc", "s_inf"])
+# lang is the language of the glosses, as a JMdict xml:lang code (one per
+# sense).
+Sense = namedtuple(
+    "Sense", ["pos", "dial", "gloss", "misc", "s_inf", "lang"], defaults=["eng"]
+)
 
 
 class Sentence:

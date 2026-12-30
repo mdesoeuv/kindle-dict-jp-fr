@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Extract the small test fixtures in tests/data from the full downloads.
 
-Run it from the repository root after `make JMdict_e.gz JMnedict.xml.gz
-sentences.tar.bz2 jpn_indices.tar.bz2`:
+Run it from the repository root after `make JMdict_e.gz JMdict.gz
+JMnedict.xml.gz sentences.tar.bz2 jpn_indices.tar.bz2` (downloaded on the
+same day, so that the two JMdict files are of the same date):
 
     python3 tests/make_fixtures.py
 
@@ -11,6 +12,9 @@ parser needs, and the "created" comment) and only the entries whose
 headword is listed below. From Tatoeba it keeps a few indexed sentences
 for those entries' spellings, plus the Japanese and English sentences
 they point to.
+
+JMdict.xml is the same excerpt as JMdict_e.xml, from the file with the
+glosses in all languages.
 """
 
 import argparse
@@ -200,6 +204,12 @@ def main():
         JMNEDICT_HEADWORDS,
         os.path.join(args.output_dir, "JMnedict.xml"),
         first_only=True,
+    )
+    extract_xml(
+        os.path.join(args.source_dir, "JMdict.gz"),
+        "JMdict",
+        JMDICT_HEADWORDS,
+        os.path.join(args.output_dir, "JMdict.xml"),
     )
     words = [s for entry in jmdict for s in spellings(entry)]
     extract_tatoeba(args.source_dir, words, args.output_dir)
