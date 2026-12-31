@@ -20,6 +20,7 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 | Document | Contenu |
 |---|---|
 | [Architecture](docs/architecture.md) | Code existant, modifications prévues, règle de choix entre français et anglais, build, contraintes Kindle, vérification |
+| [Build et CI](docs/build-et-ci.md) | Obtenir le `.mobi` par GitHub Actions ou en local, workflows, publication d'une version, échecs courants |
 | [Sources de données](docs/sources-de-donnees.md) | Contenu et couverture mesurée de JMdict et JMnedict, extrait du Wiktionnaire, licences |
 | [Feuille de route](docs/feuille-de-route.md) | Étapes de la version 1 et de l'enrichissement, décisions prises, risques, questions ouvertes |
 | [Étude : Jibiki](docs/etudes/jibiki.md) | Source écartée en bloc, puis reprise définition par définition : gain mesuré et défauts |
@@ -32,9 +33,9 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 
 ## Appareils
 
-Le dictionnaire vise la Kindle Paperwhite 2026. Il n'a encore été essayé sur aucun appareil.
+Le dictionnaire vise la Kindle Paperwhite 2026. Un premier essai y est concluant ; l'essai complet, avec le livre d'essai, reste à faire.
 
-Deux limites sont connues avant tout essai :
+Deux limites sont connues :
 
 - **Firmware 5.20 et suivants.** Le projet d'origine signale que la sélection manuelle d'un mot contenant des kana ne trouve plus rien, quel que soit le dictionnaire, ceux d'Amazon compris ([ticket 35](https://github.com/jmdict-kindle/jmdict-kindle/issues/35)). L'appui long fonctionne pour les formes du dictionnaire, et seulement en partie pour les formes conjuguées. Les mots écrits uniquement en kanji, dont la plupart des noms propres, ne sont pas touchés.
 - **Applications Kindle Android et iOS.** Elles ignorent les formes conjuguées. Le dictionnaire n'est pas prévu pour elles.
@@ -43,19 +44,17 @@ Deux limites sont connues avant tout essai :
 
 Ces commandes construisent le dictionnaire japonais-français. Avec `GLOSS_LANG=eng SENTENCES=5`, elles construisent les dictionnaires japonais-anglais du projet d'origine.
 
-Prérequis :
-
-- Python 3.11 ou plus récent, avec Pillow et htmlmin2. `uv sync` installe l'environnement décrit dans `pyproject.toml`.
-- `wget`, utilisé par le Makefile pour les téléchargements (`brew install wget` sur macOS).
-- Linux pour l'étape `kindlegen`. Le binaire téléchargé par le Makefile est un exécutable Linux i386 : il ne tourne pas sur un Mac Apple Silicon. Sur macOS, la génération Python et les tests fonctionnent ; la compilation du `.mobi` se fait dans GitHub Actions.
+Le plus simple est de laisser GitHub Actions le faire : chaque push compile le dictionnaire, et l'artefact `mobi` de l'exécution contient `combined.mobi`. En local, il faut [uv](https://docs.astral.sh/uv/), `make` et `wget` (`brew install uv wget` sur macOS) :
 
 ```sh
-uv sync                 # environnement Python
-make test               # tests sur les extraits de tests/data, sans téléchargement
-make combined.opf       # génération Python seule (HTML, couverture, OPF)
-make check              # contrôle des définitions générées et décompte par langue
-make combined.mobi      # génération puis compilation kindlegen (Linux)
+uv sync                         # environnement Python
+uv run make test                # tests sur les extraits de tests/data, sans téléchargement
+uv run make combined.opf        # génération Python seule (HTML, couverture, OPF)
+uv run make check               # contrôle des définitions générées et décompte par langue
+uv run make combined.mobi       # génération puis compilation kindlegen (Linux seulement)
 ```
+
+`kindlegen` est un exécutable Linux i386 : sur un Mac, tout fonctionne sauf la dernière commande. [Build et CI](docs/build-et-ci.md) détaille le lancement à la main, le téléchargement du résultat, la publication d'une version et les échecs courants.
 
 Les options du build (langue des définitions, anglais affiché ou non à côté du français, compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`. Par exemple, `make combined.opf ENGLISH=always` affiche aussi les sens anglais des entrées qui ont une définition française, `make combined.opf TRANSLATED=` construit le dictionnaire sans les traductions écrites par un modèle, et `make combined.opf COMPLEMENT= JUDGED= TRANSLATED=` sans aucun complément à JMdict.
 

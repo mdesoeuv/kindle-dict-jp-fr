@@ -164,10 +164,12 @@ Le build se fait en deux temps, parce que le binaire `kindlegen` téléchargé p
 3. `kindlegen combined.opf -c1` compile le tout en `combined.mobi`.
 4. `make test` lance les tests ; `make sample.mobi` construit le livre d'essai pour l'appareil.
 
+Les commandes à lancer et le détail de la CI sont dans [Build et CI](build-et-ci.md).
+
 | Environnement | Usage | État |
 |---|---|---|
 | macOS arm64, Python 3.15, uv | Étapes 1, 2 et 4 | Disponible |
-| GitHub Actions, Ubuntu | Étape 3, comme le fait déjà le workflow `build.yml` | À activer une fois le dépôt publié sur GitHub |
+| GitHub Actions, Ubuntu | Toutes les étapes, à chaque push (workflow `build.yml`) | En service |
 | Docker, image `linux/386` | Étape 3 en local | Docker est installé ; l'exécution de `kindlegen` en émulation reste à vérifier |
 | Kindle Previewer 3 pour macOS | Étape 3 en local, avec le `kindlegen` qu'il embarque | Non installé ; compatibilité à vérifier |
 

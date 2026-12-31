@@ -1,6 +1,6 @@
 # Feuille de route
 
-La version 1 repose sur JMdict et JMnedict. Au 30 décembre 2026, ses étapes 2 à 5 sont réalisées ; l'étape 6 et l'étape 1, qui demande la Paperwhite et la publication du dépôt sur GitHub, restent à faire. Une phase d'[enrichissement](#enrichissement), décidée le 31 décembre 2026, ajoute des définitions françaises venues d'autres sources, puis des traductions par un modèle : ses quatre premiers paliers et les paliers 5a et 5b sont réalisés, et 99,2 % des mots courants ont une définition française.
+La version 1 repose sur JMdict et JMnedict. Au 30 décembre 2026, ses étapes 2 à 5 sont réalisées ; le dépôt est publié et son [build](build-et-ci.md) passe dans GitHub Actions ; l'étape 6 et la partie de l'étape 1 qui demande la Paperwhite restent à finir. Une phase d'[enrichissement](#enrichissement), décidée le 31 décembre 2026, ajoute des définitions françaises venues d'autres sources, puis des traductions par un modèle : ses quatre premiers paliers et les paliers 5a et 5b sont réalisés, et 99,2 % des mots courants ont une définition française.
 
 ## Décisions prises
 
