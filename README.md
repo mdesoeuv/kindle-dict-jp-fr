@@ -25,6 +25,7 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 | [Étude : Jibiki](docs/etudes/jibiki.md) | Source écartée en bloc, puis reprise définition par définition : gain mesuré et défauts |
 | [Étude : Wiktionnaire](docs/etudes/wiktionnaire.md) | Source retenue : règles de rapprochement, gain mesuré et fiabilité |
 | [Étude : fréquence](docs/etudes/frequence.md) | Couverture française par tranche de fréquence, avec et sans le Wiktionnaire |
+| [Étude : péremption](docs/etudes/peremption.md) | Entrées qui perdent leurs définitions jugées ou leurs traductions quand JMdict change |
 | [Compléments](complements/README.md) | Format et régénération de l'extrait du Wiktionnaire, du fichier des définitions jugées et de celui des traductions |
 | [AGENTS.md](AGENTS.md) | Vue d'ensemble du code et des commandes, en anglais (fichier du projet d'origine) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Règles de contribution du projet d'origine, en anglais |

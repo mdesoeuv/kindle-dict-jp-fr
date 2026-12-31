@@ -30,7 +30,12 @@ import sys
 import xml.parsers.expat
 from types import SimpleNamespace
 
-from complement import add_complements, add_judged, add_translated
+from complement import (
+    add_complements,
+    add_judged,
+    add_translated,
+    count_outdated,
+)
 from dictionary import (
     NAME_ENTRY,
     NAME_INDEX,
@@ -675,6 +680,13 @@ def main(argv=None):
             sys.stderr.write(
                 f"{count} of the entries still in English only have "
                 f"translations from {args.translated}\n"
+            )
+
+        for path in filter(None, (args.judged, args.translated)):
+            changed, gone = count_outdated(jmdict_entries, path)
+            sys.stderr.write(
+                f"{path} is out of date for {changed} entries, whose English "
+                f"senses have changed, and {gone} that JMdict no longer has\n"
             )
 
         if args.sentences > 0:

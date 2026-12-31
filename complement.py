@@ -180,6 +180,26 @@ def english_digest(senses):
     return hashlib.sha1(text.encode("UTF-8")).hexdigest()[:8]
 
 
+def count_outdated(entries, path):
+    """The number of entries of the file at path (judged definitions or
+    translations) that are not shown any more because JMdict has changed
+    them: those with other English senses now, and those that are gone."""
+    digests = defaultdict(set)
+    with open(path, encoding="UTF-8") as f:
+        for line in f:
+            seq, digest = line.split("\t")[:2]
+            digests[seq].add(digest)
+    changed = 0
+    for entry in entries:
+        if entry.entry_type != VOCAB_ENTRY or entry.seq not in digests:
+            continue
+        digest = english_digest(
+            [sense.gloss for sense in entry.senses if sense.lang == "eng"]
+        )
+        changed += digest not in digests.pop(entry.seq)
+    return changed, len(digests)
+
+
 def add_judged(entries, path, lang):
     """Add the definitions of the file at path, as senses in lang, to the
     vocabulary entries with none. Returns how many entries have some."""

@@ -14,6 +14,7 @@ from complement import (
     add_complements,
     add_judged,
     add_translated,
+    count_outdated,
     english_digest,
     hiragana,
     pos_agrees,
@@ -303,6 +304,25 @@ def test_judged_entries_left_alone(tmp_path):
     other.seq = "2"
     assert add_judged([complemented, name, other], path, "fre") == 0
     assert [len(e.senses) for e in (complemented, name, other)] == [3, 2, 2]
+
+
+def test_count_outdated(tmp_path):
+    # An entry that the file still fits, one whose senses have changed, one
+    # that is gone, and a name with the number of an entry.
+    digest = english_digest([sense.gloss for sense in judged_entry().senses])
+    path = tmp_path / "file.tsv"
+    path.write_text(
+        f"1\t{digest}\tj\t1\ta\n1\t{digest}\tj\t2\tb\n"
+        "2\t00000000\tj\t1\tc\n3\t00000000\tj\t1\td\n",
+        encoding="UTF-8",
+    )
+    same, changed, name = (
+        judged_entry(),
+        judged_entry(),
+        judged_entry(entry_type=NAME_ENTRY),
+    )
+    same.seq, changed.seq, name.seq = "1", "2", "3"
+    assert count_outdated([same, changed, name], path) == (1, 1)
 
 
 def test_judged_output(output_french_complement, output_french_judged):
