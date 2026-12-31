@@ -288,7 +288,11 @@ def export(jmdict_path, directory):
     sys.exit(1 if refused else 0)
 
 
-COMMANDS = {"prepare": (prepare, (4, 5)), "check": (check, (1,)), "export": (export, (2,))}
+COMMANDS = {
+    "prepare": (prepare, (4, 5)),
+    "check": (check, (1,)),
+    "export": (export, (2,)),
+}
 
 if __name__ == "__main__":
     command, counts = COMMANDS.get(sys.argv[1] if len(sys.argv) > 1 else "", (None, ()))
