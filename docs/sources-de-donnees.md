@@ -6,9 +6,9 @@ Le dictionnaire utilise JMdict pour le vocabulaire et JMnedict pour les noms pro
 |---|---|---|
 | JMdict | Vocabulaire, définitions françaises et anglaises | Retenue |
 | JMnedict | Noms propres | Retenue |
-| Jibiki | Définitions françaises de mots courants encore sans français, acceptées une à une par un modèle, marquées `[jibiki]` | Écartée en bloc le 30 décembre 2026, retenue ainsi le 31 ([étude](etudes/jibiki.md)) |
+| Jibiki | Définitions françaises de mots courants ou fréquents encore sans français, acceptées une à une par un modèle, marquées `[jibiki]` | Écartée en bloc le 30 décembre 2026, retenue ainsi le 31 ([étude](etudes/jibiki.md)) |
 | Wiktionnaire francophone | Définitions françaises des entrées sans français dans JMdict, marquées `[wikt]` | Retenue le 31 décembre 2026 ([étude](etudes/wiktionnaire.md)) |
-| Wiktionnaires japonais et anglais | Mots français de leurs tables de traductions, pour des mots courants encore sans français, acceptés un à un par un modèle, marqués `[wikt]` | Retenues ainsi le 31 décembre 2026 |
+| Wiktionnaires japonais et anglais | Mots français de leurs tables de traductions, pour des mots courants ou fréquents encore sans français, acceptés un à un par un modèle, marqués `[wikt]` | Retenues ainsi le 31 décembre 2026 |
 | Traduction par un modèle | Traduction des sens anglais de JMdict, pour les mots courants encore sans français, vérifiée par un second modèle, marquée `[ia]` | Retenue le 31 décembre 2026, en dernier recours |
 
 Sauf mention contraire, les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
@@ -62,11 +62,11 @@ Les mots du Wiktionnaire ne sont pas reliés aux entrées de JMdict. Le rapproch
 
 ## Définitions jugées : Jibiki et Wiktionnaires
 
-[Jibiki](https://jibiki.fr) est un dictionnaire japonais-français libre. Ses définitions viennent surtout d'un dictionnaire de 1940 numérisé par reconnaissance de caractères : elles ne peuvent pas être reprises en bloc ([étude](etudes/jibiki.md)). Le build n'en lit qu'une sélection, dans `complements/juge.fre.tsv`, versionné dans le dépôt : les définitions qu'un modèle, utilisé comme juge, a acceptées pour une entrée courante de JMdict en les comparant à ses sens anglais. Le fichier contient aussi, jugées de la même façon, des définitions du Wiktionnaire que les règles de rapprochement refusent (graphie partagée par plusieurs entrées, par exemple). Le modèle n'écrit rien et ne corrige rien ; la consigne, les garde-fous et les résultats sont dans la [feuille de route](feuille-de-route.md#enrichissement), le format du fichier dans [complements/README.md](../complements/README.md).
+[Jibiki](https://jibiki.fr) est un dictionnaire japonais-français libre. Ses définitions viennent surtout d'un dictionnaire de 1940 numérisé par reconnaissance de caractères : elles ne peuvent pas être reprises en bloc ([étude](etudes/jibiki.md)). Le build n'en lit qu'une sélection, dans `complements/juge.fre.tsv`, versionné dans le dépôt : les définitions qu'un modèle, utilisé comme juge, a acceptées pour une entrée courante, ou à priorité `nf`, de JMdict en les comparant à ses sens anglais. Le fichier contient aussi, jugées de la même façon, des définitions du Wiktionnaire que les règles de rapprochement refusent (graphie partagée par plusieurs entrées, par exemple). Le modèle n'écrit rien et ne corrige rien ; la consigne, les garde-fous et les résultats sont dans la [feuille de route](feuille-de-route.md#enrichissement), le format du fichier dans [complements/README.md](../complements/README.md).
 
 Chaque définition est liée à son entrée par le numéro `ent_seq` et à une empreinte des sens anglais lus par le juge : si JMdict modifie ces sens, la définition n'est plus affichée. Une entrée ne reçoit ses définitions que si l'une d'elles rend son premier sens anglais. Le fichier contient enfin des mots français pris dans les tables de traductions de deux autres Wiktionnaires, dans les extractions de kaikki.org : ceux que la page d'un mot japonais du Wiktionnaire japonais donne comme traductions (extraction du 19 décembre 2026), et ceux qu'une page du Wiktionnaire anglais donne comme traduction d'un sens qu'elle traduit aussi par le mot japonais (extraction du 30 octobre 2026). Dans ce second cas, le mot français et le mot japonais ne sont reliés que par un sens anglais : le juge en rejette 42 %.
 
-Sur le JMdict du 31 décembre 2026, 3 412 entrées courantes reçoivent ainsi 4 322 définitions (2 461 de Jibiki, 1 861 des Wiktionnaires) : 78,7 % des mots courants ont alors une définition française.
+Sur le JMdict du 31 décembre 2026, 6 316 entrées reçoivent ainsi 7 692 définitions (5 340 de Jibiki, 2 352 des Wiktionnaires) : 3 412 entrées courantes, ce qui porte à 78,7 % la part des mots courants qui ont une définition française, et 2 904 entrées à priorité `nf` non courantes (palier 5a), chacune acceptée par deux juges.
 
 ## Traductions par un modèle
 

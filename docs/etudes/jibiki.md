@@ -1,6 +1,6 @@
 # Étude : compléter JMdict avec Jibiki
 
-**Décision : source écartée en bloc.** Le 31 décembre 2026, une partie de ses définitions a été reprise autrement : celles qu'un modèle, utilisé comme juge, accepte une à une pour des mots courants encore sans français (2 433 définitions affichées, marquées `[jibiki]` ; voir la [feuille de route](../feuille-de-route.md#enrichissement)). Ce qui suit est l'étude d'origine. Jibiki multiplierait par quatre le nombre d'entrées en français, mais ses définitions viennent d'un dictionnaire de 1940 numérisé par reconnaissance de caractères. Les sens datés ne répondent pas au besoin du projet.
+**Décision : source écartée en bloc.** Le 31 décembre 2026, une partie de ses définitions a été reprise autrement : celles qu'un modèle, utilisé comme juge, accepte une à une pour des mots courants ou fréquents encore sans français (5 340 définitions affichées, marquées `[jibiki]` ; voir la [feuille de route](../feuille-de-route.md#enrichissement)). Ce qui suit est l'étude d'origine. Jibiki multiplierait par quatre le nombre d'entrées en français, mais ses définitions viennent d'un dictionnaire de 1940 numérisé par reconnaissance de caractères. Les sens datés ne répondent pas au besoin du projet.
 
 Étude faite le 30 décembre 2026.
 

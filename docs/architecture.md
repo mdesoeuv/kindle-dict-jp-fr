@@ -194,7 +194,7 @@ La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, c
 | Flexions | Test sur un verbe ayant des sens français | Les balises `idx:iform` sont identiques à celles de la version anglaise |
 | Fidélité | `make check` sur le build complet : les définitions non marquées `[en]` d'une entrée sont exactement les sens français d'une entrée de JMdict qui a les mêmes graphies, dans le même ordre | Zéro écart |
 | Compléments | `make check` : les définitions marquées `[wikt]` d'une entrée sont exactement celles que les règles donnent, recalculées par `fidelity.py` à partir de l'extrait du Wiktionnaire ; de même pour les définitions jugées, à partir de `juge.fre.tsv`, et pour les traductions marquées `[ia]`, à partir de `traduction.fre.tsv` | Zéro écart |
-| Couverture | Décompte de `make check` | 15 336 entrées en français sur les données du 30 décembre 2026 (le filtrage des graphies rares n'en retire aucune) ; 9 583 avec le Wiktionnaire, 3 412 avec des définitions jugées et 4 301 avec des traductions par un modèle sur celles du 31 décembre |
+| Couverture | Décompte de `make check` | 15 336 entrées en français sur les données du 30 décembre 2026 (le filtrage des graphies rares n'en retire aucune) ; 9 583 avec le Wiktionnaire, 6 316 avec des définitions jugées et 4 301 avec des traductions par un modèle sur celles du 31 décembre |
 | Référence française | Fichiers `tests/golden/combined-fr.*`, relus à la main à leur création | Tout changement ultérieur apparaît dans le diff |
 | Appareil | Livre d'essai `sample.mobi` (`tests/device/sample.fr.html`), ouvert sur la Paperwhite | Un mot courant, un verbe conjugué, un mot sans français et un nom propre donnent chacun le résultat attendu, dans les limites du firmware |
 

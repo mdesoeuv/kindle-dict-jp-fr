@@ -3,13 +3,15 @@ the Japanese and English Wiktionaries, for a model to judge.
 
 Usage: python3 tools/judge_translations.py JMdict.gz
            complements/wiktionnaire.fre.tsv complements/juge.fre.tsv
-           JAWIKTIONARY.jsonl.gz ENWIKTIONARY.jsonl.gz DIR [ENTRIES_PER_BATCH]
+           JAWIKTIONARY.jsonl.gz ENWIKTIONARY.jsonl.gz DIR
+           [ENTRIES_PER_BATCH [SELECTION]]
 
 The inputs are the extracts that kaikki.org publishes
 (https://kaikki.org/jawiktionary/raw-wiktextract-data.jsonl.gz, and
 https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz).
-The common entries of JMdict that the build still shows in English only
-(see tools/judge_prepare.py and tools/judge_export.py) get these candidates:
+The entries of JMdict that the build still shows in English only (see
+tools/judge_prepare.py and tools/judge_export.py) get these candidates;
+SELECTION is common (the default) or nf, as in tools/judge_prepare.py:
 
 - a: the French words that the page of the Japanese word, in the Japanese
   Wiktionary, gives as its translations;
@@ -50,10 +52,13 @@ SKIPPED_TAGS = {"obsolete", "archaic", "dated"}
 MAX_CANDIDATES = 8
 CONTROL_EVERY = 12
 
-if len(sys.argv) not in (7, 8):
+if len(sys.argv) not in (7, 8, 9):
     sys.exit(__doc__)
 jmdict_path, complement_path, judged_path, ja_path, en_path, directory = sys.argv[1:7]
-batch_size = int(sys.argv[7]) if len(sys.argv) == 8 else 60
+batch_size = int(sys.argv[7]) if len(sys.argv) > 7 else 60
+selection = sys.argv[8] if len(sys.argv) > 8 else "common"
+if selection not in ("common", "nf"):
+    sys.exit(__doc__)
 
 
 def hiragana(text):
@@ -124,7 +129,12 @@ entities = read_entities(jmdict_path)
 entries = []  # (band, number, seq, head, English senses, candidates)
 for i, entry in enumerate(read_entries(jmdict_path)):
     priorities = [p.text for p in entry.iter() if p.tag in ("ke_pri", "re_pri")]
-    if not any(p in COMMON for p in priorities):
+    bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
+    if selection == "nf":
+        # The nf tail: a frequency priority, but not a common word.
+        if not bands or any(p in COMMON for p in priorities):
+            continue
+    elif not any(p in COMMON for p in priorities):
         continue
     if (
         vocabulary.definitions[i]["fre"]
@@ -185,7 +195,6 @@ for i, entry in enumerate(read_entries(jmdict_path)):
     head = "; ".join(kebs) + (
         "【" + "; ".join(rebs) + "】" if kebs else "; ".join(rebs)
     )
-    bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
     entries.append(
         (
             min(bands, default=99),

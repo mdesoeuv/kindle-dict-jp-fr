@@ -1,14 +1,14 @@
 """Prepare the batches of French definitions that a model judges.
 
 Usage: python3 tools/judge_prepare.py JMdict.gz complements/wiktionnaire.fre.tsv
-           jibiki.fr_jpn_fra.xml.gz DIR [ENTRIES_PER_BATCH]
+           jibiki.fr_jpn_fra.xml.gz DIR [ENTRIES_PER_BATCH [SELECTION]]
 
-The common entries of JMdict that have no French definition, from JMdict or
-from the Wiktionary (complement.py), get candidates: definitions that people
-wrote, from sources that are too unreliable to be used as they are. A model
-then accepts or rejects each candidate against the English senses of the
-entry (see tools/judge_prompt.md); it never writes or rewords a definition.
-The candidates are:
+SELECTION picks the entries of JMdict that have no French definition, from
+JMdict or from the Wiktionary (complement.py), and that get candidates:
+definitions that people wrote, from sources that are too unreliable to be
+used as they are. A model then accepts or rejects each candidate against
+the English senses of the entry (see tools/judge_prompt.md); it never
+writes or rewords a definition. The candidates are:
 
 - j: the senses of the Jibiki articles (https://jibiki.fr, CC0) with a
   spelling and a reading of the entry. Many come from a dictionary of 1940,
@@ -25,6 +25,13 @@ This writes, in DIR:
 - keys/NNN.tsv: for each candidate of the batch, its number, the ent_seq of
   the entry, the source (j, w, or x for a control), and its text. The judge
   does not see this file.
+
+SELECTION is one of:
+
+- common (the default): the entries with a common priority (news1, ichi1,
+  spec1 or gai1), the tier of December 2026.
+- nf: the entries with an nf priority but no common one, the tail of the
+  newspaper frequency ranks, the tier of the roadmap.
 
 The controls (x) are candidates of another entry, taken at random with a
 fixed seed, one for every CONTROL_EVERY entries: a judge must reject them,
@@ -52,10 +59,13 @@ MAX_JIBIKI = 10
 MAX_WIKTIONARY = 6
 CONTROL_EVERY = 12
 
-if len(sys.argv) not in (5, 6):
+if len(sys.argv) not in (5, 6, 7):
     sys.exit(__doc__)
 jmdict_path, complement_path, jibiki_path, directory = sys.argv[1:5]
-batch_size = int(sys.argv[5]) if len(sys.argv) == 6 else 60
+batch_size = int(sys.argv[5]) if len(sys.argv) > 5 else 60
+selection = sys.argv[6] if len(sys.argv) > 6 else "common"
+if selection not in ("common", "nf"):
+    sys.exit(__doc__)
 
 
 def hiragana(text):
@@ -102,7 +112,12 @@ entities = read_entities(jmdict_path)
 entries = []  # (band, number, seq, head, English senses, candidates)
 for i, entry in enumerate(read_entries(jmdict_path)):
     priorities = [p.text for p in entry.iter() if p.tag in ("ke_pri", "re_pri")]
-    if not any(p in COMMON for p in priorities):
+    bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
+    if selection == "nf":
+        # The nf tail: a frequency priority, but not a common word.
+        if not bands or any(p in COMMON for p in priorities):
+            continue
+    elif not any(p in COMMON for p in priorities):
         continue
     if vocabulary.definitions[i]["fre"] or complement.expected(vocabulary, i):
         continue
@@ -146,7 +161,6 @@ for i, entry in enumerate(read_entries(jmdict_path)):
     head = "; ".join(kebs) + (
         "【" + "; ".join(rebs) + "】" if kebs else "; ".join(rebs)
     )
-    bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
     entries.append(
         (min(bands, default=99), i, entry.findtext("ent_seq"), head, senses, candidates)
     )

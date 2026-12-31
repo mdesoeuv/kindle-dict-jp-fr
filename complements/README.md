@@ -34,8 +34,8 @@ Le fichier contient toutes les définitions exploitables, sans tenir compte de J
 | | |
 |---|---|
 | Sources | [Jibiki](https://jibiki.fr) (`https://jibiki.fr/data/Jibiki.fr/jibiki.fr_jpn_fra.xml.gz`, licence CC0) ; les lignes de `wiktionnaire.fre.tsv` que les règles du build refusent ; les traductions françaises des pages de mots japonais du Wiktionnaire japonais (`https://kaikki.org/jawiktionary/raw-wiktextract-data.jsonl.gz`, extraction du 19 décembre 2026) ; les traductions françaises des tables de traductions du Wiktionnaire anglais (`https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz`, extraction du 30 octobre 2026). Les Wiktionnaires sont sous CC BY-SA 4.0 |
-| Date du jugement | 31 décembre 2026, sur le JMdict du même jour |
-| Contenu | 4 581 définitions pour 3 608 entrées courantes : 2 603 de Jibiki, 211 du Wiktionnaire francophone, 206 du Wiktionnaire japonais, 1 561 du Wiktionnaire anglais |
+| Date du jugement | 31 décembre 2026, sur le JMdict du même jour (entrées courantes, puis entrées à priorité `nf` non courantes) |
+| Contenu | 8 158 définitions pour 6 691 entrées, dont 3 608 courantes : 5 662 de Jibiki, 247 du Wiktionnaire francophone, 253 du Wiktionnaire japonais, 1 996 du Wiktionnaire anglais |
 | Marque dans le dictionnaire | `[jibiki]` ou `[wikt]`, selon la source |
 
 Chaque ligne est une définition qu'un modèle, utilisé comme juge, a acceptée pour une entrée de JMdict en la comparant aux sens anglais de cette entrée. Le modèle n'écrit et ne corrige rien : il accepte ou rejette, selon la consigne `tools/judge_prompt.md`. Les textes sont ceux des sources, y compris les marques de genre de Jibiki (`{m.}`, `{f.}`). Le fichier ne se modifie pas à la main.
@@ -55,6 +55,15 @@ python3 tools/judge_translations.py JMdict.gz complements/wiktionnaire.fre.tsv c
 # lecture des lots de judge/translations/batches par les juges, puis :
 python3 tools/judge_collect.py judge/translations
 python3 tools/judge_export.py JMdict.gz judge judge/translations > complements/juge.fre.tsv
+# entrées à priorité nf non courantes (palier 5a), chaque lot lu par deux juges :
+python3 tools/judge_prepare.py JMdict.gz complements/wiktionnaire.fre.tsv jibiki.fr_jpn_fra.xml.gz judge/queue-nf-2 60 nf
+python3 tools/judge_collect.py judge/queue-nf-2 2
+python3 tools/judge_export.py JMdict.gz judge judge/translations judge/queue-nf-2 > juge.tsv
+python3 tools/judge_translations.py JMdict.gz complements/wiktionnaire.fre.tsv juge.tsv \
+    raw-wiktextract-data.jsonl.gz kaikki.org-dictionary-English.jsonl.gz judge/queue-nf-2/translations 60 nf
+python3 tools/judge_collect.py judge/queue-nf-2/translations 2
+python3 tools/judge_export.py JMdict.gz judge judge/translations judge/queue-nf-2 \
+    judge/queue-nf-2/translations > complements/juge.fre.tsv
 ```
 
 `tools/judge_translations.py` lit le fichier `juge.fre.tsv` de l'étape précédente, pour ne proposer des candidats qu'aux entrées qu'il ne sert pas ; le fichier a donc été écrit deux fois, la seconde avec les deux dossiers.
@@ -67,7 +76,7 @@ Une ligne par définition, cinq colonnes séparées par des tabulations :
 4. les numéros des sens anglais que la définition rend, séparés par des virgules ;
 5. le texte.
 
-Au build, une entrée ne reçoit ces définitions que si elle n'a aucune définition française (ni de JMdict, ni par les règles du Wiktionnaire), si ses sens anglais ont toujours la même empreinte, et si une de ses définitions rend son premier sens anglais ; elle les reçoit alors toutes. 3 412 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 4 322 définitions (2 461 de Jibiki, 1 861 des Wiktionnaires). Quand JMdict modifie les sens anglais d'une entrée, ses définitions jugées ne sont plus affichées : il faut les faire juger à nouveau.
+Au build, une entrée ne reçoit ces définitions que si elle n'a aucune définition française (ni de JMdict, ni par les règles du Wiktionnaire), si ses sens anglais ont toujours la même empreinte, et si une de ses définitions rend son premier sens anglais ; elle les reçoit alors toutes. 6 316 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 7 692 définitions (5 340 de Jibiki, 2 352 des Wiktionnaires). Quand JMdict modifie les sens anglais d'une entrée, ses définitions jugées ne sont plus affichées : il faut les faire juger à nouveau.
 
 ## `traduction.fre.tsv`
 
