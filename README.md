@@ -2,7 +2,7 @@
 
 Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherche des noms propres et des formes conjuguées. C'est un fork de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), qui produit le même dictionnaire en japonais-anglais.
 
-> **État du projet (31 décembre 2026) : la génération du dictionnaire français fonctionne, mais le fichier n'a encore été ni compilé ni essayé sur une Kindle.** `make combined.opf` produit le dictionnaire japonais-français, et `make check` vérifie que chacune de ses définitions vient telle quelle des fichiers sources ; il reste la compilation avec `kindlegen` et l'essai sur l'appareil. Une phase d'enrichissement complète JMdict par des définitions du Wiktionnaire et de Jibiki, puis, pour les mots courants qui restent, par des traductions écrites par un modèle, marquées `[ia]` : 99,2 % des mots courants ont une définition française. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
+> **État du projet (31 décembre 2026) : la génération du dictionnaire français fonctionne, GitHub Actions compile le fichier, et un premier essai sur une Kindle est concluant ; l'essai complet, avec le livre d'essai, reste à faire.** `make combined.opf` produit le dictionnaire japonais-français, et `make check` vérifie que chacune de ses définitions vient telle quelle des fichiers sources. Une phase d'enrichissement complète JMdict par des définitions du Wiktionnaire et de Jibiki, puis, pour les mots courants qui restent, par des traductions écrites par un modèle, marquées `[ia]` : 99,2 % des mots courants ont une définition française. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
 
 ## Ce que fera la version 1
 
@@ -60,7 +60,7 @@ Les options du build (langue des définitions, anglais affiché ou non à côté
 
 ## Installer sur la Kindle
 
-1. Brancher la Kindle en USB. Les modèles récents se connectent en MTP et non comme un disque : sur macOS, il faut un client MTP.
+1. Brancher la Kindle en USB. Les modèles récents se connectent en MTP et non comme un disque : sur macOS, il faut un client MTP, par exemple [OpenMTP](https://openmtp.ganeshrvel.com/), gratuit et sans compte (`brew install --cask openmtp`). Déverrouiller la Kindle, et fermer les autres applications qui l'utilisent.
 2. Copier `combined.mobi` dans le dossier `documents/dictionaries`.
 3. Débrancher, puis attendre la fin de l'indexation : les recherches ne sont fiables qu'ensuite.
 4. Dans _Paramètres > Langue et dictionnaires > Dictionnaires_, choisir le dictionnaire comme dictionnaire par défaut pour le japonais.
