@@ -84,12 +84,12 @@ Au build, une entrée ne reçoit ces définitions que si elle n'a aucune défini
 |---|---|
 | Source | Les sens anglais de JMdict (CC BY-SA 4.0), traduits en français par un modèle |
 | Date de la traduction | 31 décembre 2026, sur le JMdict du même jour |
-| Contenu | 6 040 traductions pour 4 343 entrées courantes |
+| Contenu | 10 534 traductions pour 7 817 entrées, dont 4 343 courantes |
 | Marque dans le dictionnaire | `[ia]` |
 
-C'est le seul fichier du projet dont les textes ont été écrits par un modèle. Chaque ligne est la traduction d'un sens anglais d'une entrée courante que les deux autres fichiers laissent sans français. Un modèle l'a écrite, selon la consigne `tools/translate_prompt.md` ; un second modèle, qui n'a pas vu le travail du premier, l'a acceptée en la comparant au sens anglais, selon la consigne `tools/translate_check_prompt.md`. Le traducteur laisse de côté un sens qu'il ne sait pas rendre avec certitude, et le vérificateur rejette au moindre doute. Aucune traduction n'a été relue par une personne. Le fichier ne se modifie pas à la main : une traduction fausse se retire en refaisant traduire et vérifier son lot.
+C'est le seul fichier du projet dont les textes ont été écrits par un modèle. Chaque ligne est la traduction d'un sens anglais d'une entrée courante, ou à priorité `nf`, que les deux autres fichiers laissent sans français. Un modèle l'a écrite, selon la consigne `tools/translate_prompt.md` ; un second modèle, qui n'a pas vu le travail du premier, l'a acceptée en la comparant au sens anglais, selon la consigne `tools/translate_check_prompt.md`. Le traducteur laisse de côté un sens qu'il ne sait pas rendre avec certitude, et le vérificateur rejette au moindre doute. Aucune traduction n'a été relue par une personne. Le fichier ne se modifie pas à la main : une traduction fausse se retire en refaisant traduire et vérifier son lot.
 
-Le fichier est produit par `tools/translate.py`, à partir du dossier `judge/model/` (non versionné) :
+Le fichier est produit par `tools/translate.py`, à partir des dossiers `judge/model/` et `judge/model-nf/` (non versionnés) :
 
 ```sh
 python3 tools/translate.py prepare JMdict.gz complements/wiktionnaire.fre.tsv complements/juge.fre.tsv judge/model
@@ -97,6 +97,10 @@ python3 tools/translate.py prepare JMdict.gz complements/wiktionnaire.fre.tsv co
 python3 tools/translate.py check judge/model
 # vérification des lots de judge/model/check/batches, puis :
 python3 tools/translate.py export JMdict.gz judge/model > complements/traduction.fre.tsv
+# entrées à priorité nf non courantes (palier 5b), avec les mêmes étapes :
+python3 tools/translate.py prepare JMdict.gz complements/wiktionnaire.fre.tsv complements/juge.fre.tsv judge/model-nf 60 nf
+python3 tools/translate.py check judge/model-nf
+python3 tools/translate.py export JMdict.gz judge/model judge/model-nf > complements/traduction.fre.tsv
 ```
 
 `check` glisse parmi les traductions à vérifier, tous les dix sens, un témoin : la traduction d'un sens d'une autre entrée, que le vérificateur doit rejeter. `export` refuse un lot dont un témoin a été accepté.
@@ -108,4 +112,4 @@ Une ligne par traduction, quatre colonnes séparées par des tabulations :
 3. le numéro du sens anglais traduit ;
 4. le texte.
 
-Au build, une entrée ne reçoit ces traductions que si elle n'a aucune définition française (ni de JMdict, ni des deux autres fichiers), si ses sens anglais ont toujours la même empreinte, et si son premier sens anglais a une traduction ; elle les reçoit alors toutes, dans l'ordre des sens. Un sens dont la traduction a été rejetée n'est affiché qu'en anglais. 4 301 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 5 965 traductions. Quand JMdict modifie les sens anglais d'une entrée, ses traductions ne sont plus affichées : il faut la faire traduire à nouveau.
+Au build, une entrée ne reçoit ces traductions que si elle n'a aucune définition française (ni de JMdict, ni des deux autres fichiers), si ses sens anglais ont toujours la même empreinte, et si son premier sens anglais a une traduction ; elle les reçoit alors toutes, dans l'ordre des sens. Un sens dont la traduction a été rejetée n'est affiché qu'en anglais. 7 745 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 10 422 traductions. Quand JMdict modifie les sens anglais d'une entrée, ses traductions ne sont plus affichées : il faut la faire traduire à nouveau.

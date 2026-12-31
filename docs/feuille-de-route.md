@@ -1,6 +1,6 @@
 # Feuille de route
 
-La version 1 repose sur JMdict et JMnedict. Au 30 décembre 2026, ses étapes 2 à 5 sont réalisées ; l'étape 6 et l'étape 1, qui demande la Paperwhite et la publication du dépôt sur GitHub, restent à faire. Une phase d'[enrichissement](#enrichissement), décidée le 31 décembre 2026, ajoute des définitions françaises venues d'autres sources, puis des traductions par un modèle : ses quatre premiers paliers et le palier 5a sont réalisés, et 99,2 % des mots courants ont une définition française.
+La version 1 repose sur JMdict et JMnedict. Au 30 décembre 2026, ses étapes 2 à 5 sont réalisées ; l'étape 6 et l'étape 1, qui demande la Paperwhite et la publication du dépôt sur GitHub, restent à faire. Une phase d'[enrichissement](#enrichissement), décidée le 31 décembre 2026, ajoute des définitions françaises venues d'autres sources, puis des traductions par un modèle : ses quatre premiers paliers et les paliers 5a et 5b sont réalisés, et 99,2 % des mots courants ont une définition française.
 
 ## Décisions prises
 
@@ -11,7 +11,7 @@ La version 1 repose sur JMdict et JMnedict. Au 30 décembre 2026, ses étapes 2 
 | Jibiki | Écarté en bloc : définitions datées ([étude](etudes/jibiki.md)). Repris le 31 décembre 2026 définition par définition, sur le verdict d'un modèle |
 | Wiktionnaire francophone | Retenu le 31 décembre 2026, pour les entrées sans français dans JMdict, avec la marque `[wikt]` et l'anglais affiché après ([étude](etudes/wiktionnaire.md)). D'abord non retenu, le 30 décembre, pour gain faible |
 | Objectif de couverture | Plus de 90 % du vocabulaire courant en français, la précision passant avant la couverture ; enrichissement en quatre paliers, avec une décision après chaque étape |
-| Traduction par un modèle | Acceptée le 31 décembre 2026 comme dernier palier, pour les seuls mots courants qu'aucune source ne définit en français : marque `[ia]`, vérification de chaque traduction par un second modèle, anglais toujours affiché après. C'est la seule exception à la règle des définitions reprises telles quelles |
+| Traduction par un modèle | Acceptée le 31 décembre 2026 comme dernier palier, pour les seuls mots courants qu'aucune source ne définit en français, puis étendue le même jour aux entrées à priorité `nf` (palier 5b) : marque `[ia]`, vérification de chaque traduction par un second modèle, anglais toujours affiché après. C'est la seule exception à la règle des définitions reprises telles quelles |
 | Anglais quand le français existe | Masqué par défaut (`--english fallback`) |
 | Redistribution | Oui : le fichier doit citer l'EDRDG et rester sous CC BY-SA 4.0 |
 | Phrases d'exemple | Désactivées en version 1 |
@@ -40,6 +40,7 @@ Objectif fixé le 31 décembre 2026 : plus de 90 % du vocabulaire courant avec u
 | 3 | Définitions écrites par des personnes (Jibiki compris), acceptées ou rejetées une à une par un modèle utilisé comme juge | Intégré : Jibiki, Wiktionnaire francophone, tables de traductions des Wiktionnaires japonais et anglais |
 | 4 | Traduction par un modèle des entrées restantes, avec une marque distincte et une vérification | Intégré, marque `[ia]` |
 | 5a | Comme le palier 3, pour les entrées à priorité `nf` non courantes, avec deux juges par lot | Intégré |
+| 5b | Comme le palier 4, pour les entrées à priorité `nf` que le palier 5a laisse en anglais | Intégré, marque `[ia]` |
 
 Jusqu'au palier 3 compris, la règle reste la même : aucune définition n'est rédigée ni reformulée, chaque texte vient tel quel de sa source. Le palier 4 est la seule exception, et c'est pourquoi il vient en dernier.
 
@@ -82,12 +83,19 @@ Jusqu'au palier 3 compris, la règle reste la même : aucune définition n'est r
    Tous les témoins ont été rejetés, sauf deux qui n'en étaient pas : tirés au hasard, ils rendaient vraiment le mot (« Compréhension » pour 解像度, « Faire saillie » pour 飛び出る). Ils ont été remplacés dans les lots 006 et 067. Sur 90 définitions de Jibiki et 50 entrées des tables relues par un modèle, aucune ne porte sur un autre mot ; personne n'a relu ces définitions.
 
    Résultat : 2 904 entrées de plus ont une définition française, avec 3 370 définitions. La bande des rangs 12 001 à 24 000 passe de 39,7 % à 66,7 %, la couverture pondérée de 93,2 % à 96,1 %, et 16,2 % des entrées de JMdict ont une définition française. Il reste 3 583 entrées `nf` non courantes sans français, l'objet du palier 5b.
+6. **Palier 5b : traduction de la queue `nf`.** *Réalisée le 31 décembre 2026*, sur demande explicite, **sans la relecture humaine des traductions `[ia]` existantes que le plan plaçait avant**. Cette relecture reste à faire, et porte maintenant sur les deux ensembles.
+
+   Même méthode qu'au palier 4 (`tools/translate.py`, sélection `nf`, dossier `judge/model-nf/`) : 3 583 entrées et 4 665 sens, en 60 lots, traduits puis vérifiés par des agents différents. 4 631 sens traduits, 34 laissés de côté. Les 435 témoins ont tous été rejetés. Le vérificateur accepte 4 494 traductions et en rejette 137 (3,0 %) : français incorrect ou calqué (75), sens faux, incomplet ou ajouté (46), doute (16).
+
+   Résultat : 3 444 entrées de plus ont une définition française, avec 4 457 traductions. 98,7 % des entrées de rang 12 001 à 24 000 en ont une, 99,1 % de celles à priorité `nf`, 99,6 % en pondéré par la fréquence et 17,8 % de toutes les entrées. Il reste 139 entrées `nf` non courantes sans français.
+
+   Limites : celles du palier 4. Sur 90 traductions relues par un modèle avant la vérification, aucune n'est fausse ; plusieurs sont lourdes (« fait de… » pour un nom d'action).
 
 ## Risques
 
 | Risque | Conséquence | Réponse |
 |---|---|---|
-| Couverture française de 16,2 % (99,2 % des mots courants) avec tous les compléments | Hors des mots courants, la plupart des définitions sont en anglais | Marqueur `[en]` explicite |
+| Couverture française de 17,8 % (99,2 % des mots courants) avec tous les compléments | Hors des mots courants, la plupart des définitions sont en anglais | Marqueur `[en]` explicite |
 | Une traduction `[ia]` est écrite par un modèle et vérifiée par un autre, sans relecture humaine | Une traduction peut être fausse ou maladroite, d'une façon que les deux modèles ne voient pas | Marque `[ia]` distincte, sens anglais toujours affichés après, `?` et rejet au moindre doute, témoins, mention dans l'introduction ; `TRANSLATED=` construit le dictionnaire sans elles |
 | Une définition jugée est choisie par un modèle, sans relecture humaine de chacune | Une définition `[jibiki]` peut être imprécise ou mal choisie | Rejet au moindre doute, témoins, règle du premier sens, anglais toujours affiché après, marque de la source, mention dans l'introduction |
 | Le Wiktionnaire n'est pas relié à JMdict | Une définition `[wikt]` peut être partielle, ou porter sur un autre mot | Règles strictes de rapprochement, anglais toujours affiché après, contrôle par `make check` |
@@ -100,11 +108,11 @@ Jusqu'au palier 3 compris, la règle reste la même : aucune définition n'est r
 ## Questions ouvertes
 
 - **Phrases d'exemple, après la version 1.** Tatoeba relie des phrases japonaises à des traductions françaises par son fichier de liens. Les phrases ajoutées devront être relues pour s'assurer qu'elles sont correctes ; le volume disponible et la méthode de relecture restent à étudier.
-- **Suite de l'enrichissement.** L'objectif est atteint pour les mots courants (99,2 %). Reprise des mesures le 31 décembre 2026 avec les quatre sources ([étude](etudes/frequence.md)) : 14,9 % des entrées ont une définition française, 93,2 % en pondéré par la fréquence, et il reste 186 961 entrées sans français : 168 courantes, 6 487 à priorité `nf` non courantes (la bande des rangs 12 001 à 24 000 est couverte à 39,7 %), 180 306 sans priorité. Plan accepté le 31 décembre 2026, par étapes avec un arrêt pour décision après chacune :
+- **Suite de l'enrichissement.** L'objectif est atteint pour les mots courants (99,2 %). Reprise des mesures le 31 décembre 2026, avant le palier 5a, avec les quatre sources ([étude](etudes/frequence.md)) : 14,9 % des entrées ont une définition française, 93,2 % en pondéré par la fréquence, et il reste 186 961 entrées sans français : 168 courantes, 6 487 à priorité `nf` non courantes (la bande des rangs 12 001 à 24 000 est couverte à 39,7 %), 180 306 sans priorité. Plan accepté le 31 décembre 2026, par étapes avec un arrêt pour décision après chacune :
   1. **Palier 5a — juge sur la queue `nf`.** *Réalisée le 31 décembre 2026 (voir [Enrichissement](#enrichissement)).* Les 6 487 entrées à priorité `nf` non courantes qui restent sans français passent par le palier 3 : Jibiki (un candidat pour 69 % d'entre elles, [étude](etudes/jibiki.md#gisement-restant-31-décembre-2026)), lignes du Wiktionnaire refusées par les règles strictes, tables de traductions des Wiktionnaires japonais et anglais. Aucune traduction par modèle à ce stade.
   2. **Liste de fréquence externe.** Les priorités `nf` viennent d'un corpus de presse, et non des livres que le dictionnaire sert. Une liste de fréquence tirée de romans dirait ce que pèsent réellement les 180 306 entrées sans priorité dans la lecture, ordonnerait les lots de l'étape suivante et trancherait presque seule la question de la dernière.
   3. **Pilote du palier 6.** Le palier 3 sur le résidu sans priorité, d'abord par une dizaine de lots seulement : 37 167 candidats Jibiki (21 % des entrées), à juger avec témoins, puis relecture par une personne d'un échantillon des définitions acceptées. Le taux d'acceptation mesuré sur des mots courants ne se transpose pas nécessairement aux mots rares, et à ce volume un faible taux de fausses acceptations fait beaucoup de définitions fausses en valeur absolue. Les ~610 lots du palier 6 entier ne se lancent qu'après ce pilote.
-  4. **Relecture des traductions `[ia]`, puis palier 5b.** La traduction par modèle des entrées restées sans français après le palier 5a (3 583 entrées `nf`, l'ordre de grandeur du palier 4) ne se lance qu'après la relecture d'un échantillon plus large des traductions `[ia]` existantes et un accord explicite : c'est la seule partie du dictionnaire dont aucun texte n'est écrit par une personne.
+  4. **Relecture des traductions `[ia]`.** Le palier 5b, prévu après elle, est réalisé (voir [Enrichissement](#enrichissement)). Reste à faire relire par une personne un échantillon des 10 422 traductions affichées : c'est la seule partie du dictionnaire dont aucun texte n'est écrit par une personne. À faire avant toute nouvelle traduction par un modèle.
   5. **Palier 7 — traduction du reste, à décider.** Si le palier 6 sert environ 20 000 entrées, il resterait environ 160 000 entrées et 175 000 sens à traduire, environ 28 fois le palier 4. Tout traduire, s'arrêter au palier 6, ou ordonner les lots par la liste de fréquence de l'étape 2 ; la taille du livre (163 Mio de texte sur environ 325) sera suivie à chaque étape.
 - **Mise à jour des définitions jugées et des traductions.** `complements/juge.fre.tsv` et `complements/traduction.fre.tsv` ne servent que les entrées dont les sens anglais n'ont pas changé. La perte est mesurée ([étude](etudes/peremption.md)) : environ 0,3 % des entrées servies par mois, 1,2 % en décembre 2026, 4,0 % en un an. Le build affiche le nombre d'entrées périmées de chaque fichier. Proposition, à décider : faire rejuger et retraduire les entrées modifiées une fois par trimestre, avant la publication de janvier, avril, juillet et octobre.
 - **Mise à jour de l'extrait du Wiktionnaire.** `complements/wiktionnaire.fre.tsv` se régénère à la main ; le rythme, et une éventuelle automatisation dans l'intégration continue, restent à décider.

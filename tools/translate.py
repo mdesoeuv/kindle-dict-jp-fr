@@ -1,11 +1,11 @@
-"""Have a model translate the English senses of the common entries that
-are still in English only, and have another one check each translation.
+"""Have a model translate the English senses of the entries that are
+still in English only, and have another one check each translation.
 
 Usage: python3 tools/translate.py prepare JMdict.gz
            complements/wiktionnaire.fre.tsv complements/juge.fre.tsv DIR
-           [ENTRIES_PER_BATCH]
+           [ENTRIES_PER_BATCH [SELECTION]]
        python3 tools/translate.py check DIR
-       python3 tools/translate.py export JMdict.gz DIR
+       python3 tools/translate.py export JMdict.gz DIR...
            > complements/traduction.fre.tsv
 
 This is the only step where a model writes definitions: the others take
@@ -14,7 +14,8 @@ always shows the English senses after them.
 
 prepare writes DIR/batches/NNN.txt, the entries that the build shows in
 English only (no French sense in JMdict, nothing from the two files), and
-DIR/keys/NNN.tsv. Each block of a batch is an entry: its spellings and
+DIR/keys/NNN.tsv. SELECTION is common (the default) or nf, as in
+tools/judge_prepare.py. Each block of a batch is an entry: its spellings and
 readings, then a line for each English sense, with an identifier (s001),
 the codes of JMdict in brackets, the glosses and the notes. The translator
 (tools/translate_prompt.md) writes DIR/translations/NNN.tsv: the identifier
@@ -30,7 +31,7 @@ that check has prepared before is left as it is. The checker
 work, writes DIR/check/verdicts/NNN.tsv: A, or R and a reason, for each
 candidate.
 
-export prints the translations that the checker accepted, with four
+export prints the translations of each DIR that the checker accepted, with four
 columns separated by tabs: the ent_seq of the entry, the digest of its
 English senses (english_digest in complement.py), the number of the
 English sense and the text. A file of translations or of verdicts that is
@@ -83,7 +84,16 @@ def english_glosses(entry):
     ]
 
 
-def prepare(jmdict_path, complement_path, judged_path, directory, batch_size=60):
+def prepare(
+    jmdict_path,
+    complement_path,
+    judged_path,
+    directory,
+    batch_size=60,
+    selection="common",
+):
+    if selection not in ("common", "nf"):
+        sys.exit(__doc__)
     complement = Complement(complement_path)
     judged = Judged(judged_path)
     vocabulary = read_jmdict(jmdict_path, "fre")
@@ -91,7 +101,12 @@ def prepare(jmdict_path, complement_path, judged_path, directory, batch_size=60)
     entries = []  # (band, number, seq, head, English senses)
     for i, entry in enumerate(read_entries(jmdict_path)):
         priorities = [p.text for p in entry.iter() if p.tag in ("ke_pri", "re_pri")]
-        if not any(p in COMMON for p in priorities):
+        bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
+        if selection == "nf":
+            # The nf tail: a frequency priority, but not a common word.
+            if not bands or any(p in COMMON for p in priorities):
+                continue
+        elif not any(p in COMMON for p in priorities):
             continue
         if (
             vocabulary.definitions[i]["fre"]
@@ -115,7 +130,6 @@ def prepare(jmdict_path, complement_path, judged_path, directory, batch_size=60)
         kebs = vocabulary.spellings[i]["keb"]
         rebs = "; ".join(vocabulary.spellings[i]["reb"])
         head = "; ".join(kebs) + f"【{rebs}】" if kebs else rebs
-        bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
         entries.append(
             (min(bands, default=99), i, entry.findtext("ent_seq"), head, senses)
         )
@@ -247,15 +261,19 @@ def read_verdicts(path, keys):
     return verdicts
 
 
-def export(jmdict_path, directory):
+def export(jmdict_path, *directories):
     accepted = []
     counts = Counter()
     refused = False
-    for batch in batches(os.path.join(directory, "check")):
+    for directory, batch in [
+        (given, batch)
+        for given in directories
+        for batch in batches(os.path.join(given, "check"))
+    ]:
         keys = read_columns(os.path.join(directory, "check", "keys", f"{batch}.tsv"))
         path = os.path.join(directory, "check", "verdicts", f"{batch}.tsv")
         if not os.path.exists(path):
-            sys.stderr.write(f"batch {batch}: no verdicts\n")
+            sys.stderr.write(f"{directory}, batch {batch}: no verdicts\n")
             continue
         verdicts = read_verdicts(path, keys)
         if isinstance(verdicts, str):
@@ -289,9 +307,9 @@ def export(jmdict_path, directory):
 
 
 COMMANDS = {
-    "prepare": (prepare, (4, 5)),
+    "prepare": (prepare, (4, 5, 6)),
     "check": (check, (1,)),
-    "export": (export, (2,)),
+    "export": (export, range(2, 100)),
 }
 
 if __name__ == "__main__":
@@ -299,6 +317,6 @@ if __name__ == "__main__":
     arguments = sys.argv[2:]
     if len(arguments) not in counts:
         sys.exit(__doc__)
-    if command is prepare and len(arguments) == 5:
+    if command is prepare and len(arguments) > 4:
         arguments[4] = int(arguments[4])
     command(*arguments)

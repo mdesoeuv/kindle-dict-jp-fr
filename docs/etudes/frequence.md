@@ -1,6 +1,6 @@
 # Étude : couverture française par fréquence
 
-**Résultat : avec tous les compléments, 99,2 % des mots courants ont une définition française, et 96,1 % en pondéré par la fréquence. Le manque se concentre dans la queue des priorités `nf` (rangs 12 001 à 24 000 : 66,7 % après le palier 5a) et dans les 180 306 entrées sans priorité.**
+**Résultat : avec tous les compléments, 99,2 % des mots courants ont une définition française, et 99,6 % en pondéré par la fréquence. Les entrées à priorité `nf` sont couvertes à 99,1 % : le manque tient presque entièrement dans les 180 306 entrées sans priorité, que cette mesure ne voit pas.**
 
 Mesures faites le 31 décembre 2026, sur le JMdict du même jour (219 593 entrées) et les trois fichiers de `complements/` (extrait du Wiktionnaire du 18 décembre, jugement et traduction du 31). La mesure du matin, après le palier 2 seul, est gardée en fin d'étude.
 
@@ -12,7 +12,20 @@ Une entrée est comptée couverte par une source quand le build lui donne une d�
 
 La ligne pondérée estime la part des mots rencontrés dans un texte : chaque entrée pèse 1/rang (loi de Zipf), avec le milieu de sa tranche pour rang. Cette estimation dépend de cette loi et ne voit que les entrées à priorité `nf` — un corpus de presse, et non les livres que ce dictionnaire sert. Elle sature dès que ces entrées sont toutes couvertes : une liste de fréquence tirée de romans dirait ce que pèsent réellement les autres entrées, et elle reste à trouver.
 
-## Résultats après le palier 5a (31 décembre 2026)
+## Résultats après le palier 5b (31 décembre 2026)
+
+Le palier 5b a traduit par un modèle ce que le palier 5a laissait en anglais. Seules les lignes qui changent de façon visible sont reprises.
+
+| Groupe | Entrées | Avec français | dont JMdict | Wiktionnaire | jugées | traduites `[ia]` |
+|---|---|---|---|---|---|---|
+| Toutes les entrées | 219 593 | 38 980 (17,8 %) | 7,0 % | 4,4 % | 2,9 % | 3,5 % |
+| Entrées avec une priorité `nf` | 22 430 | 22 233 (99,1 %) | 46,6 % | 6,2 % | 21,4 % | 24,8 % |
+| Rangs 12 001 à 24 000 (`nf25`–`nf48`) | 10 751 | 10 610 (98,7 %) | 31,5 % | 7,2 % | 27,6 % | 32,4 % |
+| Pondéré par 1/rang | – | 99,6 % | | | | |
+
+Il reste 180 613 entrées sans français : 168 courantes, 139 à priorité `nf` non courantes, 180 306 sans priorité. L'estimation pondérée est saturée : elle ne dira plus rien des paliers suivants.
+
+## Résultats après le palier 5a (31 décembre 2026, avant le palier 5b)
 
 Le palier 5a a fait passer par le juge les entrées à priorité `nf` non courantes. Seules les lignes qui changent de façon visible sont reprises ; les autres sont celles du tableau suivant.
 

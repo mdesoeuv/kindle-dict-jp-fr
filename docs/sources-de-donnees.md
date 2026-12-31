@@ -9,7 +9,7 @@ Le dictionnaire utilise JMdict pour le vocabulaire et JMnedict pour les noms pro
 | Jibiki | Définitions françaises de mots courants ou fréquents encore sans français, acceptées une à une par un modèle, marquées `[jibiki]` | Écartée en bloc le 30 décembre 2026, retenue ainsi le 31 ([étude](etudes/jibiki.md)) |
 | Wiktionnaire francophone | Définitions françaises des entrées sans français dans JMdict, marquées `[wikt]` | Retenue le 31 décembre 2026 ([étude](etudes/wiktionnaire.md)) |
 | Wiktionnaires japonais et anglais | Mots français de leurs tables de traductions, pour des mots courants ou fréquents encore sans français, acceptés un à un par un modèle, marqués `[wikt]` | Retenues ainsi le 31 décembre 2026 |
-| Traduction par un modèle | Traduction des sens anglais de JMdict, pour les mots courants encore sans français, vérifiée par un second modèle, marquée `[ia]` | Retenue le 31 décembre 2026, en dernier recours |
+| Traduction par un modèle | Traduction des sens anglais de JMdict, pour les mots courants ou fréquents encore sans français, vérifiée par un second modèle, marquée `[ia]` | Retenue le 31 décembre 2026, en dernier recours |
 
 Sauf mention contraire, les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
 
@@ -70,7 +70,7 @@ Sur le JMdict du 31 décembre 2026, 6 316 entrées reçoivent ainsi 7 692 défin
 
 ## Traductions par un modèle
 
-Les 4 469 entrées courantes que tout ce qui précède laisse en anglais n'ont de définition française dans aucune source libre connue du projet. Leurs sens anglais ont été traduits par un modèle, puis chaque traduction a été vérifiée par un second modèle (voir la [feuille de route](feuille-de-route.md#enrichissement)). Le résultat est dans `complements/traduction.fre.tsv`, versionné : 6 040 traductions, liées comme les définitions jugées au numéro de l'entrée et à l'empreinte de ses sens anglais. C'est la seule partie du dictionnaire dont le texte n'a pas été écrit par une personne ; la marque `[ia]` et l'introduction le disent, et les sens anglais sont toujours affichés après. Sur le JMdict du 31 décembre 2026, 4 301 entrées courantes reçoivent 5 965 traductions : 99,2 % des mots courants ont alors une définition française, et 14,9 % de toutes les entrées.
+Les 4 469 entrées courantes et les 3 583 autres entrées à priorité `nf` que tout ce qui précède laisse en anglais n'ont de définition française dans aucune source libre connue du projet. Leurs sens anglais ont été traduits par un modèle, puis chaque traduction a été vérifiée par un second modèle (voir la [feuille de route](feuille-de-route.md#enrichissement)). Le résultat est dans `complements/traduction.fre.tsv`, versionné : 10 534 traductions, liées comme les définitions jugées au numéro de l'entrée et à l'empreinte de ses sens anglais. C'est la seule partie du dictionnaire dont le texte n'a pas été écrit par une personne ; la marque `[ia]` et l'introduction le disent, et les sens anglais sont toujours affichés après. Sur le JMdict du 31 décembre 2026, 7 745 entrées, dont 4 301 courantes, reçoivent 10 422 traductions : 99,2 % des mots courants ont alors une définition française, 99,1 % des entrées à priorité `nf`, et 17,8 % de toutes les entrées.
 
 ## Licences
 

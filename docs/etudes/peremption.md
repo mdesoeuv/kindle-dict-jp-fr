@@ -48,6 +48,8 @@ Entrées modifiées d'une édition à la suivante, sur environ 10 600 :
 - Dans 35 % des entrées modifiées en un an, les gloses du premier sens n'ont pas bougé. Une empreinte par sens en sauverait donc au plus un tiers, au prix d'un format et de règles de contrôle plus compliqués : elle n'est pas retenue.
 - Au rythme ordinaire, le palier 6 (environ 20 000 entrées de plus) ajouterait une soixantaine d'entrées à reprendre par mois, si les mots rares changent autant que les autres, ce qui n'est pas mesuré.
 
+Ces mesures ont été faites avant le palier 5b, qui a ajouté 3 444 entrées traduites : au même rythme, la perte ordinaire passe d'une trentaine à une quarantaine d'entrées par mois.
+
 ## Suivi au build
 
 `jmdict.py` affiche, pour chacun des deux fichiers, le nombre d'entrées dont les sens anglais ont changé et le nombre de celles que JMdict n'a plus.
