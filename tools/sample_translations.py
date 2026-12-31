@@ -24,9 +24,10 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
+from translate import english_glosses, read_columns
+
 from complement import english_digest
 from fidelity import read_entries
-from translate import english_glosses, read_columns
 
 HEADER = (
     "n°",
