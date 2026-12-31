@@ -32,6 +32,27 @@ La mesure rapproche chaque entrée JMdict sans français d'un article Jibiki aya
 
 Jibiki apporte 49 677 entrées, dont 4 617 courantes. Le rapprochement par graphie et lecture est peu ambigu : seules 822 de ces entrées partagent leur clé avec une autre entrée JMdict.
 
+## Gisement restant (31 décembre 2026)
+
+Mesuré sur le JMdict du 31 décembre 2026, parmi les entrées que le build du jour laisse sans français, les quatre sources comprises (voir la [mesure par fréquence](frequence.md)). Un article Jibiki avec exactement la même graphie et la même lecture en couvre :
+
+| Catégorie | Entrées | Sens anglais | Candidat Jibiki | dont clé partagée |
+|---|---|---|---|---|
+| Courantes restantes | 168 | 245 | 45 (27 %) | 5 |
+| À priorité `nf` non courantes restantes | 6 487 | 8 472 | 4 467 (69 %) | 14 |
+| Sans priorité `nf` ni « courant » | 180 306 | 197 431 | 37 167 (21 %) | 656 |
+
+La queue des priorités `nf` est donc le terrain le plus dense pour le palier 3 : un candidat pour deux entrées environ, contre un pour cinq dans le résidu sans priorité. Les clés partagées restent rares dans les deux premières catégories.
+
+La mesure se reproduit avec :
+
+```sh
+python3 tools/measure_jibiki.py JMdict.gz jibiki.fr_jpn_fra.xml.gz \
+  complements/wiktionnaire.fre.tsv complements/juge.fre.tsv complements/traduction.fre.tsv
+```
+
+(le fichier de Jibiki se télécharge depuis `https://jibiki.fr/data/Jibiki.fr/jibiki.fr_jpn_fra.xml.gz`).
+
 ## Fiabilité
 
 Un échantillon aléatoire de 25 rapprochements montre trois défauts.
