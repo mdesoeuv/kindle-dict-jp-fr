@@ -42,8 +42,12 @@
     <item id="entry-20" href="entry-combined-よ.html" media-type="text/x-oeb1-document"/>
     <item id="entry-21" href="entry-combined-コ.html" media-type="text/x-oeb1-document"/>
     <item id="entry-22" href="entry-combined-テ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-23" href="entry-combined-ジョ.html" media-type="text/x-oeb1-document"/>
-    <item id="entry-24" href="entry-combined-ト.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-23" href="entry-combined-n-に.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-24" href="entry-combined-n-あ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-25" href="entry-combined-n-お.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-26" href="entry-combined-n-た.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-27" href="entry-combined-n-ジョ.html" media-type="text/x-oeb1-document"/>
+    <item id="entry-28" href="entry-combined-n-ト.html" media-type="text/x-oeb1-document"/>
   </manifest>
 
   <spine>
@@ -73,6 +77,10 @@
     <itemref idref="entry-22"/>
     <itemref idref="entry-23"/>
     <itemref idref="entry-24"/>
+    <itemref idref="entry-25"/>
+    <itemref idref="entry-26"/>
+    <itemref idref="entry-27"/>
+    <itemref idref="entry-28"/>
   </spine>
   <tours/>
   <guide/>

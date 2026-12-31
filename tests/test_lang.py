@@ -81,13 +81,36 @@ def test_french_opf(output, output_french):
     assert re.search(uid, opf).group(1) != re.search(uid, english).group(1)
 
 
+def test_french_names_last(output, output_french):
+    # In French, the names are in files of their own, after the vocabulary.
+    def files(output):
+        opf = (output / "combined.opf").read_text(encoding="utf-8")
+        return re.findall(r'href="entry-combined-([^"]+)\.html"', opf)
+
+    french = files(output_french)
+    names = [name.startswith("n-") for name in french]
+    assert True in names and False in names
+    assert names == sorted(names)
+    # Each file has only names or only words.
+    body = re.compile(r"<idx:entry[^>]*>(.*?)</idx:entry>", re.DOTALL)
+    all_names = set(body.findall("".join(entries(output_french, "jmnedict"))))
+    for name in french:
+        html = (output_french / f"entry-combined-{name}.html").read_text("utf-8")
+        found = body.findall(html)
+        assert found
+        for entry in found:
+            assert (entry in all_names) == name.startswith("n-")
+    assert not any(name.startswith("n-") for name in files(output))
+
+
 @pytest.mark.parametrize("fixture", ["output_french", "output_french_always"])
 def test_french_inflections(request, output, fixture):
     # The same orthographies and inflected forms as in English.
     def index(output):
-        return [
+        # Sorted: in French, the names are in other files.
+        return sorted(
             re.findall(r"<idx:orth.*?(?:/>|</idx:orth>)", entry, re.DOTALL)
             for entry in entries(output, "combined")
-        ]
+        )
 
     assert index(request.getfixturevalue(fixture)) == index(output)

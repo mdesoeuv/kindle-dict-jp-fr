@@ -759,6 +759,8 @@ def main(argv=None):
             frontmatter=frontmatter(args.lang, "combined"),
             lang=args.lang,
             english=args.english,
+            # Not in English, to keep upstream's output.
+            names_last=args.lang != "eng",
         )
 
 

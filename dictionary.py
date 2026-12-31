@@ -229,7 +229,11 @@ def write_index(
     english="fallback",
     frontmatter=None,
     cover_title=None,
+    names_last=False,
 ):
+    # With names_last, the names go in files of their own, after all those
+    # of the vocabulary: in files shared by initial kana, a name sorts
+    # before a word of a later kana with the same spelling.
     # http://www.mobipocket.com/dev/article.asp?basefolder=prcgen&file=indexing.htm
     # http://kindlegen.s3.amazonaws.com/AmazonKindlePublishingGuidelines.pdf
     # http://www.klokan.cz/projects/stardict-lingea/tab2opf.py
@@ -249,6 +253,8 @@ def write_index(
 
     for entry in entries:
         section = entry.section
+        if names_last and entry.entry_type == NAME_ENTRY:
+            section = f"n-{section}"
 
         if section != prev_section:
             try:
