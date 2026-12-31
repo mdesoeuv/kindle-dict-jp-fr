@@ -26,8 +26,9 @@ after them.
 A second file has the definitions that a model, used as a judge, accepted
 for an entry of JMdict against its English senses (see
 tools/judge_export.py for its columns, and tools/judge_prompt.md for what
-the judge was asked). They come from Jibiki and from the Wiktionary, as
-they are, and are tied to their entry by its ent_seq. An entry that still
+the judge was asked). They come from Jibiki and from the Wiktionaries (the
+French one, and the translation tables of the Japanese and English ones),
+as they are, and are tied to their entry by its ent_seq. An entry that still
 has no sense in the language gets all of its definitions when:
 
 - its English senses are those that the judge read (english_digest);
@@ -35,12 +36,19 @@ has no sense in the language gets all of its definitions when:
   one: a definition of a secondary sense alone would mislead.
 
 Their source is JIBIKI or WIKTIONARY.
+
+add_translated adds, to the entries that are still left, the translations
+of their English senses that a model wrote and another one accepted (see
+tools/translate.py): the only definitions that don't come from a source as
+they are. Each is the translation of one English sense, and an entry gets
+them, in the order of the senses, under the same two conditions. Their
+source is MODEL.
 """
 
 import hashlib
 from collections import Counter, defaultdict, namedtuple
 
-from dictionary import JIBIKI, VOCAB_ENTRY, WIKTIONARY, Sense, entry_pos
+from dictionary import JIBIKI, MODEL, VOCAB_ENTRY, WIKTIONARY, Sense, entry_pos
 from kana import is_kana
 from labels import wiktionary_tag_label
 
@@ -156,8 +164,9 @@ def add_complements(entries, path, lang):
     return count
 
 
-# The sources of the file of judged definitions.
-JUDGED_SOURCES = {"j": JIBIKI, "w": WIKTIONARY}
+# The sources of the file of judged definitions: Jibiki, and the French,
+# Japanese and English Wiktionaries.
+JUDGED_SOURCES = {"j": JIBIKI, "w": WIKTIONARY, "a": WIKTIONARY, "e": WIKTIONARY}
 
 
 def english_digest(senses):
@@ -195,5 +204,35 @@ def add_judged(entries, path, lang):
             entry.senses.append(
                 Sense([], [], [text], [], [], lang, JUDGED_SOURCES[source])
             )
+        count += 1
+    return count
+
+
+def add_translated(entries, path, lang):
+    """Add the translations of the file at path, as senses in lang, to the
+    vocabulary entries with none. Returns how many entries have some."""
+    translated = defaultdict(list)
+    with open(path, encoding="UTF-8") as f:
+        for line in f:
+            seq, digest, number, text = line.rstrip("\n").split("\t")
+            translated[seq].append((digest, int(number), text))
+    count = 0
+    for entry in entries:
+        if entry.entry_type != VOCAB_ENTRY or entry.seq not in translated:
+            continue
+        if any(sense.lang == lang for sense in entry.senses):
+            continue
+        digest = english_digest(
+            [sense.gloss for sense in entry.senses if sense.lang == "eng"]
+        )
+        found = sorted(
+            (number, text)
+            for given, number, text in translated[entry.seq]
+            if given == digest
+        )
+        if not found or found[0][0] != 1:
+            continue
+        for _number, text in found:
+            entry.senses.append(Sense([], [], [text], [], [], lang, MODEL))
         count += 1
     return count

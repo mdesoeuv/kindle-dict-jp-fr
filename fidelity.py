@@ -1,7 +1,8 @@
 """Check the definitions of a built dictionary against its sources.
 
 Usage: python3 fidelity.py [--lang CODE] [--jmdict FILE] [--jmnedict FILE]
-                           [--complement FILE] [--judged FILE] [-o DIR]
+                           [--complement FILE] [--judged FILE]
+                           [--translated FILE] [-o DIR]
                            [jmdict|jmnedict|combined ...]
 
 Every entry of the entry-*.html files must be one of the source, with the
@@ -19,7 +20,11 @@ same definitions, in the same order:
   Wiktionary gives nothing has instead the definitions of that file for its
   ent_seq, all of them, each with the mark of its source, [jibiki] or
   [wikt], if its English senses have the digest of the file and one of the
-  definitions is for its first English sense;
+  definitions is for its first English sense. With --translated, the file
+  of translations by a model that the dictionary was built with, an entry
+  that neither file gives anything has instead the translations of that
+  file for its ent_seq, in the order of the senses, marked [ia], under the
+  same two conditions;
 - a JMnedict entry: all of its translations, without a mark.
 
 The texts are compared up to white space, which the generator strips from
@@ -46,11 +51,16 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 
-from dictionary import ENGLISH_MARK, JIBIKI, SOURCE_MARKS, WIKTIONARY
+from dictionary import ENGLISH_MARK, JIBIKI, MODEL, SOURCE_MARKS, WIKTIONARY
 
 WIKTIONARY_MARK = SOURCE_MARKS[WIKTIONARY]
 # The marks of the sources of the file of judged definitions.
-JUDGED_MARKS = {"j": SOURCE_MARKS[JIBIKI], "w": WIKTIONARY_MARK}
+JUDGED_MARKS = {
+    "j": SOURCE_MARKS[JIBIKI],
+    "w": WIKTIONARY_MARK,
+    "a": WIKTIONARY_MARK,
+    "e": WIKTIONARY_MARK,
+}
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
@@ -65,6 +75,7 @@ ENGLISH = "eng"
 NAMES = "names"
 COMPLEMENTED = "complemented"
 JUDGED = "judged"
+TRANSLATED = "translated"
 # The keys of the POS codes and of the ent_seq of an entry of JMdict, next
 # to its senses by language.
 POS = "pos"
@@ -245,6 +256,24 @@ class Judged:
         ]
 
 
+class Translated(Judged):
+    """The translations of a file of translations by a model (see
+    tools/translate.py), and the ones that an entry of JMdict with no sense
+    in the language must show, with their mark."""
+
+    def expected(self, vocabulary, i):
+        senses = vocabulary.definitions[i]
+        digest = hashlib.sha1("\n".join(senses[ENGLISH]).encode("UTF-8")).hexdigest()
+        lines = sorted(
+            (int(number), text)
+            for translated, number, text in self.lines.get(senses[SEQ], ())
+            if translated == digest[:8]
+        )
+        if not lines or lines[0][0] != 1:
+            return []
+        return [(SOURCE_MARKS[MODEL], squeeze(text)) for _number, text in lines]
+
+
 def read_jmnedict(path):
     """For each entry, the text of its translations."""
     source = Source()
@@ -285,11 +314,20 @@ def read_output(paths, lang):
 
 
 def matches(
-    orths, unmarked, marked, added, lang, vocabulary, names, complement, judged
+    orths,
+    unmarked,
+    marked,
+    added,
+    lang,
+    vocabulary,
+    names,
+    complement,
+    judged,
+    translated,
 ):
     """The entries of the sources that an entry of the output can be, with
     the same definitions: for each, its kind (lang, ENGLISH, COMPLEMENTED,
-    JUDGED or NAMES), its source and its number there."""
+    JUDGED, TRANSLATED or NAMES), its source and its number there."""
     if vocabulary:
         for i, senses in vocabulary.candidates(orths):
             if senses[lang]:
@@ -310,6 +348,9 @@ def matches(
                 if not expected and judged:
                     kind = JUDGED
                     expected = judged.expected(vocabulary, i)
+                if not expected and translated:
+                    kind = TRANSLATED
+                    expected = translated.expected(vocabulary, i)
                 if added == expected:
                     yield kind if added else ENGLISH, vocabulary, i
     if names and unmarked and not marked and not added:
@@ -318,7 +359,9 @@ def matches(
                 yield NAMES, names, i
 
 
-def check(paths, lang, vocabulary, names, complement=None, judged=None):
+def check(
+    paths, lang, vocabulary, names, complement=None, judged=None, translated=None
+):
     """The number of entries of each kind in the entry files, and the
     entries that match no entry of the sources."""
     counts = Counter()
@@ -335,6 +378,7 @@ def check(paths, lang, vocabulary, names, complement=None, judged=None):
                 names,
                 complement,
                 judged,
+                translated,
             )
         )
         if not found:
@@ -376,6 +420,10 @@ def main(argv=None):
         help="the --judged the dictionaries were built with, if any",
     )
     parser.add_argument(
+        "--translated",
+        help="the --translated the dictionaries were built with, if any",
+    )
+    parser.add_argument(
         "-o", "--output-dir", default=".", help="where the entry-*.html files are"
     )
     args = parser.parse_args(argv)
@@ -393,6 +441,7 @@ def main(argv=None):
 
     complement = Complement(args.complement) if args.complement else None
     judged = Judged(args.judged) if args.judged else None
+    translated = Translated(args.translated) if args.translated else None
 
     failed = False
     for dictionary in dictionaries:
@@ -408,6 +457,7 @@ def main(argv=None):
             names if dictionary != "jmdict" else None,
             complement,
             judged,
+            translated,
         )
         kinds = [f"{counts[args.lang]} entries in {args.lang}"]
         if args.lang != ENGLISH:
@@ -421,6 +471,11 @@ def main(argv=None):
             kinds.append(
                 f"{counts[JUDGED]} with judged definitions too, marked with "
                 "their source"
+            )
+        if translated:
+            kinds.append(
+                f"{counts[TRANSLATED]} with translations by a model too, "
+                f"marked {SOURCE_MARKS[MODEL]}"
             )
         kinds.append(f"{counts[NAMES]} names")
         print(

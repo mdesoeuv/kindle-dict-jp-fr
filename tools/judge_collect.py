@@ -15,9 +15,9 @@ order, or when it accepts a control (a candidate of another entry, which
 the judge can't tell from the others).
 
 This prints the counts and writes DIR/accepted.tsv: the ent_seq of the
-entry, the source (j for Jibiki, w for the Wiktionary), the numbers of the
-English senses covered (the ones that every judge gave) and the text, as it
-is in the source.
+entry, the source (as in the keys: j for Jibiki, w for the Wiktionary), the
+numbers of the English senses covered (the ones that every judge gave) and
+the text, as it is in the source.
 
 A one-off script, not part of the build.
 """

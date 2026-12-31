@@ -112,7 +112,8 @@ def output_french_complement(tmp_path_factory):
 def judged_file(path, lines):
     """Write a file of judged definitions for 気持ちいい, the entry of the
     fixtures that is left in English, with the digest of its English
-    senses: lines has the source, the sense numbers and the text of each.
+    senses: lines has the source, the sense numbers and the text of each
+    (or the sense number and the text, for a file of translations).
     No entry of the fixtures has a line in complements/juge.fre.tsv, and a
     definition is never written by hand: the texts are placeholders."""
     entry = next(
@@ -155,6 +156,27 @@ def output_french_judged(tmp_path_factory):
         os.path.join(DATA, "wiktionnaire.fre.tsv"),
         "--judged",
         judged_file(tmp / "juge.fre.tsv", JUDGED_LINES),
+    )
+
+
+# The lines of the file of output_french_translated: the number of the
+# English sense and the text, placeholders too.
+TRANSLATED_LINES = [("2", "traduction deux"), ("1", "traduction un")]
+
+
+@pytest.fixture(scope="session")
+def output_french_translated(tmp_path_factory):
+    """The same as output_french_complement, with translations by a model
+    for the entry that the Wiktionary leaves in English."""
+    tmp = tmp_path_factory.mktemp("french-translated")
+    return build(
+        tmp,
+        "JMdict.gz",
+        *FRENCH,
+        "--complement",
+        os.path.join(DATA, "wiktionnaire.fre.tsv"),
+        "--translated",
+        judged_file(tmp / "traduction.fre.tsv", TRANSLATED_LINES),
     )
 
 

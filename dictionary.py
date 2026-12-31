@@ -65,10 +65,12 @@ Sense = namedtuple(
 ENGLISH_MARK = "[en]"
 
 # The sources of the senses that don't come from JMdict, and the mark
-# before each of their senses.
+# before each of their senses. MODEL is a translation of an English sense
+# by a model: the only senses that are not taken from a source as they are.
 WIKTIONARY = "wikt"
 JIBIKI = "jibiki"
-SOURCE_MARKS = {WIKTIONARY: "[wikt]", JIBIKI: "[jibiki]"}
+MODEL = "ia"
+SOURCE_MARKS = {WIKTIONARY: "[wikt]", JIBIKI: "[jibiki]", MODEL: "[ia]"}
 
 
 def entry_pos(senses):

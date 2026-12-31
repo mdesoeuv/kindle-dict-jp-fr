@@ -4,7 +4,7 @@ sources, on the dictionaries built from the fixtures."""
 import shutil
 
 import pytest
-from conftest import DATA, JUDGED_LINES, judged_file
+from conftest import DATA, JUDGED_LINES, TRANSLATED_LINES, judged_file
 
 import fidelity
 
@@ -220,3 +220,48 @@ def test_judged_deviation(output_french_judged, tmp_path, capsys, old, new):
     tamper(output_french_judged, tmp_path, old, new)
     assert run_judged(tmp_path / "out", tmp_path) == 1
     assert "; 1 entries that match no source entry" in capsys.readouterr().out
+
+
+def run_translated(output, tmp_path, lines=TRANSLATED_LINES):
+    """Check a build with the file of the Wiktionary and a file of
+    translations by a model with lines."""
+    translated = judged_file(tmp_path / "traduction.fre.tsv", lines)
+    return run(output, "fre", "JMdict.gz", *COMPLEMENT, "--translated", translated)
+
+
+def test_translated(output_french_translated, tmp_path, capsys):
+    assert run_translated(output_french_translated, tmp_path) == 0
+    assert (
+        "2 with definitions from the Wiktionary too, marked [wikt], 1 with "
+        "translations by a model too, marked [ia], 7 names; 0 entries"
+    ) in capsys.readouterr().out
+
+
+def test_translated_not_given(output_french_translated):
+    assert run(output_french_translated, "fre", "JMdict.gz", *COMPLEMENT) == 1
+
+
+def test_translated_not_shown(output_french_complement, tmp_path):
+    assert run_translated(output_french_complement, tmp_path) == 1
+
+
+def test_translated_after_judged(output_french_judged, tmp_path):
+    # The judged definitions come first: the entry shows no translation.
+    judged = judged_file(tmp_path / "juge.fre.tsv", JUDGED_LINES)
+    translated = judged_file(tmp_path / "traduction.fre.tsv", TRANSLATED_LINES)
+    command = (*COMPLEMENT, "--judged", judged, "--translated", translated)
+    assert run(output_french_judged, "fre", "JMdict.gz", *command) == 0
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        pytest.param([("1", "traduction"), TRANSLATED_LINES[0]], id="text"),
+        pytest.param([*TRANSLATED_LINES, ("3", "traduction trois")], id="more"),
+        pytest.param(TRANSLATED_LINES[1:], id="fewer"),
+        # No translation of the first English sense: none must be shown.
+        pytest.param(TRANSLATED_LINES[:1], id="first-sense"),
+    ],
+)
+def test_translated_other_file(output_french_translated, tmp_path, lines):
+    assert run_translated(output_french_translated, tmp_path, lines) == 1

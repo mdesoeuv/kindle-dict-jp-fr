@@ -2,13 +2,14 @@
 
 Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherche des noms propres et des formes conjuguées. C'est un fork de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), qui produit le même dictionnaire en japonais-anglais.
 
-> **État du projet (31 décembre 2026) : la génération du dictionnaire français fonctionne, mais le fichier n'a encore été ni compilé ni essayé sur une Kindle.** `make combined.opf` produit le dictionnaire japonais-français, et `make check` vérifie que chacune de ses définitions vient telle quelle des fichiers sources ; il reste la compilation avec `kindlegen` et l'essai sur l'appareil. Une phase d'enrichissement a commencé : le dictionnaire complète JMdict par des définitions du Wiktionnaire francophone et de Jibiki. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
+> **État du projet (31 décembre 2026) : la génération du dictionnaire français fonctionne, mais le fichier n'a encore été ni compilé ni essayé sur une Kindle.** `make combined.opf` produit le dictionnaire japonais-français, et `make check` vérifie que chacune de ses définitions vient telle quelle des fichiers sources ; il reste la compilation avec `kindlegen` et l'essai sur l'appareil. Une phase d'enrichissement complète JMdict par des définitions du Wiktionnaire et de Jibiki, puis, pour les mots courants qui restent, par des traductions écrites par un modèle, marquées `[ia]` : 99,2 % des mots courants ont une définition française. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
 
 ## Ce que fera la version 1
 
-- **Aucune traduction inventée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), du [Wiktionnaire](https://fr.wiktionary.org/) francophone ou de [Jibiki](https://jibiki.fr). Il n'y a ni traduction automatique ni définition produite par un modèle, et un contrôle automatique, `make check`, le vérifie sur le dictionnaire complet : il échoue si une définition affichée ne se retrouve pas dans la source dont elle vient. Seuls les libellés (types de nom, notes d'usage, registres) et la page d'introduction sont écrits en français, dans `labels.py` et `Combined-Frontmatter.fr.html`.
+- **Des définitions reprises telles quelles, sauf une exception signalée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), du [Wiktionnaire](https://fr.wiktionary.org/) ou de [Jibiki](https://jibiki.fr), sauf celles qui portent la marque `[ia]`, traduites de l'anglais par un modèle (voir plus bas). Un contrôle automatique, `make check`, le vérifie sur le dictionnaire complet : il échoue si une définition affichée ne se retrouve pas, avec sa marque, dans le fichier dont elle vient. Seuls les libellés (types de nom, notes d'usage, registres) et la page d'introduction sont écrits en français, dans `labels.py` et `Combined-Frontmatter.fr.html`.
 - **Complément du Wiktionnaire, signalé.** JMdict n'a une définition française que pour 7,0 % de ses entrées (54,4 % des mots courants). Pour 9 583 autres entrées, le dictionnaire affiche une définition du Wiktionnaire, précédée du marqueur `[wikt]` et suivie des définitions anglaises de JMdict. 62,4 % des mots courants ont ainsi une définition française.
-- **Définitions choisies par un modèle, signalées.** Pour 2 192 mots courants encore sans français, le dictionnaire affiche des définitions de Jibiki, marquées `[jibiki]`, ou du Wiktionnaire, qu'un modèle a acceptées une à une en les comparant aux définitions anglaises de JMdict. Le modèle choisit, il n'écrit rien : chaque texte est celui de sa source. Les définitions anglaises suivent toujours. 72,9 % des mots courants ont alors une définition française.
+- **Définitions choisies par un modèle, signalées.** Pour 3 412 mots courants encore sans français, le dictionnaire affiche des définitions de Jibiki, marquées `[jibiki]`, ou des Wiktionnaires francophone, japonais et anglais, marquées `[wikt]`, qu'un modèle a acceptées une à une en les comparant aux définitions anglaises de JMdict. Le modèle choisit, il n'écrit rien : chaque texte est celui de sa source. Les définitions anglaises suivent toujours. 78,7 % des mots courants ont alors une définition française.
+- **Traductions par un modèle, signalées.** Pour 4 301 mots courants qui restaient sans français, le dictionnaire affiche une traduction des sens anglais de JMdict écrite par un modèle, précédée du marqueur `[ia]`. C'est la seule exception à la règle des définitions reprises telles quelles. Un second modèle, qui n'a pas vu le travail du premier, a vérifié chaque traduction et rejeté celles dont il doutait ; aucune n'a été relue par une personne. Les définitions anglaises, qui restent la référence, suivent toujours. 99,2 % des mots courants ont alors une définition française (14,9 % de toutes les entrées de JMdict).
 - **Repli sur l'anglais, signalé.** Les autres entrées affichent la définition anglaise, précédée du marqueur `[en]`.
 - **Noms propres.** Les 743 712 noms de [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) sont dans le même fichier que le vocabulaire, pour qu'un nom rencontré dans un livre donne sa lecture sans changer de dictionnaire.
 - **Formes conjuguées.** Un verbe ou un adjectif fléchi renvoie à son entrée, comme dans le projet d'origine.
@@ -24,7 +25,7 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 | [Étude : Jibiki](docs/etudes/jibiki.md) | Source écartée en bloc, puis reprise définition par définition : gain mesuré et défauts |
 | [Étude : Wiktionnaire](docs/etudes/wiktionnaire.md) | Source retenue : règles de rapprochement, gain mesuré et fiabilité |
 | [Étude : fréquence](docs/etudes/frequence.md) | Couverture française par tranche de fréquence, avec et sans le Wiktionnaire |
-| [Compléments](complements/README.md) | Format et régénération de l'extrait du Wiktionnaire et du fichier des définitions jugées |
+| [Compléments](complements/README.md) | Format et régénération de l'extrait du Wiktionnaire, du fichier des définitions jugées et de celui des traductions |
 | [AGENTS.md](AGENTS.md) | Vue d'ensemble du code et des commandes, en anglais (fichier du projet d'origine) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Règles de contribution du projet d'origine, en anglais |
 
@@ -55,7 +56,7 @@ make check              # contrôle des définitions générées et décompte pa
 make combined.mobi      # génération puis compilation kindlegen (Linux)
 ```
 
-Les options du build (langue des définitions, anglais affiché ou non à côté du français, compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`. Par exemple, `make combined.opf ENGLISH=always` affiche aussi les sens anglais des entrées qui ont une définition française, et `make combined.opf COMPLEMENT= JUDGED=` construit le dictionnaire sans les définitions du Wiktionnaire ni celles qu'un modèle a choisies.
+Les options du build (langue des définitions, anglais affiché ou non à côté du français, compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`. Par exemple, `make combined.opf ENGLISH=always` affiche aussi les sens anglais des entrées qui ont une définition française, `make combined.opf TRANSLATED=` construit le dictionnaire sans les traductions écrites par un modèle, et `make combined.opf COMPLEMENT= JUDGED= TRANSLATED=` sans aucun complément à JMdict.
 
 ## Installer sur la Kindle
 
@@ -88,7 +89,7 @@ git merge upstream/main
 
 ## Licences
 
-- **Données.** JMdict et JMnedict appartiennent à l'[EDRDG](https://www.edrdg.org/edrdg/licence.html) et sont distribués sous licence CC BY-SA 4.0. Les définitions de `complements/wiktionnaire.fre.tsv` viennent du [Wiktionnaire](https://fr.wiktionary.org/) francophone, sous la même licence ; celles de `complements/juge.fre.tsv` viennent de [Jibiki](https://jibiki.fr) (CC0) et du Wiktionnaire. Le dictionnaire produit sera redistribué : il doit citer l'EDRDG et le Wiktionnaire, et rester sous cette licence.
+- **Données.** JMdict et JMnedict appartiennent à l'[EDRDG](https://www.edrdg.org/edrdg/licence.html) et sont distribués sous licence CC BY-SA 4.0. Les définitions de `complements/wiktionnaire.fre.tsv` viennent du [Wiktionnaire](https://fr.wiktionary.org/) francophone, sous la même licence ; celles de `complements/juge.fre.tsv` viennent de [Jibiki](https://jibiki.fr) (CC0) et des Wiktionnaires francophone, [japonais](https://ja.wiktionary.org/) et [anglais](https://en.wiktionary.org/) (CC BY-SA 4.0). Les traductions de `complements/traduction.fre.tsv` sont dérivées des définitions anglaises de JMdict. Le dictionnaire produit sera redistribué : il doit citer l'EDRDG et le Wiktionnaire, et rester sous cette licence.
 - **Code.** Licence MIT (voir [LICENSE](LICENSE)), sauf `inflections.py`, sous GPL-2.0 ou ultérieure.
 - **Prononciation.** Les données d'accent de hauteur viennent de [nhk-pronunciation](https://github.com/javdejong/nhk-pronunciation) et de [kanjium](https://github.com/mifunetoshiro/kanjium).
 
@@ -96,7 +97,7 @@ git merge upstream/main
 
 - José Fonseca et les contributeurs de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), dont ce projet reprend le code.
 - Jim Breen et l'[EDRDG](https://www.edrdg.org/) pour JMdict et JMnedict, ainsi que les contributeurs des définitions françaises.
-- Les contributeurs du [Wiktionnaire](https://fr.wiktionary.org/) francophone pour les définitions marquées `[wikt]`, et Tatu Ylonen pour [wiktextract](https://github.com/tatuylonen/wiktextract) et kaikki.org, dont vient leur extraction.
+- Les contributeurs du [Wiktionnaire](https://fr.wiktionary.org/) francophone, et ceux des Wiktionnaires japonais et anglais, pour les définitions marquées `[wikt]`, et Tatu Ylonen pour [wiktextract](https://github.com/tatuylonen/wiktextract) et kaikki.org, dont vient leur extraction.
 - Mathieu Mangeot-Nagata et les contributeurs de [Jibiki](https://jibiki.fr) pour les définitions marquées `[jibiki]`.
 - Le projet [Tatoeba](https://tatoeba.org/) pour les phrases d'exemple du dictionnaire anglais.
 - Choplair-network pour le [conjugueur Nihongo](http://www.choplair.org/?Nihongo%20conjugator), à l'origine de `inflections.py`.

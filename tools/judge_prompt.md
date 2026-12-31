@@ -24,8 +24,11 @@ The English senses are the reference: they are correct and current. The
 codes in brackets are JMdict's (part of speech, field, `arch`, `obs`, `uk`,
 `abbr`…). The candidates come from sources of uneven quality: some from a
 dictionary of 1940 digitised with character recognition, some that belong
-to another word with the same spelling, and some that are titles of
-encyclopedia articles. Each candidate is judged alone.
+to another word with the same spelling, some that are titles of
+encyclopedia articles, and some that are French words which a translation
+table ties to the Japanese word only through an English word (they may
+translate another sense of that English word, or of a Japanese word with
+the same reading). Each candidate is judged alone.
 
 ## The verdict
 

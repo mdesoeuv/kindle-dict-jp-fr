@@ -1,6 +1,6 @@
 # Sources de données
 
-Le dictionnaire utilise quatre sources : JMdict pour le vocabulaire et JMnedict pour les noms propres, tous deux publiés par l'EDRDG, puis le Wiktionnaire francophone et Jibiki pour une partie des mots que JMdict ne définit qu'en anglais. Jibiki a d'abord été écarté en bloc ; seules ses définitions acceptées une à une par un modèle sont reprises.
+Le dictionnaire utilise JMdict pour le vocabulaire et JMnedict pour les noms propres, tous deux publiés par l'EDRDG, puis le Wiktionnaire francophone, Jibiki et les tables de traductions des Wiktionnaires japonais et anglais pour une partie des mots que JMdict ne définit qu'en anglais. Jibiki a d'abord été écarté en bloc ; seules ses définitions acceptées une à une par un modèle sont reprises, comme celles des tables de traductions. Les mots courants qui restent sans français après cela reçoivent une traduction de leurs sens anglais écrite par un modèle : ce n'est pas une source, mais un texte dérivé de JMdict, marqué `[ia]`.
 
 | Source | Rôle | Décision |
 |---|---|---|
@@ -8,6 +8,8 @@ Le dictionnaire utilise quatre sources : JMdict pour le vocabulaire et JMnedict 
 | JMnedict | Noms propres | Retenue |
 | Jibiki | Définitions françaises de mots courants encore sans français, acceptées une à une par un modèle, marquées `[jibiki]` | Écartée en bloc le 30 décembre 2026, retenue ainsi le 31 ([étude](etudes/jibiki.md)) |
 | Wiktionnaire francophone | Définitions françaises des entrées sans français dans JMdict, marquées `[wikt]` | Retenue le 31 décembre 2026 ([étude](etudes/wiktionnaire.md)) |
+| Wiktionnaires japonais et anglais | Mots français de leurs tables de traductions, pour des mots courants encore sans français, acceptés un à un par un modèle, marqués `[wikt]` | Retenues ainsi le 31 décembre 2026 |
+| Traduction par un modèle | Traduction des sens anglais de JMdict, pour les mots courants encore sans français, vérifiée par un second modèle, marquée `[ia]` | Retenue le 31 décembre 2026, en dernier recours |
 
 Sauf mention contraire, les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
 
@@ -58,19 +60,26 @@ Le build ne télécharge pas le Wiktionnaire. Il lit `complements/wiktionnaire.f
 
 Les mots du Wiktionnaire ne sont pas reliés aux entrées de JMdict. Le rapprochement se fait au build, par graphie, avec des règles strictes décrites dans l'[étude](etudes/wiktionnaire.md). Sur le JMdict du 31 décembre 2026, 9 583 entrées sans français reçoivent ainsi une définition, dont 1 687 entrées courantes : 62,4 % des mots courants ont alors une définition française ([détail par fréquence](etudes/frequence.md)).
 
-## Définitions jugées : Jibiki et Wiktionnaire
+## Définitions jugées : Jibiki et Wiktionnaires
 
 [Jibiki](https://jibiki.fr) est un dictionnaire japonais-français libre. Ses définitions viennent surtout d'un dictionnaire de 1940 numérisé par reconnaissance de caractères : elles ne peuvent pas être reprises en bloc ([étude](etudes/jibiki.md)). Le build n'en lit qu'une sélection, dans `complements/juge.fre.tsv`, versionné dans le dépôt : les définitions qu'un modèle, utilisé comme juge, a acceptées pour une entrée courante de JMdict en les comparant à ses sens anglais. Le fichier contient aussi, jugées de la même façon, des définitions du Wiktionnaire que les règles de rapprochement refusent (graphie partagée par plusieurs entrées, par exemple). Le modèle n'écrit rien et ne corrige rien ; la consigne, les garde-fous et les résultats sont dans la [feuille de route](feuille-de-route.md#enrichissement), le format du fichier dans [complements/README.md](../complements/README.md).
 
-Chaque définition est liée à son entrée par le numéro `ent_seq` et à une empreinte des sens anglais lus par le juge : si JMdict modifie ces sens, la définition n'est plus affichée. Une entrée ne reçoit ses définitions que si l'une d'elles rend son premier sens anglais. Sur le JMdict du 31 décembre 2026, 2 192 entrées courantes reçoivent ainsi 2 623 définitions (2 433 de Jibiki, 190 du Wiktionnaire) : 72,9 % des mots courants ont alors une définition française.
+Chaque définition est liée à son entrée par le numéro `ent_seq` et à une empreinte des sens anglais lus par le juge : si JMdict modifie ces sens, la définition n'est plus affichée. Une entrée ne reçoit ses définitions que si l'une d'elles rend son premier sens anglais. Le fichier contient enfin des mots français pris dans les tables de traductions de deux autres Wiktionnaires, dans les extractions de kaikki.org : ceux que la page d'un mot japonais du Wiktionnaire japonais donne comme traductions (extraction du 19 décembre 2026), et ceux qu'une page du Wiktionnaire anglais donne comme traduction d'un sens qu'elle traduit aussi par le mot japonais (extraction du 30 octobre 2026). Dans ce second cas, le mot français et le mot japonais ne sont reliés que par un sens anglais : le juge en rejette 42 %.
+
+Sur le JMdict du 31 décembre 2026, 3 412 entrées courantes reçoivent ainsi 4 322 définitions (2 461 de Jibiki, 1 861 des Wiktionnaires) : 78,7 % des mots courants ont alors une définition française.
+
+## Traductions par un modèle
+
+Les 4 469 entrées courantes que tout ce qui précède laisse en anglais n'ont de définition française dans aucune source libre connue du projet. Leurs sens anglais ont été traduits par un modèle, puis chaque traduction a été vérifiée par un second modèle (voir la [feuille de route](feuille-de-route.md#enrichissement)). Le résultat est dans `complements/traduction.fre.tsv`, versionné : 6 040 traductions, liées comme les définitions jugées au numéro de l'entrée et à l'empreinte de ses sens anglais. C'est la seule partie du dictionnaire dont le texte n'a pas été écrit par une personne ; la marque `[ia]` et l'introduction le disent, et les sens anglais sont toujours affichés après. Sur le JMdict du 31 décembre 2026, 4 301 entrées courantes reçoivent 5 965 traductions : 99,2 % des mots courants ont alors une définition française, et 14,9 % de toutes les entrées.
 
 ## Licences
 
 | Source | Licence | Obligation pour le dictionnaire produit |
 |---|---|---|
 | JMdict, JMnedict | CC BY-SA 4.0 ([licence EDRDG](https://www.edrdg.org/edrdg/licence.html)) | Citer l'EDRDG ; redistribuer sous la même licence |
-| Wiktionnaire francophone | CC BY-SA 4.0 | Citer le Wiktionnaire ; redistribuer sous la même licence |
+| Wiktionnaires francophone, japonais et anglais | CC BY-SA 4.0 | Citer le Wiktionnaire ; redistribuer sous la même licence |
 | Jibiki | CC0 | Aucune ; la source est citée |
+| Traductions `[ia]` | Dérivées de JMdict : CC BY-SA 4.0 | Celles de JMdict |
 | Code de jmdict-kindle | MIT | Conserver la notice de copyright |
 | `inflections.py` | GPL-2.0 ou ultérieure | Conserver la licence du fichier |
 
@@ -83,3 +92,5 @@ Une définition fausse ou manquante se corrige à la source, sur [JMdictDB](http
 Une définition marquée `[wikt]` se corrige dans le [Wiktionnaire](https://fr.wiktionary.org/). La correction arrive quand `complements/wiktionnaire.fre.tsv` est régénéré à partir d'une extraction plus récente.
 
 Une définition marquée `[jibiki]`, ou une définition `[wikt]` choisie par le modèle, qui se révèle fausse ne se corrige pas à la main : elle se retire en refaisant juger l'entrée, puis en régénérant `complements/juge.fre.tsv`.
+
+Une traduction marquée `[ia]` qui se révèle fausse ne se corrige pas non plus à la main : elle se retire en refaisant traduire et vérifier son lot, puis en régénérant `complements/traduction.fre.tsv`. Le mieux est d'ajouter la définition française à JMdict : l'entrée n'a alors plus besoin de traduction.

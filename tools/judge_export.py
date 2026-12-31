@@ -1,20 +1,23 @@
 """Write the file of the definitions that the judges accepted.
 
-Usage: python3 tools/judge_export.py JMdict.gz DIR > complements/juge.fre.tsv
+Usage: python3 tools/judge_export.py JMdict.gz DIR... > complements/juge.fre.tsv
 
-DIR is the directory of tools/judge_prepare.py, after tools/judge_collect.py
-has written DIR/accepted.tsv and, for the second reading of
-tools/judge_appeal.py, DIR/appeal/accepted.tsv. JMdict.gz is the file that
-the batches were prepared from.
+Each DIR is a directory of tools/judge_prepare.py or of
+tools/judge_translations.py, after tools/judge_collect.py has written
+DIR/accepted.tsv and, for the second reading of tools/judge_appeal.py,
+DIR/appeal/accepted.tsv. JMdict.gz is the file that the batches were
+prepared from.
 
 The output has one line per accepted definition, with five columns
 separated by tabs: the ent_seq of the JMdict entry, a digest of the English
 senses that the judges read (see english_digest in complement.py: a
 definition is not shown once those senses have changed), the source (j for
-Jibiki, w for the French Wiktionary), the numbers of the English senses
+Jibiki, w for the French Wiktionary, a and e for the translation tables of
+the Japanese and English Wiktionaries), the numbers of the English senses
 that the definition covers, separated by commas, and the text, as it is in
 the source. The lines are in the order of the entries, and for each entry
-in the order of the candidates, those of the second reading last.
+in the order of the directories and of the candidates, those of a second
+reading after the first.
 
 A one-off script, not part of the build.
 """
@@ -30,14 +33,15 @@ from fidelity import read_entries
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
-if len(sys.argv) != 3:
+if len(sys.argv) < 3:
     sys.exit(__doc__)
-jmdict_path, directory = sys.argv[1:]
+jmdict_path, *directories = sys.argv[1:]
 
 lines = []
 for path in (
-    os.path.join(directory, "accepted.tsv"),
-    os.path.join(directory, "appeal", "accepted.tsv"),
+    os.path.join(directory, *names)
+    for directory in directories
+    for names in (("accepted.tsv",), ("appeal", "accepted.tsv"))
 ):
     if os.path.exists(path):
         with open(path, encoding="UTF-8") as f:

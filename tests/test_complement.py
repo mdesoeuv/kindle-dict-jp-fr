@@ -13,6 +13,7 @@ from test_smoke import entries, find_entry
 from complement import (
     add_complements,
     add_judged,
+    add_translated,
     english_digest,
     hiragana,
     pos_agrees,
@@ -20,6 +21,7 @@ from complement import (
 )
 from dictionary import (
     JIBIKI,
+    MODEL,
     NAME_ENTRY,
     WIKTIONARY,
     Entry,
@@ -330,6 +332,76 @@ def test_judged_file():
     with open(path, encoding="utf-8") as f:
         for line in f:
             seq, digest, source, numbers, text = line.rstrip("\n").split("\t")
-            assert seq.isdigit() and len(digest) == 8 and source in "jw"
+            assert seq.isdigit() and len(digest) == 8 and source in "jwae"
             assert all(number.isdigit() for number in numbers.split(","))
             assert text == text.strip() != ""
+
+
+# The translations by a model, with placeholders too.
+
+
+def test_translated(tmp_path):
+    # In the order of the English senses.
+    path = write_judged(tmp_path, [("2", "texte b"), ("1", "texte a")])
+    word = judged_entry()
+    assert add_translated([word], path, "fre") == 1
+    assert [(s.gloss, s.source, s.lang, s.pos) for s in word.senses[2:]] == [
+        (["texte a"], MODEL, "fre", []),
+        (["texte b"], MODEL, "fre", []),
+    ]
+
+
+def test_translated_first_sense(tmp_path):
+    path = write_judged(tmp_path, [("2", "texte b")])
+    word = judged_entry()
+    assert add_translated([word], path, "fre") == 0
+    assert len(word.senses) == 2
+
+
+def test_translated_other_senses(tmp_path):
+    path = write_judged(tmp_path, [("1", "texte a")], english_digest([["gloss"]]))
+    word = judged_entry()
+    assert add_translated([word], path, "fre") == 0
+    assert len(word.senses) == 2
+
+
+def test_translated_entries_left_alone(tmp_path):
+    # An entry with judged definitions, a name, and another entry.
+    path = write_judged(tmp_path, [("1", "texte a")])
+    judged = judged_entry()
+    judged.senses.append(Sense([], [], ["x"], [], [], "fre", JIBIKI))
+    name = judged_entry(entry_type=NAME_ENTRY)
+    other = judged_entry()
+    other.seq = "2"
+    assert add_translated([judged, name, other], path, "fre") == 0
+    assert [len(e.senses) for e in (judged, name, other)] == [3, 2, 2]
+
+
+def test_translated_output(output_french_complement, output_french_translated):
+    combined = entries(output_french_translated, "combined")
+    shown = senses(find_entry(combined, "気持ちいい"))
+    assert shown[:2] == ["[ia] traduction un", "[ia] traduction deux"]
+    assert all(sense.startswith("[en] ") for sense in shown[2:])
+    plain = entries(output_french_complement, "combined")
+    assert len(combined) == len(plain)
+    assert len([new for new in combined if new not in plain]) == 1
+
+
+def test_translated_needs_lang(tmp_path):
+    import jmdict
+
+    with pytest.raises(SystemExit, match="--lang"):
+        jmdict.main(["-d", "j", "--translated", str(write_judged(tmp_path, []))])
+
+
+def test_translated_file():
+    # The file of the build: four columns, one line for each sense.
+    path = os.path.join(ROOT, "complements", "traduction.fre.tsv")
+    seen = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            seq, digest, number, text = line.rstrip("\n").split("\t")
+            assert seq.isdigit() and len(digest) == 8 and number.isdigit()
+            assert text == text.strip() != ""
+            assert (seq, number) not in seen
+            seen.add((seq, number))

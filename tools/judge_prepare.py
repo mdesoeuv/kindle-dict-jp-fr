@@ -143,7 +143,9 @@ for i, entry in enumerate(read_entries(jmdict_path)):
                     if part
                 )
             )
-    head = "; ".join(kebs) + ("【" + "; ".join(rebs) + "】" if kebs else "; ".join(rebs))
+    head = "; ".join(kebs) + (
+        "【" + "; ".join(rebs) + "】" if kebs else "; ".join(rebs)
+    )
     bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
     entries.append(
         (min(bands, default=99), i, entry.findtext("ent_seq"), head, senses, candidates)

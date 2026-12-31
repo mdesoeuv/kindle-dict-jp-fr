@@ -127,6 +127,7 @@ for start in range(0, len(entries), batch_size):
 
 print(
     f"{len(entries)} entries in {number} batches, for {JUDGES} judges each: "
-    f"{counts['j']} candidates from Jibiki, {counts['w']} from the Wiktionary, "
+    f"{sum(counts[source] for source in 'jwae')} candidates "
+    f"({', '.join(f'{source}: {counts[source]}' for source in 'jwae')}), "
     f"{counts['x']} controls; {counts['final']} rejections not judged again"
 )

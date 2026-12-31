@@ -30,7 +30,7 @@ import sys
 import xml.parsers.expat
 from types import SimpleNamespace
 
-from complement import add_complements, add_judged
+from complement import add_complements, add_judged, add_translated
 from dictionary import (
     NAME_ENTRY,
     NAME_INDEX,
@@ -580,6 +580,11 @@ def get_args(argv=None):
         help="With --lang, a file of definitions in that language that a model accepted against the English senses (complements/juge.fre.tsv), for the entries that still have none. They are marked with their source, [jibiki] or [wikt], and followed by the English senses",
     )
     arg_parser.add_argument(
+        "--translated",
+        metavar="path",
+        help="With --lang, a file of translations of the English senses into that language, written by a model and accepted by another one (complements/traduction.fre.tsv), for the entries that still have no sense in it. They are marked [ia], and followed by the English senses",
+    )
+    arg_parser.add_argument(
         "--jmdict",
         metavar="path",
         help="JMdict file. Default is JMdict_e.gz, or JMdict.gz (all languages) with --lang",
@@ -626,6 +631,8 @@ def main(argv=None):
         sys.exit("--complement needs --lang")
     if args.judged and args.lang == "eng":
         sys.exit("--judged needs --lang")
+    if args.translated and args.lang == "eng":
+        sys.exit("--translated needs --lang")
     if args.jmdict is None:
         args.jmdict = "JMdict_e.gz" if args.lang == "eng" else "JMdict.gz"
     os.makedirs(args.output_dir, exist_ok=True)
@@ -661,6 +668,13 @@ def main(argv=None):
             sys.stderr.write(
                 f"{count} of the entries still in English only have "
                 f"definitions from {args.judged}\n"
+            )
+
+        if args.translated:
+            count = add_translated(jmdict_entries, args.translated, args.lang)
+            sys.stderr.write(
+                f"{count} of the entries still in English only have "
+                f"translations from {args.translated}\n"
             )
 
         if args.sentences > 0:

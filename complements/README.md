@@ -1,6 +1,6 @@
 # Compléments de définitions
 
-Ce dossier contient les définitions françaises qui ne viennent pas de JMdict. Le build les affiche, marquées, pour les entrées de JMdict qui n'ont aucune définition française (voir `complement.py` et l'[étude](../docs/etudes/wiktionnaire.md)). Il y a deux fichiers : l'extrait du Wiktionnaire, rattaché aux entrées par des règles, et les définitions qu'un modèle a acceptées une à une pour les entrées qui restaient sans français.
+Ce dossier contient les définitions françaises qui ne viennent pas de JMdict. Le build les affiche, marquées, pour les entrées de JMdict qui n'ont aucune définition française (voir `complement.py` et l'[étude](../docs/etudes/wiktionnaire.md)). Il y a trois fichiers : l'extrait du Wiktionnaire, rattaché aux entrées par des règles ; les définitions qu'un modèle a acceptées une à une pour les entrées qui restaient sans français ; et, pour celles qui restaient encore, des traductions écrites par un modèle. Les deux premiers ne contiennent que des textes repris tels quels de leur source ; le troisième est la seule exception.
 
 ## `wiktionnaire.fre.tsv`
 
@@ -33,9 +33,9 @@ Le fichier contient toutes les définitions exploitables, sans tenir compte de J
 
 | | |
 |---|---|
-| Sources | [Jibiki](https://jibiki.fr) (`https://jibiki.fr/data/Jibiki.fr/jibiki.fr_jpn_fra.xml.gz`, licence CC0) et les lignes de `wiktionnaire.fre.tsv` que les règles du build refusent (CC BY-SA 4.0) |
+| Sources | [Jibiki](https://jibiki.fr) (`https://jibiki.fr/data/Jibiki.fr/jibiki.fr_jpn_fra.xml.gz`, licence CC0) ; les lignes de `wiktionnaire.fre.tsv` que les règles du build refusent ; les traductions françaises des pages de mots japonais du Wiktionnaire japonais (`https://kaikki.org/jawiktionary/raw-wiktextract-data.jsonl.gz`, extraction du 19 décembre 2026) ; les traductions françaises des tables de traductions du Wiktionnaire anglais (`https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz`, extraction du 30 octobre 2026). Les Wiktionnaires sont sous CC BY-SA 4.0 |
 | Date du jugement | 31 décembre 2026, sur le JMdict du même jour |
-| Contenu | 2 814 définitions pour 2 356 entrées courantes : 2 603 de Jibiki, 211 du Wiktionnaire |
+| Contenu | 4 581 définitions pour 3 608 entrées courantes : 2 603 de Jibiki, 211 du Wiktionnaire francophone, 206 du Wiktionnaire japonais, 1 561 du Wiktionnaire anglais |
 | Marque dans le dictionnaire | `[jibiki]` ou `[wikt]`, selon la source |
 
 Chaque ligne est une définition qu'un modèle, utilisé comme juge, a acceptée pour une entrée de JMdict en la comparant aux sens anglais de cette entrée. Le modèle n'écrit et ne corrige rien : il accepte ou rejette, selon la consigne `tools/judge_prompt.md`. Les textes sont ceux des sources, y compris les marques de genre de Jibiki (`{m.}`, `{f.}`). Le fichier ne se modifie pas à la main.
@@ -49,15 +49,54 @@ python3 tools/judge_collect.py judge
 python3 tools/judge_appeal.py judge
 # seconde lecture des lots de judge/appeal/batches par deux juges, puis :
 python3 tools/judge_collect.py judge/appeal 2
-python3 tools/judge_export.py JMdict.gz judge > complements/juge.fre.tsv
+# candidats des Wiktionnaires japonais et anglais, pour les entrées encore sans français :
+python3 tools/judge_translations.py JMdict.gz complements/wiktionnaire.fre.tsv complements/juge.fre.tsv \
+    raw-wiktextract-data.jsonl.gz kaikki.org-dictionary-English.jsonl.gz judge/translations
+# lecture des lots de judge/translations/batches par les juges, puis :
+python3 tools/judge_collect.py judge/translations
+python3 tools/judge_export.py JMdict.gz judge judge/translations > complements/juge.fre.tsv
 ```
+
+`tools/judge_translations.py` lit le fichier `juge.fre.tsv` de l'étape précédente, pour ne proposer des candidats qu'aux entrées qu'il ne sert pas ; le fichier a donc été écrit deux fois, la seconde avec les deux dossiers.
 
 Une ligne par définition, cinq colonnes séparées par des tabulations :
 
 1. le numéro de l'entrée dans JMdict (`ent_seq`) ;
 2. une empreinte des sens anglais que le juge a lus (`english_digest` dans `complement.py`) ;
-3. la source : `j` pour Jibiki, `w` pour le Wiktionnaire ;
+3. la source : `j` pour Jibiki, `w` pour le Wiktionnaire francophone, `a` pour le Wiktionnaire japonais, `e` pour le Wiktionnaire anglais (ces trois dernières sont marquées `[wikt]`) ;
 4. les numéros des sens anglais que la définition rend, séparés par des virgules ;
 5. le texte.
 
-Au build, une entrée ne reçoit ces définitions que si elle n'a aucune définition française (ni de JMdict, ni par les règles du Wiktionnaire), si ses sens anglais ont toujours la même empreinte, et si une de ses définitions rend son premier sens anglais ; elle les reçoit alors toutes. 2 192 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 2 623 définitions. Quand JMdict modifie les sens anglais d'une entrée, ses définitions jugées ne sont plus affichées : il faut les faire juger à nouveau.
+Au build, une entrée ne reçoit ces définitions que si elle n'a aucune définition française (ni de JMdict, ni par les règles du Wiktionnaire), si ses sens anglais ont toujours la même empreinte, et si une de ses définitions rend son premier sens anglais ; elle les reçoit alors toutes. 3 412 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 4 322 définitions (2 461 de Jibiki, 1 861 des Wiktionnaires). Quand JMdict modifie les sens anglais d'une entrée, ses définitions jugées ne sont plus affichées : il faut les faire juger à nouveau.
+
+## `traduction.fre.tsv`
+
+| | |
+|---|---|
+| Source | Les sens anglais de JMdict (CC BY-SA 4.0), traduits en français par un modèle |
+| Date de la traduction | 31 décembre 2026, sur le JMdict du même jour |
+| Contenu | 6 040 traductions pour 4 343 entrées courantes |
+| Marque dans le dictionnaire | `[ia]` |
+
+C'est le seul fichier du projet dont les textes ont été écrits par un modèle. Chaque ligne est la traduction d'un sens anglais d'une entrée courante que les deux autres fichiers laissent sans français. Un modèle l'a écrite, selon la consigne `tools/translate_prompt.md` ; un second modèle, qui n'a pas vu le travail du premier, l'a acceptée en la comparant au sens anglais, selon la consigne `tools/translate_check_prompt.md`. Le traducteur laisse de côté un sens qu'il ne sait pas rendre avec certitude, et le vérificateur rejette au moindre doute. Aucune traduction n'a été relue par une personne. Le fichier ne se modifie pas à la main : une traduction fausse se retire en refaisant traduire et vérifier son lot.
+
+Le fichier est produit par `tools/translate.py`, à partir du dossier `judge/model/` (non versionné) :
+
+```sh
+python3 tools/translate.py prepare JMdict.gz complements/wiktionnaire.fre.tsv complements/juge.fre.tsv judge/model
+# traduction des lots de judge/model/batches, puis :
+python3 tools/translate.py check judge/model
+# vérification des lots de judge/model/check/batches, puis :
+python3 tools/translate.py export JMdict.gz judge/model > complements/traduction.fre.tsv
+```
+
+`check` glisse parmi les traductions à vérifier, tous les dix sens, un témoin : la traduction d'un sens d'une autre entrée, que le vérificateur doit rejeter. `export` refuse un lot dont un témoin a été accepté.
+
+Une ligne par traduction, quatre colonnes séparées par des tabulations :
+
+1. le numéro de l'entrée dans JMdict (`ent_seq`) ;
+2. l'empreinte des sens anglais de l'entrée au moment de la traduction (`english_digest` dans `complement.py`) ;
+3. le numéro du sens anglais traduit ;
+4. le texte.
+
+Au build, une entrée ne reçoit ces traductions que si elle n'a aucune définition française (ni de JMdict, ni des deux autres fichiers), si ses sens anglais ont toujours la même empreinte, et si son premier sens anglais a une traduction ; elle les reçoit alors toutes, dans l'ordre des sens. Un sens dont la traduction a été rejetée n'est affiché qu'en anglais. 4 301 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 5 965 traductions. Quand JMdict modifie les sens anglais d'une entrée, ses traductions ne sont plus affichées : il faut la faire traduire à nouveau.

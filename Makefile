@@ -25,6 +25,13 @@ ifeq ($(GLOSS_LANG), fre)
 	JUDGED ?= complements/juge.fre.tsv
 endif
 
+# The translations of the English senses that a model wrote and another one
+# accepted, for the entries that still have no definition in the language,
+# marked [ia] (see complement.py). Empty for none.
+ifeq ($(GLOSS_LANG), fre)
+	TRANSLATED ?= complements/traduction.fre.tsv
+endif
+
 # Sets the max example sentences per entry (jmdict.mobi and combined.mobi).
 # None by default: the Tatoeba sentences are translated into English.
 SENTENCES ?= 0
@@ -90,6 +97,11 @@ ifneq ($(JUDGED),)
 	CHECK_FLAGS += --judged $(JUDGED)
 endif
 
+ifneq ($(TRANSLATED),)
+	FLAGS += --translated $(TRANSLATED)
+	CHECK_FLAGS += --translated $(TRANSLATED)
+endif
+
 # The front matter of the combined dictionary, as in labels.py.
 ifeq ($(GLOSS_LANG), fre)
 	COMBINED_FRONTMATTER = Combined-Frontmatter.fr.html
@@ -136,7 +148,7 @@ sentences.tar.bz2:
 jpn_indices.tar.bz2:
 	$(call download,$(TATOEBA_URL)/$@)
 
-jmdict.opf: $(JMDICT) $(COMPLEMENT) $(JUDGED) $(SENTENCE_FILES) style.css JMdict-frontmatter.html
+jmdict.opf: $(JMDICT) $(COMPLEMENT) $(JUDGED) $(TRANSLATED) $(SENTENCE_FILES) style.css JMdict-frontmatter.html
 	$(PYTHON3) jmdict.py $(SENTENCE_FLAGS) -d j $(FLAGS)
 
 jmnedict.opf: JMnedict.xml.gz style.css JMnedict-Frontmatter.html
@@ -151,7 +163,7 @@ jmnedict.opf: JMnedict.xml.gz style.css JMnedict-Frontmatter.html
 # pronunciations, additional info and unchecked sentences, and had at most 2
 # sentences per entry, for size reasons that no longer apply (see commits
 # b72a48c, 52429ea and 8dfb7be, and PR #7).
-combined.opf: $(JMDICT) JMnedict.xml.gz $(COMPLEMENT) $(JUDGED) $(SENTENCE_FILES) style.css $(COMBINED_FRONTMATTER)
+combined.opf: $(JMDICT) JMnedict.xml.gz $(COMPLEMENT) $(JUDGED) $(TRANSLATED) $(SENTENCE_FILES) style.css $(COMBINED_FRONTMATTER)
 	$(PYTHON3) jmdict.py $(SENTENCE_FLAGS) -d c $(FLAGS)
 
 %.mobi: %.opf kindlegen
