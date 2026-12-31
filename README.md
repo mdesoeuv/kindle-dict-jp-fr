@@ -2,12 +2,13 @@
 
 Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherche des noms propres et des formes conjuguées. C'est un fork de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), qui produit le même dictionnaire en japonais-anglais.
 
-> **État du projet (30 décembre 2026) : la génération du dictionnaire français fonctionne, mais le fichier n'a encore été ni compilé ni essayé sur une Kindle.** `make combined.opf` produit le dictionnaire japonais-français, et `make check` vérifie que chacune de ses définitions vient telle quelle des fichiers sources ; il reste la compilation avec `kindlegen` et l'essai sur l'appareil. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
+> **État du projet (31 décembre 2026) : la génération du dictionnaire français fonctionne, mais le fichier n'a encore été ni compilé ni essayé sur une Kindle.** `make combined.opf` produit le dictionnaire japonais-français, et `make check` vérifie que chacune de ses définitions vient telle quelle des fichiers sources ; il reste la compilation avec `kindlegen` et l'essai sur l'appareil. Une phase d'enrichissement a commencé : le dictionnaire complète JMdict par des définitions du Wiktionnaire francophone. Les étapes sont dans la [feuille de route](docs/feuille-de-route.md).
 
 ## Ce que fera la version 1
 
-- **Aucune traduction inventée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html). Il n'y a ni traduction automatique ni définition produite par un modèle, et un contrôle automatique, `make check`, le vérifie sur le dictionnaire complet : il échoue si une définition affichée ne se retrouve pas dans l'entrée de JMdict ou de JMnedict dont elle vient. Seuls les libellés (types de nom, notes d'usage) et la page d'introduction sont écrits en français, dans `labels.py` et `Combined-Frontmatter.fr.html`.
-- **Repli sur l'anglais, signalé.** JMdict n'a une définition française que pour 7,0 % de ses entrées (54,4 % des mots courants). Les autres entrées affichent la définition anglaise, précédée du marqueur `[en]`.
+- **Aucune traduction inventée.** Chaque définition française vient telle quelle de [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) ou du [Wiktionnaire](https://fr.wiktionary.org/) francophone. Il n'y a ni traduction automatique ni définition produite par un modèle, et un contrôle automatique, `make check`, le vérifie sur le dictionnaire complet : il échoue si une définition affichée ne se retrouve pas dans la source dont elle vient. Seuls les libellés (types de nom, notes d'usage, registres) et la page d'introduction sont écrits en français, dans `labels.py` et `Combined-Frontmatter.fr.html`.
+- **Complément du Wiktionnaire, signalé.** JMdict n'a une définition française que pour 7,0 % de ses entrées (54,4 % des mots courants). Pour 9 583 autres entrées, le dictionnaire affiche une définition du Wiktionnaire, précédée du marqueur `[wikt]` et suivie des définitions anglaises de JMdict. 62,4 % des mots courants ont ainsi une définition française.
+- **Repli sur l'anglais, signalé.** Les autres entrées affichent la définition anglaise, précédée du marqueur `[en]`.
 - **Noms propres.** Les 743 712 noms de [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) sont dans le même fichier que le vocabulaire, pour qu'un nom rencontré dans un livre donne sa lecture sans changer de dictionnaire.
 - **Formes conjuguées.** Un verbe ou un adjectif fléchi renvoie à son entrée, comme dans le projet d'origine.
 - **Un seul fichier.** Le build produit `combined.mobi`, à copier sur la liseuse.
@@ -17,10 +18,12 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 | Document | Contenu |
 |---|---|
 | [Architecture](docs/architecture.md) | Code existant, modifications prévues, règle de choix entre français et anglais, build, contraintes Kindle, vérification |
-| [Sources de données](docs/sources-de-donnees.md) | Contenu et couverture mesurée de JMdict et JMnedict, licences |
-| [Feuille de route](docs/feuille-de-route.md) | Étapes de la version 1, décisions prises, risques, questions ouvertes |
+| [Sources de données](docs/sources-de-donnees.md) | Contenu et couverture mesurée de JMdict et JMnedict, extrait du Wiktionnaire, licences |
+| [Feuille de route](docs/feuille-de-route.md) | Étapes de la version 1 et de l'enrichissement, décisions prises, risques, questions ouvertes |
 | [Étude : Jibiki](docs/etudes/jibiki.md) | Source écartée : gain mesuré et raisons du rejet |
-| [Étude : Wiktionnaire](docs/etudes/wiktionnaire.md) | Source reportée après la version 1 : gain mesuré et fiabilité |
+| [Étude : Wiktionnaire](docs/etudes/wiktionnaire.md) | Source retenue : règles de rapprochement, gain mesuré et fiabilité |
+| [Étude : fréquence](docs/etudes/frequence.md) | Couverture française par tranche de fréquence, avec et sans le Wiktionnaire |
+| [Compléments](complements/README.md) | Format et régénération de l'extrait du Wiktionnaire |
 | [AGENTS.md](AGENTS.md) | Vue d'ensemble du code et des commandes, en anglais (fichier du projet d'origine) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Règles de contribution du projet d'origine, en anglais |
 
@@ -51,7 +54,7 @@ make check              # contrôle des définitions générées et décompte pa
 make combined.mobi      # génération puis compilation kindlegen (Linux)
 ```
 
-Les options du build (langue des définitions, anglais affiché ou non à côté du français, compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`. Par exemple, `make combined.opf ENGLISH=always` affiche aussi les sens anglais des entrées qui ont une définition française.
+Les options du build (langue des définitions, anglais affiché ou non à côté du français, compression, prononciation, phrases d'exemple) sont décrites en tête du `Makefile`. Par exemple, `make combined.opf ENGLISH=always` affiche aussi les sens anglais des entrées qui ont une définition française, et `make combined.opf COMPLEMENT=` construit le dictionnaire sans les définitions du Wiktionnaire.
 
 ## Installer sur la Kindle
 
@@ -68,7 +71,10 @@ Les chiffres de couverture cités dans la documentation sont reproductibles avec
 python3 tools/measure_coverage.py JMdict.gz JMnedict.xml.gz
 python3 tools/measure_jibiki.py JMdict.gz jibiki.fr_jpn_fra.xml.gz
 python3 tools/measure_wiktionnaire.py JMdict.gz kaikki.org-dictionary-Japonais.jsonl
+python3 tools/measure_frequency.py JMdict.gz complements/wiktionnaire.fre.tsv
 ```
+
+`tools/extract_wiktionnaire.py` régénère l'extrait du Wiktionnaire (voir [complements/README.md](complements/README.md)).
 
 ## Synchroniser avec le projet d'origine
 
@@ -81,7 +87,7 @@ git merge upstream/main
 
 ## Licences
 
-- **Données.** JMdict et JMnedict appartiennent à l'[EDRDG](https://www.edrdg.org/edrdg/licence.html) et sont distribués sous licence CC BY-SA 4.0. Le dictionnaire produit sera redistribué : il doit citer l'EDRDG et rester sous la même licence.
+- **Données.** JMdict et JMnedict appartiennent à l'[EDRDG](https://www.edrdg.org/edrdg/licence.html) et sont distribués sous licence CC BY-SA 4.0. Les définitions de `complements/wiktionnaire.fre.tsv` viennent du [Wiktionnaire](https://fr.wiktionary.org/) francophone, sous la même licence. Le dictionnaire produit sera redistribué : il doit citer l'EDRDG et le Wiktionnaire, et rester sous cette licence.
 - **Code.** Licence MIT (voir [LICENSE](LICENSE)), sauf `inflections.py`, sous GPL-2.0 ou ultérieure.
 - **Prononciation.** Les données d'accent de hauteur viennent de [nhk-pronunciation](https://github.com/javdejong/nhk-pronunciation) et de [kanjium](https://github.com/mifunetoshiro/kanjium).
 
@@ -89,6 +95,7 @@ git merge upstream/main
 
 - José Fonseca et les contributeurs de [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), dont ce projet reprend le code.
 - Jim Breen et l'[EDRDG](https://www.edrdg.org/) pour JMdict et JMnedict, ainsi que les contributeurs des définitions françaises.
+- Les contributeurs du [Wiktionnaire](https://fr.wiktionary.org/) francophone pour les définitions marquées `[wikt]`, et Tatu Ylonen pour [wiktextract](https://github.com/tatuylonen/wiktextract) et kaikki.org, dont vient leur extraction.
 - Le projet [Tatoeba](https://tatoeba.org/) pour les phrases d'exemple du dictionnaire anglais.
 - Choplair-network pour le [conjugueur Nihongo](http://www.choplair.org/?Nihongo%20conjugator), à l'origine de `inflections.py`.
 - javdejong et mifunetoshiro pour les données de prononciation.

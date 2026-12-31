@@ -20,11 +20,11 @@ repos:
     hooks:
       - id: codespell
         # The French documentation, labels, front matter and golden files,
-        # and the excerpt of JMdict with all languages: codespell only knows
-        # English.
-        exclude: ^(README\.md|docs/|labels\.py$|.*\.fr\.html$|tests/golden/combined-fr\.|tests/data/JMdict\.xml$)
-        # A French gloss in the tests.
-        args: [--ignore-words-list=manger]
+        # the excerpt of JMdict with all languages and the definitions from
+        # the French Wiktionary: codespell only knows English.
+        exclude: ^(README\.md|docs/|labels\.py$|.*\.fr\.html$|tests/golden/combined-fr\.|tests/data/JMdict\.xml$|complements/|.*\.fre\.tsv$|tests/test_complement\.py$)
+        # A French gloss in the tests, and the name of a file of docs/.
+        args: ["--ignore-words-list=manger,frequence"]
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:

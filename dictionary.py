@@ -52,14 +52,22 @@ class Reading:
 
 
 # lang is the language of the glosses, as a JMdict xml:lang code (one per
-# sense).
+# sense). source is None for a sense of JMdict or JMnedict, or the source of
+# a sense added from elsewhere (see complement.py).
 Sense = namedtuple(
-    "Sense", ["pos", "dial", "gloss", "misc", "s_inf", "lang"], defaults=["eng"]
+    "Sense",
+    ["pos", "dial", "gloss", "misc", "s_inf", "lang", "source"],
+    defaults=["eng", None],
 )
 
 
 # The mark before an English sense, in a dictionary in another language.
 ENGLISH_MARK = "[en]"
+
+# The sources of the senses that don't come from JMdict, and the mark
+# before each of their senses.
+WIKTIONARY = "wikt"
+SOURCE_MARKS = {WIKTIONARY: "[wikt]"}
 
 
 def entry_pos(senses):
@@ -92,12 +100,13 @@ def shared_notes(senses):
 def select_senses(senses, lang, english="fallback"):
     """The senses to show in a dictionary in lang: those in lang, or the
     English ones if there are none. With english="always", the English
-    senses come after those in lang."""
+    senses come after those in lang. They always do when those in lang come
+    from another source, which isn't aligned with JMdict."""
     if lang == "eng":
         return senses
     in_lang = [sense for sense in senses if sense.lang == lang]
     in_english = [sense for sense in senses if sense.lang == "eng"]
-    if in_lang and english == "fallback":
+    if in_lang and english == "fallback" and not any(sense.source for sense in in_lang):
         return in_lang
     return in_lang + in_english
 
@@ -309,8 +318,9 @@ def write_index(
         if mark_english:
             senses = select_senses(senses, lang, english)
             # The senses in lang have no POS and no notes: show those of
-            # the English senses once, on the first sense.
-            if senses[0].lang == lang:
+            # the English senses once, on the first sense. After the
+            # senses of another source, the English ones have their own.
+            if senses[0].lang == lang and not senses[0].source:
                 head_pos = entry_pos(entry.senses) + shared_notes(entry.senses)
 
         if len(senses) > 0:
@@ -319,6 +329,8 @@ def write_index(
                 stream.write("   <li>")
                 if mark_english and sense.lang == "eng":
                     stream.write(f"{ENGLISH_MARK} ")
+                if sense.source:
+                    stream.write(f"{SOURCE_MARKS[sense.source]} ")
                 tags = sense.pos + sense.dial + sense.misc
                 if i == 0:
                     tags = head_pos + tags

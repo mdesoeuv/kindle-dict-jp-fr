@@ -1,15 +1,15 @@
 # Sources de données
 
-La version 1 n'utilise que deux sources, toutes deux publiées par l'EDRDG : JMdict pour le vocabulaire et JMnedict pour les noms propres. Deux autres sources de définitions françaises ont été étudiées et ne sont pas retenues pour la version 1.
+Le dictionnaire utilise trois sources : JMdict pour le vocabulaire et JMnedict pour les noms propres, tous deux publiés par l'EDRDG, et le Wiktionnaire francophone pour une partie des mots que JMdict ne définit qu'en anglais. Une autre source de définitions françaises, Jibiki, a été étudiée et écartée.
 
 | Source | Rôle | Décision |
 |---|---|---|
 | JMdict | Vocabulaire, définitions françaises et anglaises | Retenue |
 | JMnedict | Noms propres | Retenue |
 | Jibiki | Définitions françaises supplémentaires | Écartée ([étude](etudes/jibiki.md)) |
-| Wiktionnaire francophone | Définitions françaises supplémentaires | Reportée après la version 1 ([étude](etudes/wiktionnaire.md)) |
+| Wiktionnaire francophone | Définitions françaises des entrées sans français dans JMdict, marquées `[wikt]` | Retenue le 31 décembre 2026 ([étude](etudes/wiktionnaire.md)) |
 
-Tous les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
+Sauf mention contraire, les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
 
 ## JMdict
 
@@ -52,16 +52,25 @@ Le fichier est `JMnedict.xml.gz` (12 Mo). Il contient 743 712 noms propres, rép
 
 Il n'y a pas de définitions à traduire : chaque nom porte une lecture en kana, une romanisation et un type. Seuls les libellés de type sont en anglais ; les 26 sont traduits dans `labels.py`.
 
+## Wiktionnaire francophone
+
+Le build ne télécharge pas le Wiktionnaire. Il lit `complements/wiktionnaire.fre.tsv`, un extrait versionné dans le dépôt (1,5 Mo, 30 044 définitions), produit par `tools/extract_wiktionnaire.py` à partir de l'extraction structurée que publie [kaikki.org](https://kaikki.org/frwiktionary/). Le fichier actuel vient du Wiktionnaire du 18 décembre 2026 ; son format est décrit dans [complements/README.md](../complements/README.md).
+
+Les mots du Wiktionnaire ne sont pas reliés aux entrées de JMdict. Le rapprochement se fait au build, par graphie, avec des règles strictes décrites dans l'[étude](etudes/wiktionnaire.md). Sur le JMdict du 31 décembre 2026, 9 583 entrées sans français reçoivent ainsi une définition, dont 1 687 entrées courantes : 62,4 % des mots courants ont alors une définition française ([détail par fréquence](etudes/frequence.md)).
+
 ## Licences
 
 | Source | Licence | Obligation pour le dictionnaire produit |
 |---|---|---|
 | JMdict, JMnedict | CC BY-SA 4.0 ([licence EDRDG](https://www.edrdg.org/edrdg/licence.html)) | Citer l'EDRDG ; redistribuer sous la même licence |
+| Wiktionnaire francophone | CC BY-SA 4.0 | Citer le Wiktionnaire ; redistribuer sous la même licence |
 | Code de jmdict-kindle | MIT | Conserver la notice de copyright |
 | `inflections.py` | GPL-2.0 ou ultérieure | Conserver la licence du fichier |
 
-Le dictionnaire sera redistribué. La page d'introduction du fichier `.mobi` devra donc citer l'EDRDG et indiquer la licence.
+Le dictionnaire sera redistribué. La page d'introduction du fichier `.mobi` cite donc l'EDRDG et le Wiktionnaire, et indique la licence.
 
 ## Erreurs dans les définitions
 
 Une définition fausse ou manquante se corrige à la source, sur [JMdictDB](https://www.edrdg.org/jmwsgi/srchform.py). La correction arrive dans le dictionnaire au build suivant.
+
+Une définition marquée `[wikt]` se corrige dans le [Wiktionnaire](https://fr.wiktionary.org/). La correction arrive quand `complements/wiktionnaire.fre.tsv` est régénéré à partir d'une extraction plus récente.

@@ -30,6 +30,7 @@ import sys
 import xml.parsers.expat
 from types import SimpleNamespace
 
+from complement import add_complements
 from dictionary import (
     NAME_ENTRY,
     NAME_INDEX,
@@ -565,6 +566,11 @@ def get_args(argv=None):
         help="With --lang, when to show the English senses, marked [en]: only for the entries with no sense in that language (fallback, the default), or after those senses (always)",
     )
     arg_parser.add_argument(
+        "--complement",
+        metavar="path",
+        help="With --lang, a file of definitions in that language from the Wiktionary (complements/wiktionnaire.fre.tsv), for the entries with no sense in it. They are marked [wikt], and followed by the English senses",
+    )
+    arg_parser.add_argument(
         "--jmdict",
         metavar="path",
         help="JMdict file. Default is JMdict_e.gz, or JMdict.gz (all languages) with --lang",
@@ -607,6 +613,8 @@ def get_args(argv=None):
 
 def main(argv=None):
     args = get_args(argv)
+    if args.complement and args.lang == "eng":
+        sys.exit("--complement needs --lang")
     if args.jmdict is None:
         args.jmdict = "JMdict_e.gz" if args.lang == "eng" else "JMdict.gz"
     os.makedirs(args.output_dir, exist_ok=True)
@@ -628,6 +636,13 @@ def main(argv=None):
             sys.stderr.write(
                 f"{in_lang} entries have senses in {args.lang}, "
                 f"{in_english} in English only\n"
+            )
+
+        if args.complement:
+            count = add_complements(jmdict_entries, args.complement, args.lang)
+            sys.stderr.write(
+                f"{count} of the entries in English only have definitions "
+                f"from {args.complement}\n"
             )
 
         if args.sentences > 0:

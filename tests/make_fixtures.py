@@ -14,7 +14,8 @@ for those entries' spellings, plus the Japanese and English sentences
 they point to.
 
 JMdict.xml is the same excerpt as JMdict_e.xml, from the file with the
-glosses in all languages.
+glosses in all languages. wiktionnaire.fre.tsv has the lines of
+complements/wiktionnaire.fre.tsv for the spellings of those entries.
 """
 
 import argparse
@@ -85,6 +86,14 @@ JMNEDICT_HEADWORDS = [
     "任天堂",
     "ジョン",
 ]
+
+# The definitions from the Wiktionary (see tools/extract_wiktionnaire.py),
+# which are in the repository.
+COMPLEMENT = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "complements",
+    "wiktionnaire.fre.tsv",
+)
 
 # How many indexed sentences to keep for each spelling.
 SENTENCES_PER_WORD = 3
@@ -181,6 +190,16 @@ def extract_tatoeba(source_dir, words, output_dir):
     )
 
 
+def extract_complement(source, words, output_dir):
+    """Keep the lines of the definitions from the Wiktionary for words."""
+    with open(source, encoding="utf-8") as f:
+        kept = [line for line in f if line.split("\t")[0] in words]
+    output = os.path.join(output_dir, os.path.basename(source))
+    with open(output, "w", encoding="utf-8") as f:
+        f.writelines(kept)
+    sys.stderr.write(f"{output}: {len(kept)} lines\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--source-dir", default=".", help="Where the downloads are")
@@ -213,6 +232,7 @@ def main():
     )
     words = [s for entry in jmdict for s in spellings(entry)]
     extract_tatoeba(args.source_dir, words, args.output_dir)
+    extract_complement(COMPLEMENT, words, args.output_dir)
 
 
 if __name__ == "__main__":

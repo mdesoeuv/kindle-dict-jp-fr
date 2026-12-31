@@ -2,16 +2,16 @@
 
 Le projet produit un seul fichier, `combined.mobi` : un dictionnaire japonais-français pour Kindle e-ink. Il l'obtient en ajoutant un paramètre de langue à [jmdict-kindle](https://github.com/jmdict-kindle/jmdict-kindle), sans réécrire de générateur.
 
-Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions, la sélection des sens et la sortie française (étapes 2, 3 et 4 de la [feuille de route](feuille-de-route.md)) sont réalisées, ainsi que le contrôle de fidélité et le décompte par langue (étape 5).
+Ce document décrit la cible de la version 1, construite sur le code du projet d'origine (version 3.0, commit `1b3b7f4`). La lecture de la langue des définitions, la sélection des sens et la sortie française (étapes 2, 3 et 4 de la [feuille de route](feuille-de-route.md)) sont réalisées, ainsi que le contrôle de fidélité et le décompte par langue (étape 5). Depuis le 31 décembre 2026, le dictionnaire complète JMdict par des définitions du Wiktionnaire francophone (phase d'[enrichissement](feuille-de-route.md#enrichissement)).
 
 ## Exigences
 
-- **Aucune traduction générée.** Chaque définition française vient telle quelle de JMdict.
+- **Aucune traduction générée.** Chaque définition française vient telle quelle de JMdict ou, pour une entrée que JMdict ne définit qu'en anglais, du Wiktionnaire francophone. La source d'une définition qui ne vient pas de JMdict est marquée.
 - **Noms propres.** Les noms de JMnedict sont dans le même fichier que le vocabulaire.
 - **Formes conjuguées.** Un verbe ou un adjectif fléchi renvoie à son entrée.
 - **Repli explicite.** Une entrée sans définition française affiche la définition anglaise, marquée comme telle, plutôt que de disparaître.
 
-Hors périmètre de la version 1 : les applications Kindle Android et iOS, la publication sur le Kindle Store, les phrases d'exemple, et toute source de définitions autre que JMdict (voir les études sur [Jibiki](etudes/jibiki.md) et le [Wiktionnaire](etudes/wiktionnaire.md)).
+Hors périmètre de la version 1 : les applications Kindle Android et iOS, la publication sur le Kindle Store, les phrases d'exemple, et toute source de définitions autre que JMdict et le Wiktionnaire (voir les études sur le [Wiktionnaire](etudes/wiktionnaire.md) et sur [Jibiki](etudes/jibiki.md), écarté).
 
 ## Code existant
 
@@ -47,7 +47,9 @@ Le fork ajoute un paramètre de langue au lieu de remplacer l'anglais. Avec `--l
 flowchart LR
     A[JMdict.gz] --> B[Analyse XML<br/>sens anglais et français]
     B --> C[Flexions<br/>depuis les sens anglais]
-    C --> D[Sélection des sens<br/>select_senses]
+    C --> W[Compléments<br/>complement.py]
+    T[wiktionnaire.fre.tsv] --> W
+    W --> D[Sélection des sens<br/>select_senses]
     N[JMnedict.xml.gz] --> E[Analyse XML<br/>noms propres]
     D --> F[Écriture HTML et OPF]
     E --> F
@@ -56,6 +58,7 @@ flowchart LR
     G --> H[combined.mobi]
     A --> R[Contrôle de fidélité<br/>fidelity.py]
     N --> R
+    T --> R
     F --> R
 ```
 
@@ -67,7 +70,8 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
 3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
 4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]` et suivi, comme dans le projet d'origine, de ses propres catégories et notes.
-5. Les noms de JMnedict ne passent pas par cette sélection et ne portent pas de marqueur : ils n'ont pas de définition, seulement une transcription et un type, dont le libellé est en français.
+5. Si une entrée sans sens français a reçu des définitions du Wiktionnaire (voir [Compléments](#compléments-du-wiktionnaire)), elles sont affichées d'abord, chacune précédée du marqueur `[wikt]`, puis tous les sens anglais comme au point 4, quel que soit le mode `--english`.
+6. Les noms de JMnedict ne passent pas par cette sélection et ne portent pas de marqueur : ils n'ont pas de définition, seulement une transcription et un type, dont le libellé est en français.
 
 L'option `--english` règle le sort de l'anglais quand le français existe :
 
@@ -85,20 +89,37 @@ Une entrée sans français, comme 食道, donne dans les deux modes : **しょ�
 
 Les deux sens anglais de 下さる portent les notes « honorific or respectful (sonkeigo) language » et « word usually written using kana alone ». Son sens français les reçoit donc, avec leur libellé français : _v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana_ donner (hum.). Sur les données du 30 décembre 2026, 1 237 des 15 336 entrées en français affichent ainsi au moins une note. 1 106 autres ont des notes sur une partie de leurs sens anglais seulement : elles ne sont visibles qu'avec `--english always`.
 
+## Compléments du Wiktionnaire
+
+Avec l'option `--complement`, `complement.py` ajoute aux entrées sans sens français des définitions lues dans `complements/wiktionnaire.fre.tsv`, un extrait du Wiktionnaire francophone versionné dans le dépôt. Le Makefile passe cette option par défaut (variable `COMPLEMENT`, à vider pour s'en passer). L'étape vient après l'analyse, donc après le calcul des flexions, qui ne change pas.
+
+Le fichier associe des définitions à des mots japonais, pas à des entrées de JMdict. Une définition n'est rattachée à une entrée que si :
+
+- l'entrée n'a aucun sens français ;
+- le mot est une graphie ou une lecture de cette entrée et d'aucune autre ;
+- la catégorie grammaticale de la page du Wiktionnaire concorde avec une des catégories de l'entrée ;
+- les lectures données par la page du mot japonais, s'il y en a, comprennent une de celles de l'entrée.
+
+Les définitions de la page du mot japonais passent avant les mots français qui le donnent comme traduction. Quand plusieurs graphies d'une entrée ont des définitions, celles d'une seule sont prises. Le texte n'est jamais modifié ; seul le registre (« familier », « argot »…) reçoit un libellé de `labels.py`.
+
+Rendu de スマホ, après le titre de l'entrée : [wikt] Smartphone., puis [en] _n, abréviation_ smartphone; smart phone. L'anglais est toujours affiché parce que le rapprochement se fait par graphie et non par sens : la définition du Wiktionnaire peut ne couvrir qu'une partie des sens du mot. Les chiffres et la fiabilité mesurée sont dans l'[étude](etudes/wiktionnaire.md).
+
 ## Modifications par fichier
 
 | Fichier | Modification |
 |---|---|
 | `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= fallback` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
-| `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang` et `--english` ; titres pris dans `labels.py` |
-| `dictionary.py` | Champ `lang` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et le marqueur `[en]` |
-| `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict |
-| `fidelity.py` (nouveau) | Compare chaque définition des fichiers générés aux fichiers sources, et compte les entrées affichées en français, en anglais, et les noms (`make check`) |
-| `Combined-Frontmatter.fr.html` (nouveau) | Introduction en français, attribution EDRDG et licence, légende du marqueur `[en]` et des codes grammaticaux |
+| `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang`, `--english` et `--complement` ; titres pris dans `labels.py` |
+| `dictionary.py` | Champs `lang` et `source` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et les marqueurs `[en]` et `[wikt]` |
+| `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict, les 11 registres du Wiktionnaire |
+| `complement.py` (nouveau) | Rattache les définitions du Wiktionnaire aux entrées sans sens français |
+| `complements/` (nouveau) | `wiktionnaire.fre.tsv`, l'extrait du Wiktionnaire, produit par `tools/extract_wiktionnaire.py` |
+| `fidelity.py` (nouveau) | Compare chaque définition des fichiers générés aux fichiers sources, et compte les entrées affichées en français, en anglais, avec le Wiktionnaire, et les noms (`make check`) |
+| `Combined-Frontmatter.fr.html` (nouveau) | Introduction en français, attribution de l'EDRDG et du Wiktionnaire, licence, légende des marqueurs `[en]` et `[wikt]` et des codes grammaticaux |
 | `tests/` | Extrait multilingue de JMdict, fichiers de référence français, tests unitaires de `select_senses` |
 | `inflections.py`, `pronunciation.py`, `kana.py`, `cover.py` | Aucune |
 
-`labels.py` et l'introduction sont les seuls textes français qui ne viennent pas de l'EDRDG. Ils ne contiennent que des libellés d'interface, pas de définitions : l'exigence « aucune traduction générée » porte sur les définitions. Un type ou une note sans libellé (ajouté à JMdict après coup, par exemple) garde son texte anglais, et le build l'annonce par un avertissement.
+`labels.py` et l'introduction sont les seuls textes français qui ne viennent ni de l'EDRDG ni du Wiktionnaire. Ils ne contiennent que des libellés d'interface, pas de définitions : l'exigence « aucune traduction générée » porte sur les définitions. Un type ou une note sans libellé (ajouté à JMdict après coup, par exemple) garde son texte anglais, et le build l'annonce par un avertissement.
 
 Les codes grammaticaux (`n`, `v5r`, `adj-i`) et les codes de dialecte (`ksb`) restent ceux de JMdict ; l'introduction en donne la légende. Les notes d'usage (`misc`) forment une liste fermée : elles sont affichées avec leur libellé français, y compris devant les sens anglais marqués `[en]`. Les précisions libres (`s_inf`, entre 《 》) sont du texte anglais attaché à un sens anglais ; elles ne sont affichées qu'avec lui. Dans la sortie française, les catégories et les notes sont séparées par une virgule et une espace, parce que les libellés contiennent des espaces.
 
@@ -136,7 +157,7 @@ La Kindle ne déconjugue rien à partir du dictionnaire : elle cherche le texte 
 
 ## Vérification
 
-La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, chaque définition française affichée existe dans JMdict, et les recherches aboutissent sur l'appareil.
+La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, chaque définition française affichée existe dans sa source, et les recherches aboutissent sur l'appareil.
 
 | Niveau | Contrôle | Critère de réussite |
 |---|---|---|
@@ -144,7 +165,8 @@ La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, c
 | Sélection des sens | Tests unitaires de `select_senses` : entrée avec et sans français, modes `fallback` et `always` | Les quatre cas donnent le rendu décrit plus haut |
 | Flexions | Test sur un verbe ayant des sens français | Les balises `idx:iform` sont identiques à celles de la version anglaise |
 | Fidélité | `make check` sur le build complet : les définitions non marquées `[en]` d'une entrée sont exactement les sens français d'une entrée de JMdict qui a les mêmes graphies, dans le même ordre | Zéro écart |
-| Couverture | Décompte de `make check` | 15 336 entrées en français sur les données du 30 décembre 2026 (le filtrage des graphies rares n'en retire aucune) |
+| Compléments | `make check` : les définitions marquées `[wikt]` d'une entrée sont exactement celles que les règles donnent, recalculées par `fidelity.py` à partir de l'extrait du Wiktionnaire | Zéro écart |
+| Couverture | Décompte de `make check` | 15 336 entrées en français sur les données du 30 décembre 2026 (le filtrage des graphies rares n'en retire aucune) ; 9 583 avec le Wiktionnaire sur celles du 31 décembre |
 | Référence française | Fichiers `tests/golden/combined-fr.*`, relus à la main à leur création | Tout changement ultérieur apparaît dans le diff |
 | Appareil | Livre d'essai `sample.mobi` (`tests/device/sample.fr.html`), ouvert sur la Paperwhite | Un mot courant, un verbe conjugué, un mot sans français et un nom propre donnent chacun le résultat attendu, dans les limites du firmware |
 
@@ -153,9 +175,11 @@ Le contrôle de fidélité est la garantie directe de l'exigence « pas de mots 
 `fidelity.py` relit les fichiers `entry-*.html` générés et les deux fichiers sources. Il lit les sources avec un autre analyseur XML que celui du générateur (ElementTree), pour qu'une erreur du générateur ne se répète pas dans son contrôle. Chaque entrée générée doit correspondre à une entrée source qui a toutes ses graphies et lectures, dans l'un de ces trois cas :
 
 - une entrée de JMdict qui a des sens français : tous ses sens français, sans marque et dans l'ordre, suivis de tous ses sens anglais marqués `[en]` (mode `always`) ou d'aucun (mode `fallback`) ;
-- une entrée de JMdict sans sens français : tous ses sens anglais, marqués `[en]` ;
+- une entrée de JMdict sans sens français : tous ses sens anglais, marqués `[en]`, précédés des définitions du Wiktionnaire qui lui reviennent, marquées `[wikt]`, s'il y en a ;
 - une entrée de JMnedict : toutes ses transcriptions, sans marque.
 
 Le contrôle couvre donc aussi les définitions anglaises et les noms, et il détecte un sens français manquant ou une entrée française affichée en anglais. Les textes sont comparés aux espaces près : le générateur retire les espaces en bout de glose et la minification réduit les espaces doubles. Les libellés en italique et les précisions entre 《 》 ne sont pas des définitions et ne sont pas contrôlés.
+
+Pour les définitions du Wiktionnaire, `fidelity.py` relit l'extrait et applique les règles de rattachement avec son propre code, sans rien importer de `complement.py`. Une définition `[wikt]` en trop, manquante, modifiée ou placée sur une entrée qui a du français est un écart. L'extrait lui-même n'est pas comparé au Wiktionnaire à chaque build : il se régénère avec `tools/extract_wiktionnaire.py`, qui ne reformule rien.
 
 Le fichier prévu à l'origine s'appelait `coverage.py`. Ce nom masquerait le paquet `coverage` dont `pytest-cov` a besoin, et le décompte se fait sur les mêmes fichiers que le contrôle : les deux sont réunis dans `fidelity.py`. La génération affiche aussi, à chaque build, le nombre d'entrées qui ont des sens français et le nombre de celles qui n'en ont pas.

@@ -94,6 +94,19 @@ def output_french(tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
+def output_french_complement(tmp_path_factory):
+    """The same as output_french, with the definitions of the Wiktionary
+    for the entries with no French sense."""
+    return build(
+        tmp_path_factory.mktemp("french-complement"),
+        "JMdict.gz",
+        *FRENCH,
+        "--complement",
+        os.path.join(DATA, "wiktionnaire.fre.tsv"),
+    )
+
+
+@pytest.fixture(scope="session")
 def output_french_always(tmp_path_factory):
     """The same, with the English senses after the French ones."""
     return build(
