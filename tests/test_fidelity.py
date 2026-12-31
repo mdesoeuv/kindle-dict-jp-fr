@@ -4,7 +4,7 @@ sources, on the dictionaries built from the fixtures."""
 import shutil
 
 import pytest
-from conftest import DATA
+from conftest import DATA, JUDGED_LINES, judged_file
 
 import fidelity
 
@@ -136,4 +136,87 @@ def tamper(output, tmp_path, old, new):
 def test_complement_deviation(output_french_complement, tmp_path, capsys, old, new):
     tamper(output_french_complement, tmp_path, old, new)
     assert run(tmp_path / "out", "fre", "JMdict.gz", *COMPLEMENT) == 1
+    assert "; 1 entries that match no source entry" in capsys.readouterr().out
+
+
+def run_judged(output, tmp_path, lines=JUDGED_LINES):
+    """Check a build with the file of the Wiktionary and a file of judged
+    definitions with lines."""
+    judged = judged_file(tmp_path / "juge.fre.tsv", lines)
+    return run(output, "fre", "JMdict.gz", *COMPLEMENT, "--judged", judged)
+
+
+def test_judged(output_french_judged, tmp_path, capsys):
+    assert run_judged(output_french_judged, tmp_path) == 0
+    assert (
+        "combined: 35 entries in fre, 0 in English, marked [en], 2 with "
+        "definitions from the Wiktionary too, marked [wikt], 1 with judged "
+        "definitions too, marked with their source, 7 names; 0 entries"
+    ) in capsys.readouterr().out
+
+
+def test_judged_not_given(output_french_judged):
+    # Without the file, a definition with the mark of Jibiki is one too many.
+    assert run(output_french_judged, "fre", "JMdict.gz", *COMPLEMENT) == 1
+
+
+def test_judged_not_shown(output_french_complement, tmp_path):
+    assert run_judged(output_french_complement, tmp_path) == 1
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        # Another text, another source, another order, a definition more.
+        pytest.param([("j", "1", "texte"), JUDGED_LINES[1]], id="text"),
+        pytest.param([("w", "1", "texte un {m.}"), JUDGED_LINES[1]], id="source"),
+        pytest.param(JUDGED_LINES[::-1], id="order"),
+        pytest.param([*JUDGED_LINES, ("j", "2", "texte trois")], id="more"),
+        # No definition for the first English sense: none must be shown.
+        pytest.param(
+            [(source, "2", text) for source, _numbers, text in JUDGED_LINES],
+            id="first-sense",
+        ),
+    ],
+)
+def test_judged_other_file(output_french_judged, tmp_path, lines):
+    assert run_judged(output_french_judged, tmp_path, lines) == 1
+
+
+def test_judged_other_senses(output_french_judged, tmp_path):
+    # The English senses of the entry are not those of the file.
+    judged = tmp_path / "juge.fre.tsv"
+    judged_file(judged, JUDGED_LINES)
+    lines = judged.read_text(encoding="UTF-8").splitlines(keepends=True)
+    digest = lines[0].split("\t")[1]
+    judged.write_text(
+        "".join(line.replace(digest, "00000000") for line in lines),
+        encoding="UTF-8",
+    )
+    command = (*COMPLEMENT, "--judged", str(judged))
+    assert run(output_french_judged, "fre", "JMdict.gz", *command) == 1
+
+
+# Changes to the judged definitions of 気持ちいい, or to another entry,
+# that the check must find.
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("texte un {m.}", "texte un", id="reworded"),
+        pytest.param("<li>[jibiki] ", "<li>", id="mark-removed"),
+        pytest.param("<li>[jibiki] ", "<li>[wikt] ", id="other-mark"),
+        pytest.param("<li>[jibiki] texte un {m.} </li>", "", id="definition-removed"),
+        pytest.param(
+            " manger", " manger</li><li>[jibiki] manger", id="added-to-french"
+        ),
+        pytest.param(
+            "<li>[wikt] Œsophage. </li>",
+            "<li>[wikt] Œsophage. </li><li>[jibiki] œsophage {m.}</li>",
+            id="added-to-wiktionary",
+        ),
+    ],
+)
+def test_judged_deviation(output_french_judged, tmp_path, capsys, old, new):
+    tamper(output_french_judged, tmp_path, old, new)
+    assert run_judged(tmp_path / "out", tmp_path) == 1
     assert "; 1 entries that match no source entry" in capsys.readouterr().out

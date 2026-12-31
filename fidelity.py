@@ -1,7 +1,7 @@
 """Check the definitions of a built dictionary against its sources.
 
 Usage: python3 fidelity.py [--lang CODE] [--jmdict FILE] [--jmnedict FILE]
-                           [--complement FILE] [-o DIR]
+                           [--complement FILE] [--judged FILE] [-o DIR]
                            [jmdict|jmnedict|combined ...]
 
 Every entry of the entry-*.html files must be one of the source, with the
@@ -14,7 +14,12 @@ same definitions, in the same order:
   definitions from the Wiktionary that the dictionary was built with, the
   entry also has the definitions that the rules of complement.py give it,
   all of them, marked [wikt], and no other entry has any. Those rules are
-  written again here, from their description;
+  written again here, from their description. With --judged, the file of
+  judged definitions that the dictionary was built with, an entry that the
+  Wiktionary gives nothing has instead the definitions of that file for its
+  ent_seq, all of them, each with the mark of its source, [jibiki] or
+  [wikt], if its English senses have the digest of the file and one of the
+  definitions is for its first English sense;
 - a JMnedict entry: all of its translations, without a mark.
 
 The texts are compared up to white space, which the generator strips from
@@ -33,6 +38,7 @@ counts as the one that no other entry has matched yet, the word first.
 import argparse
 import glob
 import gzip
+import hashlib
 import html
 import os
 import re
@@ -40,9 +46,11 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 
-from dictionary import ENGLISH_MARK, SOURCE_MARKS, WIKTIONARY
+from dictionary import ENGLISH_MARK, JIBIKI, SOURCE_MARKS, WIKTIONARY
 
 WIKTIONARY_MARK = SOURCE_MARKS[WIKTIONARY]
+# The marks of the sources of the file of judged definitions.
+JUDGED_MARKS = {"j": SOURCE_MARKS[JIBIKI], "w": WIKTIONARY_MARK}
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
@@ -56,9 +64,11 @@ TAGS = re.compile(r"^<i>.*?</i>", re.DOTALL)
 ENGLISH = "eng"
 NAMES = "names"
 COMPLEMENTED = "complemented"
-# The key of the POS codes of an entry of JMdict, next to its senses by
-# language.
+JUDGED = "judged"
+# The keys of the POS codes and of the ent_seq of an entry of JMdict, next
+# to its senses by language.
 POS = "pos"
+SEQ = "seq"
 
 ENTITY = re.compile(r'<!ENTITY\s+(\S+)\s+"([^"]*)">')
 KANA = re.compile("[\u3041-\u3096\u30a1-\u30fc]*")
@@ -159,6 +169,7 @@ def read_jmdict(path, lang):
                 if glosses[language]:
                     texts.append(join(glosses[language]))
         senses[POS] = {entities.get(pos.text, pos.text) for pos in entry.iter("pos")}
+        senses[SEQ] = entry.findtext("ent_seq")
         source.add(entry, senses)
     return source
 
@@ -207,6 +218,33 @@ class Complement:
         return [squeeze(text) for text in best[1]] if best else []
 
 
+class Judged:
+    """The definitions of a file of judged definitions (see
+    tools/judge_export.py), and the ones that an entry of JMdict with no
+    sense in the language must show, with their marks."""
+
+    def __init__(self, path):
+        self.lines = defaultdict(list)
+        with open(path, encoding="UTF-8") as f:
+            for line in f:
+                seq, *columns = line.rstrip("\n").split("\t")
+                self.lines[seq].append(columns)
+
+    def expected(self, vocabulary, i):
+        senses = vocabulary.definitions[i]
+        digest = hashlib.sha1("\n".join(senses[ENGLISH]).encode("UTF-8")).hexdigest()
+        lines = [
+            (source, numbers.split(","), text)
+            for judged, source, numbers, text in self.lines.get(senses[SEQ], ())
+            if judged == digest[:8]
+        ]
+        if not any("1" in numbers for _source, numbers, _text in lines):
+            return []
+        return [
+            (JUDGED_MARKS[source], squeeze(text)) for source, _numbers, text in lines
+        ]
+
+
 def read_jmnedict(path):
     """For each entry, the text of its translations."""
     source = Source()
@@ -219,7 +257,7 @@ def read_jmnedict(path):
 def read_output(paths, lang):
     """For each entry of the entry files: its spellings and readings, and
     the definitions without a mark, with the mark of English and with
-    that of the Wiktionary."""
+    that of another source (for these, the mark and the text)."""
     for path in paths:
         with open(path, encoding="UTF-8") as f:
             content = f.read()
@@ -230,24 +268,28 @@ def read_output(paths, lang):
             added = []
             for item in ITEM.findall(entry):
                 item = item.strip()
-                texts = unmarked
+                found = None
                 if lang != ENGLISH:
-                    for mark, with_mark in (
-                        (ENGLISH_MARK, marked),
-                        (WIKTIONARY_MARK, added),
-                    ):
+                    for mark in (ENGLISH_MARK, *SOURCE_MARKS.values()):
                         if item.startswith(mark):
                             item = item[len(mark) :].lstrip()
-                            texts = with_mark
-                item = TAGS.sub("", item).split("<br>")[0]
-                texts.append(squeeze(html.unescape(item)))
+                            found = mark
+                text = squeeze(html.unescape(TAGS.sub("", item).split("<br>")[0]))
+                if found is None:
+                    unmarked.append(text)
+                elif found == ENGLISH_MARK:
+                    marked.append(text)
+                else:
+                    added.append((found, text))
             yield orths, unmarked, marked, added
 
 
-def matches(orths, unmarked, marked, added, lang, vocabulary, names, complement):
+def matches(
+    orths, unmarked, marked, added, lang, vocabulary, names, complement, judged
+):
     """The entries of the sources that an entry of the output can be, with
-    the same definitions: for each, its kind (lang, ENGLISH, COMPLEMENTED
-    or NAMES), its source and its number there."""
+    the same definitions: for each, its kind (lang, ENGLISH, COMPLEMENTED,
+    JUDGED or NAMES), its source and its number there."""
     if vocabulary:
         for i, senses in vocabulary.candidates(orths):
             if senses[lang]:
@@ -258,23 +300,42 @@ def matches(orths, unmarked, marked, added, lang, vocabulary, names, complement)
                 ):
                     yield lang, vocabulary, i
             elif not unmarked and marked and marked == senses[ENGLISH]:
-                expected = complement.expected(vocabulary, i) if complement else []
+                kind = COMPLEMENTED
+                expected = [
+                    (WIKTIONARY_MARK, text)
+                    for text in (
+                        complement.expected(vocabulary, i) if complement else []
+                    )
+                ]
+                if not expected and judged:
+                    kind = JUDGED
+                    expected = judged.expected(vocabulary, i)
                 if added == expected:
-                    yield COMPLEMENTED if added else ENGLISH, vocabulary, i
+                    yield kind if added else ENGLISH, vocabulary, i
     if names and unmarked and not marked and not added:
         for i, translations in names.candidates(orths):
             if unmarked == translations:
                 yield NAMES, names, i
 
 
-def check(paths, lang, vocabulary, names, complement=None):
+def check(paths, lang, vocabulary, names, complement=None, judged=None):
     """The number of entries of each kind in the entry files, and the
     entries that match no entry of the sources."""
     counts = Counter()
     deviations = []
     for orths, unmarked, marked, added in read_output(paths, lang):
         found = list(
-            matches(orths, unmarked, marked, added, lang, vocabulary, names, complement)
+            matches(
+                orths,
+                unmarked,
+                marked,
+                added,
+                lang,
+                vocabulary,
+                names,
+                complement,
+                judged,
+            )
         )
         if not found:
             deviations.append((orths, unmarked, marked, added))
@@ -311,6 +372,10 @@ def main(argv=None):
         help="the --complement the dictionaries were built with, if any",
     )
     parser.add_argument(
+        "--judged",
+        help="the --judged the dictionaries were built with, if any",
+    )
+    parser.add_argument(
         "-o", "--output-dir", default=".", help="where the entry-*.html files are"
     )
     args = parser.parse_args(argv)
@@ -327,6 +392,7 @@ def main(argv=None):
         names = read_jmnedict(args.jmnedict)
 
     complement = Complement(args.complement) if args.complement else None
+    judged = Judged(args.judged) if args.judged else None
 
     failed = False
     for dictionary in dictionaries:
@@ -341,6 +407,7 @@ def main(argv=None):
             vocabulary if dictionary != "jmnedict" else None,
             names if dictionary != "jmdict" else None,
             complement,
+            judged,
         )
         kinds = [f"{counts[args.lang]} entries in {args.lang}"]
         if args.lang != ENGLISH:
@@ -350,16 +417,18 @@ def main(argv=None):
                 f"{counts[COMPLEMENTED]} with definitions from the Wiktionary "
                 f"too, marked {WIKTIONARY_MARK}"
             )
+        if judged:
+            kinds.append(
+                f"{counts[JUDGED]} with judged definitions too, marked with "
+                "their source"
+            )
         kinds.append(f"{counts[NAMES]} names")
         print(
             f"{dictionary}: {', '.join(kinds)}; "
             f"{len(deviations)} entries that match no source entry"
         )
         for orths, unmarked, marked, added in deviations[:MAX_SHOWN]:
-            print(
-                f"  {';'.join(orths)}: {unmarked} {WIKTIONARY_MARK} {added} "
-                f"{ENGLISH_MARK} {marked}"
-            )
+            print(f"  {';'.join(orths)}: {unmarked} {added} {ENGLISH_MARK} {marked}")
         if len(deviations) > MAX_SHOWN:
             print(f"  ... and {len(deviations) - MAX_SHOWN} more")
         failed = failed or bool(deviations)

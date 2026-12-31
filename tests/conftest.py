@@ -4,13 +4,16 @@ import contextlib
 import gzip
 import os
 import tarfile
+import xml.etree.ElementTree as ET
 
 import pytest
 
 import jmdict
+from complement import english_digest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "tests", "data")
+XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
 def pytest_addoption(parser):
@@ -103,6 +106,55 @@ def output_french_complement(tmp_path_factory):
         *FRENCH,
         "--complement",
         os.path.join(DATA, "wiktionnaire.fre.tsv"),
+    )
+
+
+def judged_file(path, lines):
+    """Write a file of judged definitions for 気持ちいい, the entry of the
+    fixtures that is left in English, with the digest of its English
+    senses: lines has the source, the sense numbers and the text of each.
+    No entry of the fixtures has a line in complements/juge.fre.tsv, and a
+    definition is never written by hand: the texts are placeholders."""
+    entry = next(
+        entry
+        for entry in ET.parse(os.path.join(DATA, "JMdict.xml")).iter("entry")
+        if entry.findtext("k_ele/keb") == "気持ちいい"
+    )
+    digest = english_digest(
+        [
+            [
+                gloss.text
+                for gloss in sense.iter("gloss")
+                if gloss.get(XML_LANG, "eng") == "eng"
+            ]
+            for sense in entry.iter("sense")
+        ]
+    )
+    with open(path, "w", encoding="UTF-8") as f:
+        f.writelines(
+            "\t".join((entry.findtext("ent_seq"), digest, *line)) + "\n"
+            for line in lines
+        )
+    return str(path)
+
+
+# The lines of the file of output_french_judged.
+JUDGED_LINES = [("j", "1", "texte un {m.}"), ("w", "1", "texte deux (Sens)")]
+
+
+@pytest.fixture(scope="session")
+def output_french_judged(tmp_path_factory):
+    """The same as output_french_complement, with judged definitions for
+    the entry that the Wiktionary leaves in English."""
+    tmp = tmp_path_factory.mktemp("french-judged")
+    return build(
+        tmp,
+        "JMdict.gz",
+        *FRENCH,
+        "--complement",
+        os.path.join(DATA, "wiktionnaire.fre.tsv"),
+        "--judged",
+        judged_file(tmp / "juge.fre.tsv", JUDGED_LINES),
     )
 
 

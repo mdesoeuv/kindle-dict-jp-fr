@@ -22,11 +22,25 @@ in kanji, then the first in code point order.
 The senses added have the source WIKTIONARY, and the output marks them (see
 SOURCE_MARKS in dictionary.py); the English senses of the entry are shown
 after them.
+
+A second file has the definitions that a model, used as a judge, accepted
+for an entry of JMdict against its English senses (see
+tools/judge_export.py for its columns, and tools/judge_prompt.md for what
+the judge was asked). They come from Jibiki and from the Wiktionary, as
+they are, and are tied to their entry by its ent_seq. An entry that still
+has no sense in the language gets all of its definitions when:
+
+- its English senses are those that the judge read (english_digest);
+- one of the definitions covers its first English sense, which is the main
+  one: a definition of a secondary sense alone would mislead.
+
+Their source is JIBIKI or WIKTIONARY.
 """
 
-from collections import Counter, namedtuple
+import hashlib
+from collections import Counter, defaultdict, namedtuple
 
-from dictionary import VOCAB_ENTRY, WIKTIONARY, Sense, entry_pos
+from dictionary import JIBIKI, VOCAB_ENTRY, WIKTIONARY, Sense, entry_pos
 from kana import is_kana
 from labels import wiktionary_tag_label
 
@@ -137,6 +151,49 @@ def add_complements(entries, path, lang):
             tags = [wiktionary_tag_label(lang, tag) for tag in definition.tags]
             entry.senses.append(
                 Sense([], [], [definition.text], tags, [], lang, WIKTIONARY)
+            )
+        count += 1
+    return count
+
+
+# The sources of the file of judged definitions.
+JUDGED_SOURCES = {"j": JIBIKI, "w": WIKTIONARY}
+
+
+def english_digest(senses):
+    """A digest of the English senses of an entry, each given as the list
+    of its glosses."""
+    text = "\n".join(
+        "; ".join(" ".join(gloss.split()) for gloss in glosses)
+        for glosses in senses
+        if glosses
+    )
+    return hashlib.sha1(text.encode("UTF-8")).hexdigest()[:8]
+
+
+def add_judged(entries, path, lang):
+    """Add the definitions of the file at path, as senses in lang, to the
+    vocabulary entries with none. Returns how many entries have some."""
+    judged = defaultdict(list)
+    with open(path, encoding="UTF-8") as f:
+        for line in f:
+            seq, digest, source, numbers, text = line.rstrip("\n").split("\t")
+            judged[seq].append((digest, source, numbers.split(","), text))
+    count = 0
+    for entry in entries:
+        if entry.entry_type != VOCAB_ENTRY or entry.seq not in judged:
+            continue
+        if any(sense.lang == lang for sense in entry.senses):
+            continue
+        digest = english_digest(
+            [sense.gloss for sense in entry.senses if sense.lang == "eng"]
+        )
+        found = [line for line in judged[entry.seq] if line[0] == digest]
+        if not any("1" in numbers for _digest, _source, numbers, _text in found):
+            continue
+        for _digest, source, _numbers, text in found:
+            entry.senses.append(
+                Sense([], [], [text], [], [], lang, JUDGED_SOURCES[source])
             )
         count += 1
     return count

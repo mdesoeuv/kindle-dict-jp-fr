@@ -1,12 +1,12 @@
 # Sources de données
 
-Le dictionnaire utilise trois sources : JMdict pour le vocabulaire et JMnedict pour les noms propres, tous deux publiés par l'EDRDG, et le Wiktionnaire francophone pour une partie des mots que JMdict ne définit qu'en anglais. Une autre source de définitions françaises, Jibiki, a été étudiée et écartée.
+Le dictionnaire utilise quatre sources : JMdict pour le vocabulaire et JMnedict pour les noms propres, tous deux publiés par l'EDRDG, puis le Wiktionnaire francophone et Jibiki pour une partie des mots que JMdict ne définit qu'en anglais. Jibiki a d'abord été écarté en bloc ; seules ses définitions acceptées une à une par un modèle sont reprises.
 
 | Source | Rôle | Décision |
 |---|---|---|
 | JMdict | Vocabulaire, définitions françaises et anglaises | Retenue |
 | JMnedict | Noms propres | Retenue |
-| Jibiki | Définitions françaises supplémentaires | Écartée ([étude](etudes/jibiki.md)) |
+| Jibiki | Définitions françaises de mots courants encore sans français, acceptées une à une par un modèle, marquées `[jibiki]` | Écartée en bloc le 30 décembre 2026, retenue ainsi le 31 ([étude](etudes/jibiki.md)) |
 | Wiktionnaire francophone | Définitions françaises des entrées sans français dans JMdict, marquées `[wikt]` | Retenue le 31 décembre 2026 ([étude](etudes/wiktionnaire.md)) |
 
 Sauf mention contraire, les chiffres de cette page ont été mesurés le 30 décembre 2026 avec `tools/measure_coverage.py`, sur les fichiers de l'EDRDG datés du même jour.
@@ -58,19 +58,28 @@ Le build ne télécharge pas le Wiktionnaire. Il lit `complements/wiktionnaire.f
 
 Les mots du Wiktionnaire ne sont pas reliés aux entrées de JMdict. Le rapprochement se fait au build, par graphie, avec des règles strictes décrites dans l'[étude](etudes/wiktionnaire.md). Sur le JMdict du 31 décembre 2026, 9 583 entrées sans français reçoivent ainsi une définition, dont 1 687 entrées courantes : 62,4 % des mots courants ont alors une définition française ([détail par fréquence](etudes/frequence.md)).
 
+## Définitions jugées : Jibiki et Wiktionnaire
+
+[Jibiki](https://jibiki.fr) est un dictionnaire japonais-français libre. Ses définitions viennent surtout d'un dictionnaire de 1940 numérisé par reconnaissance de caractères : elles ne peuvent pas être reprises en bloc ([étude](etudes/jibiki.md)). Le build n'en lit qu'une sélection, dans `complements/juge.fre.tsv`, versionné dans le dépôt : les définitions qu'un modèle, utilisé comme juge, a acceptées pour une entrée courante de JMdict en les comparant à ses sens anglais. Le fichier contient aussi, jugées de la même façon, des définitions du Wiktionnaire que les règles de rapprochement refusent (graphie partagée par plusieurs entrées, par exemple). Le modèle n'écrit rien et ne corrige rien ; la consigne, les garde-fous et les résultats sont dans la [feuille de route](feuille-de-route.md#enrichissement), le format du fichier dans [complements/README.md](../complements/README.md).
+
+Chaque définition est liée à son entrée par le numéro `ent_seq` et à une empreinte des sens anglais lus par le juge : si JMdict modifie ces sens, la définition n'est plus affichée. Une entrée ne reçoit ses définitions que si l'une d'elles rend son premier sens anglais. Sur le JMdict du 31 décembre 2026, 2 192 entrées courantes reçoivent ainsi 2 623 définitions (2 433 de Jibiki, 190 du Wiktionnaire) : 72,9 % des mots courants ont alors une définition française.
+
 ## Licences
 
 | Source | Licence | Obligation pour le dictionnaire produit |
 |---|---|---|
 | JMdict, JMnedict | CC BY-SA 4.0 ([licence EDRDG](https://www.edrdg.org/edrdg/licence.html)) | Citer l'EDRDG ; redistribuer sous la même licence |
 | Wiktionnaire francophone | CC BY-SA 4.0 | Citer le Wiktionnaire ; redistribuer sous la même licence |
+| Jibiki | CC0 | Aucune ; la source est citée |
 | Code de jmdict-kindle | MIT | Conserver la notice de copyright |
 | `inflections.py` | GPL-2.0 ou ultérieure | Conserver la licence du fichier |
 
-Le dictionnaire sera redistribué. La page d'introduction du fichier `.mobi` cite donc l'EDRDG et le Wiktionnaire, et indique la licence.
+Le dictionnaire sera redistribué. La page d'introduction du fichier `.mobi` cite donc l'EDRDG, le Wiktionnaire et Jibiki, et indique la licence.
 
 ## Erreurs dans les définitions
 
 Une définition fausse ou manquante se corrige à la source, sur [JMdictDB](https://www.edrdg.org/jmwsgi/srchform.py). La correction arrive dans le dictionnaire au build suivant.
 
 Une définition marquée `[wikt]` se corrige dans le [Wiktionnaire](https://fr.wiktionary.org/). La correction arrive quand `complements/wiktionnaire.fre.tsv` est régénéré à partir d'une extraction plus récente.
+
+Une définition marquée `[jibiki]`, ou une définition `[wikt]` choisie par le modèle, qui se révèle fausse ne se corrige pas à la main : elle se retire en refaisant juger l'entrée, puis en régénérant `complements/juge.fre.tsv`.

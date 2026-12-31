@@ -67,7 +67,8 @@ ENGLISH_MARK = "[en]"
 # The sources of the senses that don't come from JMdict, and the mark
 # before each of their senses.
 WIKTIONARY = "wikt"
-SOURCE_MARKS = {WIKTIONARY: "[wikt]"}
+JIBIKI = "jibiki"
+SOURCE_MARKS = {WIKTIONARY: "[wikt]", JIBIKI: "[jibiki]"}
 
 
 def entry_pos(senses):
@@ -144,6 +145,8 @@ class Entry:
             self.sentences = sentences
 
         self.entry_type = entry_type
+        # The ent_seq of a JMdict entry.
+        self.seq = None
 
         self.headword = self._headword()
         self.section = self._section()

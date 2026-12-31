@@ -6,12 +6,20 @@ the lines of complements/wiktionnaire.fre.tsv for the words of the fixtures.
 import os
 
 import pytest
-from conftest import DATA, ROOT
+from conftest import DATA, JUDGED_LINES, ROOT
 from test_lang import senses
 from test_smoke import entries, find_entry
 
-from complement import add_complements, hiragana, pos_agrees, read_complement
+from complement import (
+    add_complements,
+    add_judged,
+    english_digest,
+    hiragana,
+    pos_agrees,
+    read_complement,
+)
 from dictionary import (
+    JIBIKI,
     NAME_ENTRY,
     WIKTIONARY,
     Entry,
@@ -217,3 +225,111 @@ def test_tag_labels():
     with open(path, encoding="utf-8") as f:
         tags = {tag for line in f for tag in line.split("\t")[4].split(",") if tag}
     assert tags == set(WIKTIONARY_TAGS["fre"])
+
+
+# The judged definitions. Their texts here are placeholders: no entry of
+# the fixtures has a line in complements/juge.fre.tsv.
+
+
+def judged_entry(lang="eng", **kwargs):
+    """An entry with two senses in lang, and the ent_seq 1."""
+    result = entry(["頑な"], ["かたくな"], ["adj-na"], lang, **kwargs)
+    result.senses.append(Sense([], [], ["second", "gloss"], [], [], lang))
+    result.seq = "1"
+    return result
+
+
+def write_judged(tmp_path, lines, digest=None):
+    digest = digest or english_digest([["gloss"], ["second", "gloss"]])
+    path = tmp_path / "juge.fre.tsv"
+    path.write_text(
+        "".join("\t".join(("1", digest, *line)) + "\n" for line in lines),
+        encoding="UTF-8",
+    )
+    return path
+
+
+def test_english_digest():
+    # Up to white space, and without the senses in other languages, which
+    # are given as empty lists.
+    digest = english_digest([["gloss"], ["second", "gloss"]])
+    assert len(digest) == 8
+    assert english_digest([[" gloss"], [], ["second", "gloss\n"]]) == digest
+    assert english_digest([["gloss"], ["second gloss"]]) != digest
+    assert english_digest([["gloss", "second"], ["gloss"]]) != digest
+
+
+def test_judged(tmp_path):
+    # All the definitions of the entry, in the order of the file, with
+    # their sources.
+    path = write_judged(
+        tmp_path, [("j", "2", "texte a"), ("w", "1,2", "texte b"), ("j", "1", "c")]
+    )
+    word = judged_entry()
+    assert add_judged([word], path, "fre") == 1
+    assert [(s.gloss, s.source, s.lang, s.pos) for s in word.senses[2:]] == [
+        (["texte a"], JIBIKI, "fre", []),
+        (["texte b"], WIKTIONARY, "fre", []),
+        (["c"], JIBIKI, "fre", []),
+    ]
+
+
+def test_judged_first_sense(tmp_path):
+    # No definition for the first English sense: the entry gets none.
+    path = write_judged(tmp_path, [("j", "2", "texte a"), ("j", "2,11", "texte b")])
+    word = judged_entry()
+    assert add_judged([word], path, "fre") == 0
+    assert len(word.senses) == 2
+
+
+def test_judged_other_senses(tmp_path):
+    # The English senses are not those that the judge read.
+    path = write_judged(tmp_path, [("j", "1", "texte a")], english_digest([["gloss"]]))
+    word = judged_entry()
+    assert add_judged([word], path, "fre") == 0
+    assert len(word.senses) == 2
+
+
+def test_judged_entries_left_alone(tmp_path):
+    # An entry with a sense in the language (from the Wiktionary here), a
+    # name, and another entry.
+    path = write_judged(tmp_path, [("j", "1", "texte a")])
+    complemented = judged_entry()
+    complemented.senses.append(Sense([], [], ["x"], [], [], "fre", WIKTIONARY))
+    name = judged_entry(entry_type=NAME_ENTRY)
+    other = judged_entry()
+    other.seq = "2"
+    assert add_judged([complemented, name, other], path, "fre") == 0
+    assert [len(e.senses) for e in (complemented, name, other)] == [3, 2, 2]
+
+
+def test_judged_output(output_french_complement, output_french_judged):
+    combined = entries(output_french_judged, "combined")
+    shown = senses(find_entry(combined, "気持ちいい"))
+    assert shown[:2] == [
+        f"[{mark}] {text}"
+        for mark, (_source, _numbers, text) in zip(("jibiki", "wikt"), JUDGED_LINES)
+    ]
+    assert all(sense.startswith("[en] ") for sense in shown[2:])
+    # The other entries are the same as without the file.
+    plain = entries(output_french_complement, "combined")
+    assert len(combined) == len(plain)
+    assert len([new for new in combined if new not in plain]) == 1
+
+
+def test_judged_needs_lang(tmp_path):
+    import jmdict
+
+    with pytest.raises(SystemExit, match="--lang"):
+        jmdict.main(["-d", "j", "--judged", str(write_judged(tmp_path, []))])
+
+
+def test_judged_file():
+    # The file of the build: five columns, known sources, sense numbers.
+    path = os.path.join(ROOT, "complements", "juge.fre.tsv")
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            seq, digest, source, numbers, text = line.rstrip("\n").split("\t")
+            assert seq.isdigit() and len(digest) == 8 and source in "jw"
+            assert all(number.isdigit() for number in numbers.split(","))
+            assert text == text.strip() != ""
