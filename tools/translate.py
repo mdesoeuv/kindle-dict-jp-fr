@@ -9,8 +9,8 @@ Usage: python3 tools/translate.py prepare JMdict.gz
            > complements/traduction.fre.tsv
 
 This is the only step where a model writes definitions: the others take
-them from a source, as they are. The build marks these translations, and
-always shows the English senses after them.
+them from a source, as they are. The build marks these translations; it
+shows the English senses after them with --english partial or always.
 
 prepare writes DIR/batches/NNN.txt, the entries that the build shows in
 English only (no French sense in JMdict, nothing from the two files), and

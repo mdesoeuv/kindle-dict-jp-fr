@@ -105,8 +105,9 @@ def select_senses(senses, lang, english="fallback"):
     English ones if there are none. The English senses also come after those
     in lang if there are fewer of these, as some meanings are then probably
     missing (english="partial"), or in all entries (english="always"), but
-    not with english="fallback", the default. They always do when those in lang come from
-    another source, which isn't aligned with JMdict."""
+    not with english="fallback", the default. Those in lang that come from
+    another source aren't aligned with JMdict: the English senses come
+    after them in both other modes."""
     if lang == "eng":
         return senses
     in_lang = [sense for sense in senses if sense.lang == lang]
@@ -114,8 +115,12 @@ def select_senses(senses, lang, english="fallback"):
     if (
         not in_lang
         or english == "always"
-        or any(sense.source for sense in in_lang)
-        or (english == "partial" and len(in_lang) < len(in_english))
+        or (
+            english == "partial"
+            and (
+                len(in_lang) < len(in_english) or any(sense.source for sense in in_lang)
+            )
+        )
     ):
         return in_lang + in_english
     return in_lang
@@ -337,8 +342,11 @@ def write_index(
             senses = select_senses(senses, lang, english)
             # The senses in lang have no POS and no notes: show those of
             # the English senses once, on the first sense. After the
-            # senses of another source, the English ones have their own.
-            if senses[0].lang == lang and not senses[0].source:
+            # senses of another source, the English ones have their own,
+            # when they are shown.
+            if senses[0].lang == lang and (
+                not senses[0].source or senses[-1].lang == lang
+            ):
                 head_pos = entry_pos(entry.senses) + shared_notes(entry.senses)
 
         if len(senses) > 0:

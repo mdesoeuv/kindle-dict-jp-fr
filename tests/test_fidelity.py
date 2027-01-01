@@ -256,6 +256,42 @@ def test_translated(output_french_translated, tmp_path, capsys):
     ) in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    ("fixture", "mode", "status"),
+    [
+        ("output_french_sources", "fallback", 0),
+        ("output_french_sources", None, 0),
+        ("output_french_sources", "partial", 1),
+        ("output_french_translated", "partial", 0),
+        ("output_french_translated", None, 0),
+        ("output_french_translated", "fallback", 1),
+    ],
+)
+def test_translated_english(fixture, mode, status, request, tmp_path):
+    # The English senses after the definitions of another source: all of
+    # them, or none in the default mode.
+    translated = judged_file(tmp_path / "traduction.fre.tsv", TRANSLATED_LINES)
+    option = ["--english", mode] if mode else []
+    output = request.getfixturevalue(fixture)
+    command = (*COMPLEMENT, "--translated", translated, *option, "jmdict")
+    assert run(output, "fre", "JMdict.gz", *command) == status
+
+
+def test_english_partly_removed(output_french_translated, tmp_path):
+    # Some of the English senses after a translation: never.
+    tamper(output_french_translated, tmp_path, "<li>[en] <i>adj-ix", "<li>[en] <i>x")
+    out = tmp_path / "out"
+    path = next(
+        p
+        for p in sorted(out.glob("entry-combined-*.html"))
+        if "traduction un" in p.read_text("utf-8")
+    )
+    text = path.read_text("utf-8")
+    start = text.index("<li>[en] <i>x")
+    path.write_text(text[:start] + text[text.index("</li>", start) + 5 :], "utf-8")
+    assert run_translated(out, tmp_path) == 1
+
+
 def test_translated_not_given(output_french_translated):
     assert run(output_french_translated, "fre", "JMdict.gz", *COMPLEMENT) == 1
 

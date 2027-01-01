@@ -177,17 +177,30 @@ def test_entries_left_alone():
 
 
 def test_select_senses():
-    # The English senses follow those of another source in both modes.
+    # The English senses follow those of another source, which aren't
+    # aligned with them, except in the default mode.
     english = Sense(["n"], [], ["gullet"], [], [])
     wiktionary = Sense([], [], ["Œsophage."], [], [], "fre", WIKTIONARY)
-    for mode in ("fallback", "partial", "always"):
+    assert select_senses([english, wiktionary], "fre") == [wiktionary]
+    for mode in ("partial", "always"):
         assert select_senses([english, wiktionary], "fre", mode) == [
             wiktionary,
             english,
         ]
 
 
-def test_output(output_french, output_french_complement):
+def test_output_without_english(output_french_sources):
+    # In the default mode, the definitions of another source are alone,
+    # with the POS and the shared notes of the English senses at the head.
+    combined = entries(output_french_sources, "combined")
+    assert senses(find_entry(combined, "食道")) == ["[wikt] n Œsophage."]
+    assert senses(find_entry(combined, "気持ちいい")) == [
+        "[ia] adj-ix traduction un",
+        "[ia] traduction deux",
+    ]
+
+
+def test_output(output_french_partial, output_french_complement):
     combined = entries(output_french_complement, "combined")
     # The definition of the Wiktionary, then the English senses with their
     # own tags.
@@ -208,7 +221,7 @@ def test_output(output_french, output_french_complement):
         for sense in senses(find_entry(combined, "気持ちいい"))
     )
     # The other entries are the same as without the file.
-    plain = entries(output_french, "combined")
+    plain = entries(output_french_partial, "combined")
     changed = [new for new in combined if new not in plain]
     assert len(combined) == len(plain)
     assert len(changed) == 2

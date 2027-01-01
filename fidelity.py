@@ -18,8 +18,10 @@ same definitions, in the same order:
 - a JMdict entry with English senses only: all of them, marked [en] (without
   a mark in an English dictionary). With --complement, the file of
   definitions from the Wiktionary that the dictionary was built with, the
-  entry also has the definitions that the rules of complement.py give it,
-  all of them, marked [wikt], and no other entry has any. Those rules are
+  entry has first the definitions that the rules of complement.py give it,
+  all of them, marked [wikt], and no other entry has any. After such
+  definitions, the English senses are all there or, with --english
+  fallback, none of them is (without --english, either). Those rules are
   written again here, from their description. With --judged, the file of
   judged definitions that the dictionary was built with, an entry that the
   Wiktionary gives nothing has instead the definitions of that file for its
@@ -357,7 +359,7 @@ def matches(
                     and english_agrees(marked, senses, lang, english)
                 ):
                     yield lang, vocabulary, i
-            elif not unmarked and marked and marked == senses[ENGLISH]:
+            elif not unmarked:
                 kind = COMPLEMENTED
                 expected = [
                     (WIKTIONARY_MARK, text)
@@ -371,8 +373,15 @@ def matches(
                 if not expected and translated:
                     kind = TRANSLATED
                     expected = translated.expected(vocabulary, i)
-                if added == expected:
-                    yield kind if added else ENGLISH, vocabulary, i
+                if added != expected:
+                    continue
+                if not added:
+                    if marked and marked == senses[ENGLISH]:
+                        yield ENGLISH, vocabulary, i
+                elif (marked == senses[ENGLISH] and english != "fallback") or (
+                    not marked and english in (None, "fallback")
+                ):
+                    yield kind, vocabulary, i
     if names and unmarked and not marked and not added:
         for i, translations in names.candidates(orths):
             if unmarked == translations:

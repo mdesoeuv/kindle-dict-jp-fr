@@ -87,6 +87,9 @@ def output_multilingual(tmp_path_factory):
 # The French dictionaries have no example sentences: those of Tatoeba are
 # translated into English.
 FRENCH = ("--lang", "fre", "-s", "0")
+# The English senses after the definitions of another source, and after
+# French senses that are fewer than them.
+PARTIAL = ("--english", "partial")
 
 
 @pytest.fixture(scope="session")
@@ -104,8 +107,25 @@ def output_french_complement(tmp_path_factory):
         tmp_path_factory.mktemp("french-complement"),
         "JMdict.gz",
         *FRENCH,
+        *PARTIAL,
         "--complement",
         os.path.join(DATA, "wiktionnaire.fre.tsv"),
+    )
+
+
+@pytest.fixture(scope="session")
+def output_french_sources(tmp_path_factory):
+    """The same as output_french_translated, in the default mode: no
+    English senses after the definitions of another source."""
+    tmp = tmp_path_factory.mktemp("french-sources")
+    return build(
+        tmp,
+        "JMdict.gz",
+        *FRENCH,
+        "--complement",
+        os.path.join(DATA, "wiktionnaire.fre.tsv"),
+        "--translated",
+        judged_file(tmp / "traduction.fre.tsv", TRANSLATED_LINES),
     )
 
 
@@ -152,6 +172,7 @@ def output_french_judged(tmp_path_factory):
         tmp,
         "JMdict.gz",
         *FRENCH,
+        *PARTIAL,
         "--complement",
         os.path.join(DATA, "wiktionnaire.fre.tsv"),
         "--judged",
@@ -173,6 +194,7 @@ def output_french_translated(tmp_path_factory):
         tmp,
         "JMdict.gz",
         *FRENCH,
+        *PARTIAL,
         "--complement",
         os.path.join(DATA, "wiktionnaire.fre.tsv"),
         "--translated",

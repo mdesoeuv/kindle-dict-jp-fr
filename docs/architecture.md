@@ -74,7 +74,7 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
 3. Si l'entrée a des sens français, ils sont affichés, seuls par défaut (voir l'option `--english` plus bas). Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
 4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]` et suivi, comme dans le projet d'origine, de ses propres catégories et notes.
-5. Si une entrée sans sens français a reçu des définitions du Wiktionnaire (voir [Compléments](#compléments-du-wiktionnaire)), elles sont affichées d'abord, chacune précédée du marqueur `[wikt]`, puis tous les sens anglais comme au point 4, quel que soit le mode `--english`. Il en va de même des définitions jugées (voir [Définitions jugées](#définitions-jugées)), précédées de `[jibiki]` ou de `[wikt]`, et des traductions par un modèle (voir [Traductions par un modèle](#traductions-par-un-modèle)), précédées de `[ia]`.
+5. Si une entrée sans sens français a reçu des définitions du Wiktionnaire (voir [Compléments](#compléments-du-wiktionnaire)), elles sont affichées d'abord, chacune précédée du marqueur `[wikt]`, seules dans le mode par défaut (`fallback`), suivies de tous les sens anglais comme au point 4 dans les modes `partial` et `always`. Les catégories et les notes communes sont alors en tête de la première, comme au point 3. Il en va de même des définitions jugées (voir [Définitions jugées](#définitions-jugées)), précédées de `[jibiki]` ou de `[wikt]`, et des traductions par un modèle (voir [Traductions par un modèle](#traductions-par-un-modèle)), précédées de `[ia]`.
 6. Les noms de JMnedict ne passent pas par cette sélection et ne portent pas de marqueur : ils n'ont pas de définition, seulement une transcription et un type, dont le libellé est en français.
 
 L'option `--english` règle le sort de l'anglais quand le français existe :
@@ -111,7 +111,7 @@ Le fichier associe des définitions à des mots japonais, pas à des entrées de
 
 Les définitions de la page du mot japonais passent avant les mots français qui le donnent comme traduction. Quand plusieurs graphies d'une entrée ont des définitions, celles d'une seule sont prises. Le texte n'est jamais modifié ; seul le registre (« familier », « argot »…) reçoit un libellé de `labels.py`.
 
-Rendu de スマホ, après le titre de l'entrée : [wikt] Smartphone., puis [en] _n, abréviation_ smartphone; smart phone. L'anglais est toujours affiché parce que le rapprochement se fait par graphie et non par sens : la définition du Wiktionnaire peut ne couvrir qu'une partie des sens du mot. Les chiffres et la fiabilité mesurée sont dans l'[étude](etudes/wiktionnaire.md).
+Rendu de スマホ, après le titre de l'entrée : [wikt] _n, abréviation_ Smartphone. Dans les modes `partial` et `always` : [wikt] Smartphone., puis [en] _n, abréviation_ smartphone; smart phone. Le rapprochement se fait par graphie et non par sens : la définition du Wiktionnaire peut ne couvrir qu'une partie des sens du mot. Jusqu'au 1er janvier 2027, l'anglais suivait toujours pour cette raison ; il a été retiré du mode par défaut après l'essai sur la Kindle, où il gênait la lecture. Les chiffres et la fiabilité mesurée sont dans l'[étude](etudes/wiktionnaire.md).
 
 ## Définitions jugées
 
@@ -135,7 +135,7 @@ Chaque ligne du fichier est la traduction d'un sens anglais, désigné par le nu
 - ses sens anglais sont ceux que le modèle a traduits (même empreinte que pour les définitions jugées) ;
 - son premier sens anglais a une traduction.
 
-Chaque traduction porte la marque `[ia]`, et tous les sens anglais suivent : ils restent la référence, et un sens dont la traduction a été rejetée n'apparaît qu'en anglais. Les traductions n'ont ni catégorie ni note ; celles-ci sont affichées avec les sens anglais.
+Chaque traduction porte la marque `[ia]`. Dans le mode par défaut, les sens anglais ne sont pas affichés : un sens dont la traduction a été rejetée n'apparaît pas, et rien à l'écran ne permet de vérifier une traduction. Dans les modes `partial` et `always`, tous les sens anglais suivent, avec leurs catégories et leurs notes.
 
 ## Modifications par fichier
 
@@ -210,7 +210,7 @@ Le contrôle de fidélité est la garantie directe de l'exigence « pas de mots 
 `fidelity.py` relit les fichiers `entry-*.html` générés et les deux fichiers sources. Il lit les sources avec un autre analyseur XML que celui du générateur (ElementTree), pour qu'une erreur du générateur ne se répète pas dans son contrôle. Chaque entrée générée doit correspondre à une entrée source qui a toutes ses graphies et lectures, dans l'un de ces trois cas :
 
 - une entrée de JMdict qui a des sens français : tous ses sens français, sans marque et dans l'ordre, suivis de tous ses sens anglais marqués `[en]` ou d'aucun, selon le mode `--english` que `make check` transmet (sans cette option, les deux sont acceptés) ;
-- une entrée de JMdict sans sens français : tous ses sens anglais, marqués `[en]`, précédés des définitions du Wiktionnaire qui lui reviennent, marquées `[wikt]`, s'il y en a, ou sinon des définitions jugées qui lui reviennent, marquées `[jibiki]` ou `[wikt]`, ou sinon des traductions qui lui reviennent, marquées `[ia]` ;
+- une entrée de JMdict sans sens français : tous ses sens anglais, marqués `[en]` (ou aucun, dans le mode `fallback`, si elle reçoit des définitions d'une autre source), précédés des définitions du Wiktionnaire qui lui reviennent, marquées `[wikt]`, s'il y en a, ou sinon des définitions jugées qui lui reviennent, marquées `[jibiki]` ou `[wikt]`, ou sinon des traductions qui lui reviennent, marquées `[ia]` ;
 - une entrée de JMnedict : toutes ses transcriptions, sans marque.
 
 Le contrôle couvre donc aussi les définitions anglaises et les noms, et il détecte un sens français manquant ou une entrée française affichée en anglais. Les textes sont comparés aux espaces près : le générateur retire les espaces en bout de glose et la minification réduit les espaces doubles. Les libellés en italique et les précisions entre 《 》 ne sont pas des définitions et ne sont pas contrôlés.

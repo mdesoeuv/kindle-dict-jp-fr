@@ -76,7 +76,7 @@ et de leur transcription en lettres latines, sans marque.
 <p>
 Quand JMdict n'a pas de définition française pour un mot, le dictionnaire affiche,
 s'il en trouve une, celle du Wiktionnaire francophone, précédée de la marque <b>[wikt]</b>.
-Les définitions anglaises de JMdict suivent toujours, marquées <b>[en]</b>.
+Les définitions anglaises de JMdict ne sont alors pas affichées.
 </p>
 <p>
 Une définition du Wiktionnaire est soit une définition de la page du mot japonais,
@@ -84,7 +84,7 @@ soit un mot français dont la page donne ce mot japonais comme traduction,
 suivi entre parenthèses du sens concerné quand la page le précise.
 Le Wiktionnaire n'est pas relié à JMdict : la définition n'est retenue que si la graphie
 n'appartient qu'à une seule entrée de JMdict et si la catégorie grammaticale concorde.
-Elle peut ne couvrir qu'une partie des sens du mot : les définitions anglaises font référence.
+Elle peut ne couvrir qu'une partie des sens du mot.
 </p>
 <p>
 Le mot en italique devant une définition du Wiktionnaire est son registre, par exemple « familier ».
@@ -96,13 +96,13 @@ Pour une partie des mots courants ou fréquents qui restent sans définition fra
 le dictionnaire affiche des définitions de Jibiki, précédées de la marque <b>[jibiki]</b>,
 ou, marquées <b>[wikt]</b>, des définitions du Wiktionnaire que les règles ci-dessus ne retiennent pas
 et des mots français que les Wiktionnaires japonais et anglais donnent pour traduction du mot japonais.
-Les définitions anglaises de JMdict suivent toujours, marquées <b>[en]</b>.
+Les définitions anglaises de JMdict ne sont alors pas affichées.
 </p>
 <p>
 Ces définitions ont été choisies par un modèle d'intelligence artificielle, et non par une personne.
 Le modèle n'a rien écrit ni corrigé : il a comparé chaque définition aux définitions anglaises
 de JMdict, et l'a acceptée ou rejetée. Le mot n'en reçoit que si l'une d'elles rend son premier sens anglais.
-Un choix peut être mauvais : les définitions anglaises font référence.
+Un choix peut être mauvais, et le dictionnaire n'affiche pas la définition anglaise qui permettrait de le voir.
 </p>
 <p>
 Jibiki indique le genre des noms français entre accolades :
@@ -113,13 +113,14 @@ Jibiki indique le genre des noms français entre accolades :
 <p>
 Pour les mots courants ou fréquents qu'aucune de ces sources ne définit en français, le dictionnaire affiche
 une traduction de leurs définitions anglaises, précédée de la marque <b>[ia]</b>.
-Les définitions anglaises de JMdict suivent toujours, marquées <b>[en]</b>, dans le même ordre.
+Les définitions anglaises elles-mêmes ne sont pas affichées. Un sens dont la traduction a été rejetée n'apparaît pas.
 </p>
 <p>
 Ces traductions ont été écrites par un modèle d'intelligence artificielle. Un second modèle, qui ne
 connaissait pas le travail du premier, a comparé chacune à la définition anglaise et l'a acceptée ou rejetée ;
 seules les traductions acceptées sont affichées, et seulement si celle du premier sens l'est.
-Personne ne les a relues : une traduction peut être fausse ou maladroite. Les définitions anglaises font référence.
+Personne ne les a relues, sauf un échantillon de vingt : une traduction peut être fausse ou maladroite,
+et le dictionnaire n'affiche pas la définition anglaise qui permettrait de le voir.
 </p>
 
 <h3>Catégories et notes</h3>
@@ -130,7 +131,7 @@ par exemple « honorifique (sonkeigo) » ou « s'écrit en général en kana ».
 </p>
 <p>
 Dans JMdict, ces informations ne sont attachées qu'aux sens anglais.
-Devant une définition française, le dictionnaire affiche les catégories de tous les sens anglais de l'entrée,
+Devant la première définition française d'un mot, quelle que soit sa source, le dictionnaire affiche les catégories de tous les sens anglais de l'entrée,
 et seulement les notes communes à tous ces sens.
 </p>
 <p>
