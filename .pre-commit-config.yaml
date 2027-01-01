@@ -24,8 +24,8 @@ repos:
         # the French Wiktionary: codespell only knows English.
         exclude: ^(README\.md|docs/|labels\.py$|.*\.fr\.html$|tests/golden/combined-fr\.|tests/data/JMdict\.xml$|complements/|.*\.fre\.tsv$|tests/test_complement\.py$)
         # A French gloss in the tests, and the names of a file of docs/ and
-        # of complements/juge.fre.tsv.
-        args: ["--ignore-words-list=manger,frequence,juge"]
+        # of complements/juge.fre.tsv and complements/alignement.fre.tsv.
+        args: ["--ignore-words-list=manger,frequence,juge,alignement"]
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:
