@@ -4,6 +4,36 @@
 
 Mesures faites le 31 décembre 2026, sur le JMdict du même jour (219 593 entrées) et les trois fichiers de `complements/` (extrait du Wiktionnaire du 18 décembre, jugement et traduction du 31). La mesure du matin, après le palier 2 seul, est gardée en fin d'étude.
 
+## Mesure sur des livres (1er janvier 2027)
+
+**Résultat : dans les livres, environ 92 % des occurrences de mots qui ont une entrée dans JMdict tombent sur une entrée avec une définition française. Les 8 % restants se répartissent sur près de 78 000 entrées sans priorité : aucun petit lot ne les résorbe.**
+
+Les priorités `nf` viennent d'un corpus de presse. Cette mesure utilise à la place les listes de fréquence du *Balanced Corpus of Contemporary Written Japanese* (BCCWJ, NINJAL, 104 millions de mots), qui comptent chaque mot par registre : ici les livres (registres PB, livres publiés, et LB, livres des bibliothèques) et les best-sellers (OB). Ce sont des livres de tous genres, pas seulement des romans. Les listes sont libres pour la recherche et l'enseignement, et leur redistribution est interdite : elles restent hors du dépôt, comme la liste des entrées en anglais seul qui en est tirée. Source : 『現代日本語書き言葉均衡コーパス』長単位語彙表 ver.1.0 et 短単位語彙表 ver.1.0.
+
+`tools/measure_books.py` rattache chaque mot d'une liste (un lemme d'UniDic et sa lecture) à une entrée de JMdict, et écarte les particules, les auxiliaires et les noms propres. Mesure sur le JMdict du 31 décembre 2026 et les trois fichiers de `complements/` :
+
+| Liste, registre | Occurrences | Avec français | dont JMdict | Wiktionnaire | jugées | `[ia]` | Anglais seul | Hors JMdict |
+|---|---|---|---|---|---|---|---|---|
+| Unités longues, livres | 23,0 M | 83,6 % | 74,4 % | 3,2 % | 3,2 % | 2,8 % | 7,4 % | 9,0 % |
+| Unités longues, best-sellers | 1,5 M | 87,6 % | 79,2 % | 2,9 % | 2,9 % | 2,5 % | 6,6 % | 5,9 % |
+| Unités courtes, livres | 33,1 M | 93,8 % | 84,4 % | 2,8 % | 4,1 % | 2,5 % | 5,1 % | 1,1 % |
+| Unités courtes, best-sellers | 2,0 M | 94,8 % | 86,7 % | 2,3 % | 3,8 % | 2,0 % | 4,5 % | 0,7 % |
+
+Les unités longues sont des mots entiers (自然体), tels qu'un lecteur les cherche ; c'est la mesure à retenir. Leur part « hors JMdict » est faite de composés libres, dont les éléments ont une entrée (自分達, 二年, 理解出来る, 患者さん). Les unités courtes découpent ces composés (自然 et 体) : elles comptent comme des mots des affixes d'un kanji qu'on ne cherche pas seuls, et donnent une borne haute. Parmi les occurrences rattachées à une entrée, la part avec français est de 91,9 % dans les livres et de 93,0 % dans les best-sellers (unités longues).
+
+Ce qui reste en anglais, dans les livres (unités longues) :
+
+- 77 883 entrées, dont 130 courantes et 127 à priorité `nf` ; les autres n'ont aucune priorité, et portent presque tout le poids (7,3 points sur 7,4) ;
+- les plus fréquentes sont des formes potentielles qui ont leur propre entrée (言える, 行ける, 思える, 使える), des mots du récit (御座る, 儂, 窺う, 斯く) et des composés réguliers (作り方, 十年, 三十分) ;
+- le gain est lent : donner une définition française aux 500 entrées les plus fréquentes ferait passer la couverture de 83,6 % à 84,8 %, aux 5 000 premières à 87,1 %, aux 20 000 premières à 89,4 %, et à toutes à 91,0 %.
+
+Limites : le rattachement d'un lemme à une entrée se fait par graphie, lecture et catégorie, et choisit l'entrée la plus prioritaire en cas d'homographes ; BCCWJ compte environ 2 % d'erreurs d'analyse ; les livres du corpus datent de 1976 à 2005.
+
+```sh
+python3 tools/measure_books.py JMdict.gz cache/bccwj/luw2.zip complements/wiktionnaire.fre.tsv \
+  complements/juge.fre.tsv complements/traduction.fre.tsv cache/bccwj/anglais-seul.tsv
+```
+
 ## Méthode
 
 JMdict classe les 24 000 mots les plus fréquents d'un corpus de presse en 48 tranches de 500 mots, de `nf01` (les 500 premiers) à `nf48`. Une entrée est dite courante quand elle porte une des priorités `news1`, `ichi1`, `spec1` ou `gai1`.
