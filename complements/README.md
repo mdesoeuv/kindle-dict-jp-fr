@@ -113,3 +113,20 @@ Une ligne par traduction, quatre colonnes séparées par des tabulations :
 4. le texte.
 
 Au build, une entrée ne reçoit ces traductions que si elle n'a aucune définition française (ni de JMdict, ni des deux autres fichiers), si ses sens anglais ont toujours la même empreinte, et si son premier sens anglais a une traduction ; elle les reçoit alors toutes, dans l'ordre des sens. Un sens dont la traduction a été rejetée n'est affiché qu'en anglais. 7 745 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 10 422 traductions. Quand JMdict modifie les sens anglais d'une entrée, ses traductions ne sont plus affichées : il faut la faire traduire à nouveau.
+
+## `alignement.fre.tsv`
+
+Pour les entrées de JMdict qui ont moins de sens français que de sens anglais, les sens anglais que le français ne donne pas, selon deux modèles qui ont lu chaque entrée séparément. Le fichier ne contient aucune définition, et le build ne le lit pas encore. Il ne couvre que les 180 entrées du pilote, les plus fréquentes.
+
+| Colonne | Contenu |
+|---|---|
+| 1 | Numéro de l'entrée dans JMdict (`ent_seq`) |
+| 2 | Empreinte de ses sens anglais, comme dans `juge.fre.tsv` |
+| 3 | Empreinte de ses sens français, calculée de la même façon |
+| 4 | Numéros des sens anglais manquants, séparés par des virgules ; absente s'il n'en manque aucun |
+
+```sh
+python3 tools/align.py prepare JMdict.gz judge/align-2 3
+# lecture des lots de judge/align-2/batches, chacun par deux lecteurs séparés, puis :
+python3 tools/align.py export JMdict.gz judge/align-2 > complements/alignement.fre.tsv
+```

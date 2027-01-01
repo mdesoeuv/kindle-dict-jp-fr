@@ -39,10 +39,11 @@ For each English sense, answer one of:
 
 - `c` (couvert): one or more of the French senses gives its meaning. The
   wording does not have to match: a French sense with the same meaning in
-  other words counts, and so does one that includes it (障害 has the
-  English senses "hindrance; obstruction; obstacle", "damage; malfunction"
-  and "handicap", and the French sense "obstacle": the first is covered,
-  the other two are not);
+  other words counts, and so does one of its glosses. The French does not
+  have to render every gloss of the English sense, as long as it gives its
+  main meaning (for the English sense "obstacle; impediment; hindrance"
+  and the French sense "obstacle", answer `c`; for "disability; handicap"
+  and the same French sense, `n`);
 - `n` (non couvert): none of the French senses gives its meaning. A French
   sense that is only related to it does not count: another meaning of the
   word, or a broader meaning that the English sense narrows down, does
