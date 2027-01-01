@@ -100,18 +100,25 @@ def shared_notes(senses):
     ]
 
 
-def select_senses(senses, lang, english="fallback"):
+def select_senses(senses, lang, english="partial"):
     """The senses to show in a dictionary in lang: those in lang, or the
-    English ones if there are none. With english="always", the English
-    senses come after those in lang. They always do when those in lang come
-    from another source, which isn't aligned with JMdict."""
+    English ones if there are none. The English senses also come after those
+    in lang if there are fewer of these, as some meanings are then probably
+    missing (english="partial"), or in all entries (english="always"), but
+    not with english="fallback". They always do when those in lang come from
+    another source, which isn't aligned with JMdict."""
     if lang == "eng":
         return senses
     in_lang = [sense for sense in senses if sense.lang == lang]
     in_english = [sense for sense in senses if sense.lang == "eng"]
-    if in_lang and english == "fallback" and not any(sense.source for sense in in_lang):
-        return in_lang
-    return in_lang + in_english
+    if (
+        not in_lang
+        or english == "always"
+        or any(sense.source for sense in in_lang)
+        or (english == "partial" and len(in_lang) < len(in_english))
+    ):
+        return in_lang + in_english
+    return in_lang
 
 
 def language_coverage(entries, lang):
@@ -226,7 +233,7 @@ def write_index(
     date=None,
     cover_name=None,
     lang="eng",
-    english="fallback",
+    english="partial",
     frontmatter=None,
     cover_title=None,
     names_last=False,

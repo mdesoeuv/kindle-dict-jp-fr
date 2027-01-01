@@ -8,9 +8,10 @@ COMPRESSION ?= 1
 GLOSS_LANG ?= fre
 
 # When to show the English senses in another language, marked [en]: only for
-# the entries with no sense in that language (fallback), or after those
-# senses too (always).
-ENGLISH ?= fallback
+# the entries with no sense in that language (fallback), also after those
+# senses if there are fewer of them than of English ones (partial), or always
+# after them (always).
+ENGLISH ?= partial
 
 # The definitions from the Wiktionary for the entries with no sense in the
 # language, marked [wikt] (see complement.py). Empty for none.
@@ -85,6 +86,7 @@ ifeq ($(GLOSS_LANG), eng)
 else
 	JMDICT = JMdict.gz
 	FLAGS += --lang $(GLOSS_LANG) --english $(ENGLISH)
+	CHECK_FLAGS += --english $(ENGLISH)
 endif
 
 ifneq ($(COMPLEMENT),)

@@ -63,8 +63,13 @@ SHOKUDOU = [Sense(["n"], [], ["esophagus", "oesophagus", "gullet"], [], [])]
     "senses,english,selected",
     [
         (TABERU, "fallback", [MANGER]),
+        (TABERU, "partial", [MANGER, EAT, LIVE_ON]),
         (TABERU, "always", [MANGER, EAT, LIVE_ON]),
+        # As many French senses as English ones.
+        ([EAT, MANGER], "partial", [MANGER]),
+        ([EAT, MANGER], "always", [MANGER, EAT]),
         (SHOKUDOU, "fallback", SHOKUDOU),
+        (SHOKUDOU, "partial", SHOKUDOU),
         (SHOKUDOU, "always", SHOKUDOU),
     ],
 )

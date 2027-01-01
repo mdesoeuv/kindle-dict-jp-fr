@@ -180,7 +180,7 @@ def test_select_senses():
     # The English senses follow those of another source in both modes.
     english = Sense(["n"], [], ["gullet"], [], [])
     wiktionary = Sense([], [], ["Œsophage."], [], [], "fre", WIKTIONARY)
-    for mode in ("fallback", "always"):
+    for mode in ("fallback", "partial", "always"):
         assert select_senses([english, wiktionary], "fre", mode) == [
             wiktionary,
             english,

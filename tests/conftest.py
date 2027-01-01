@@ -181,6 +181,18 @@ def output_french_translated(tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
+def output_french_fallback(tmp_path_factory):
+    """The same as output_french, with no English senses after French ones."""
+    return build(
+        tmp_path_factory.mktemp("french-fallback"),
+        "JMdict.gz",
+        *FRENCH,
+        "--english",
+        "fallback",
+    )
+
+
+@pytest.fixture(scope="session")
 def output_french_always(tmp_path_factory):
     """The same, with the English senses after the French ones."""
     return build(

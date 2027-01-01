@@ -34,10 +34,20 @@ def test_english(output, capsys):
     assert "; 0 entries that match no source entry" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("fixture", ["output_french", "output_french_always"])
-def test_french(fixture, request, capsys):
-    output = request.getfixturevalue(fixture)
-    assert run(output, "fre", "JMdict.gz", *DICTIONARIES) == 0
+# The French builds, by the --english that they were made with.
+MODES = {
+    "fallback": "output_french_fallback",
+    "partial": "output_french",
+    "always": "output_french_always",
+}
+
+
+@pytest.mark.parametrize("given", [True, False])
+@pytest.mark.parametrize("mode", MODES)
+def test_french(mode, given, request, capsys):
+    output = request.getfixturevalue(MODES[mode])
+    option = ["--english", mode] if given else []
+    assert run(output, "fre", "JMdict.gz", *option, *DICTIONARIES) == 0
     out = capsys.readouterr().out.splitlines()[-3:]
     # The same words in jmdict and combined, the same names in jmnedict and
     # combined, and words in both languages.
@@ -45,6 +55,15 @@ def test_french(fixture, request, capsys):
     (french, english, _, _), (_, _, names, _), combined = counts
     assert combined == [french, english, names, 0]
     assert french > 0 and english > 0 and names > 0
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("other", MODES)
+def test_other_english(mode, other, request):
+    # Each mode shows the English senses of other entries.
+    output = request.getfixturevalue(MODES[mode])
+    status = run(output, "fre", "JMdict.gz", "--english", other, "jmdict")
+    assert status == (0 if mode == other else 1)
 
 
 def test_complement(output_french_complement, capsys):

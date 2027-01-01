@@ -28,18 +28,20 @@ def senses(entry):
     ]
 
 
+# One French sense for two English ones: these are hidden only by fallback.
+TABERU = [
+    "v1, vt manger",
+    "[en] v1, vt to eat",
+    "[en] v1, vt to live on (e.g. a salary); to live off; to subsist on",
+]
+
+
 @pytest.mark.parametrize(
     "fixture,taberu",
     [
-        ("output_french", ["v1, vt manger"]),
-        (
-            "output_french_always",
-            [
-                "v1, vt manger",
-                "[en] v1, vt to eat",
-                "[en] v1, vt to live on (e.g. a salary); to live off; to subsist on",
-            ],
-        ),
+        ("output_french_fallback", ["v1, vt manger"]),
+        ("output_french", TABERU),
+        ("output_french_always", TABERU),
     ],
 )
 def test_french(request, fixture, taberu):
@@ -47,7 +49,7 @@ def test_french(request, fixture, taberu):
     combined = entries(output, "combined")
     # The POS of the English senses come first.
     assert senses(find_entry(combined, "食べる")) == taberu
-    # No French sense: the English ones, marked, in both modes.
+    # No French sense: the English ones, marked, in all modes.
     assert senses(find_entry(combined, "食道")) == [
         "[en] n esophagus; oesophagus; gullet"
     ]
@@ -55,16 +57,16 @@ def test_french(request, fixture, taberu):
     assert senses(find_entry(combined, "田中")) == ["nom de famille, lieu Tanaka"]
 
 
-def test_french_notes(output_french, output_french_always):
+def test_french_notes(output_french_fallback, output_french):
     # Both English senses of 下さる are honorific and usually in kana, so
     # the French sense is too. The notes have French labels.
     notes = "v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana"
-    assert senses(find_entry(entries(output_french, "combined"), "下さる")) == [
-        f"{notes} donner (hum.)"
-    ]
-    always = senses(find_entry(entries(output_french_always, "combined"), "下さる"))
-    assert always[0] == f"{notes} donner (hum.)"
-    assert always[1].startswith(f"[en] {notes} to give;")
+    assert senses(
+        find_entry(entries(output_french_fallback, "combined"), "下さる")
+    ) == [f"{notes} donner (hum.)"]
+    partial = senses(find_entry(entries(output_french, "combined"), "下さる"))
+    assert partial[0] == f"{notes} donner (hum.)"
+    assert partial[1].startswith(f"[en] {notes} to give;")
 
 
 def test_french_opf(output, output_french):
@@ -103,7 +105,9 @@ def test_french_names_last(output, output_french):
     assert not any(name.startswith("n-") for name in files(output))
 
 
-@pytest.mark.parametrize("fixture", ["output_french", "output_french_always"])
+@pytest.mark.parametrize(
+    "fixture", ["output_french", "output_french_fallback", "output_french_always"]
+)
 def test_french_inflections(request, output, fixture):
     # The same orthographies and inflected forms as in English.
     def index(output):

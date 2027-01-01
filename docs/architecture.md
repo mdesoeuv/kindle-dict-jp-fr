@@ -72,26 +72,29 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 
 1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict, et les sens vides, sont écartés dès la lecture.
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
-3. Si l'entrée a des sens français, ils sont affichés. Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
+3. Si l'entrée a des sens français, ils sont affichés, suivis des sens anglais s'il y a moins de sens français que de sens anglais (voir l'option `--english` plus bas). Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
 4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]` et suivi, comme dans le projet d'origine, de ses propres catégories et notes.
 5. Si une entrée sans sens français a reçu des définitions du Wiktionnaire (voir [Compléments](#compléments-du-wiktionnaire)), elles sont affichées d'abord, chacune précédée du marqueur `[wikt]`, puis tous les sens anglais comme au point 4, quel que soit le mode `--english`. Il en va de même des définitions jugées (voir [Définitions jugées](#définitions-jugées)), précédées de `[jibiki]` ou de `[wikt]`, et des traductions par un modèle (voir [Traductions par un modèle](#traductions-par-un-modèle)), précédées de `[ia]`.
 6. Les noms de JMnedict ne passent pas par cette sélection et ne portent pas de marqueur : ils n'ont pas de définition, seulement une transcription et un type, dont le libellé est en français.
 
 L'option `--english` règle le sort de l'anglais quand le français existe :
 
-- `fallback` (valeur par défaut) le masque ;
-- `always` l'ajoute après le français, toujours marqué `[en]`, chaque sens anglais avec ses catégories. Ce mode compense le fait que le français ne couvre pas toujours tous les sens d'un mot.
+- `partial` (valeur par défaut) l'ajoute après le français quand l'entrée a moins de sens français que de sens anglais, et le masque sinon ;
+- `always` l'ajoute après le français dans toutes les entrées ;
+- `fallback` le masque toujours.
+
+L'anglais ajouté est complet, toujours marqué `[en]`, chaque sens avec ses catégories. Il compense le fait que le français de JMdict ne couvre pas toujours tous les sens d'un mot : 違う a quatre sens anglais et un seul sens français, « être différent; différer ». Comme les sens français ne sont pas alignés sur les sens anglais, rien ne dit lesquels manquent : le mode `partial` compare seulement leur nombre. Il ajoute donc parfois l'anglais à une entrée dont l'unique sens français réunit tous les sens anglais, et il ne voit pas un sens manquant dans une entrée qui a autant de sens dans les deux langues. Sur les données du 31 décembre 2026, il ajoute l'anglais à 5 300 entrées, dont 4 633 courantes, et 1,2 Mo de HTML (0,5 %).
 
 Rendu de 食べる, dont JMdict donne deux sens anglais et un sens français, une ligne par sens (sans l'accent de hauteur, souligné dans le fichier). Les catégories sont placées dans le premier sens plutôt que sur une ligne à part, parce que la fenêtre de définition de la Kindle n'affiche que quelques lignes. Les définitions sont celles du fichier source.
 
 | Mode | Rendu |
 |---|---|
 | `fallback` | **たべる【食べる;喰べる】**<br>_v1, vt_ manger |
-| `always` | **たべる【食べる;喰べる】**<br>_v1, vt_ manger<br>[en] _v1, vt_ to eat<br>[en] _v1, vt_ to live on (e.g. a salary); to live off; to subsist on |
+| `partial`, `always` | **たべる【食べる;喰べる】**<br>_v1, vt_ manger<br>[en] _v1, vt_ to eat<br>[en] _v1, vt_ to live on (e.g. a salary); to live off; to subsist on |
 
-Une entrée sans français, comme 食道, donne dans les deux modes : **しょくどう【食道】**, puis [en] _n_ esophagus; oesophagus; gullet.
+Une entrée sans français, comme 食道, donne dans les trois modes : **しょくどう【食道】**, puis [en] _n_ esophagus; oesophagus; gullet.
 
-Les deux sens anglais de 下さる portent les notes « honorific or respectful (sonkeigo) language » et « word usually written using kana alone ». Son sens français les reçoit donc, avec leur libellé français : _v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana_ donner (hum.). Sur les données du 30 décembre 2026, 1 237 des 15 336 entrées en français affichent ainsi au moins une note. 1 106 autres ont des notes sur une partie de leurs sens anglais seulement : elles ne sont visibles qu'avec `--english always`.
+Les deux sens anglais de 下さる portent les notes « honorific or respectful (sonkeigo) language » et « word usually written using kana alone ». Son sens français les reçoit donc, avec leur libellé français : _v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana_ donner (hum.). Sur les données du 30 décembre 2026, 1 237 des 15 336 entrées en français affichent ainsi au moins une note. 1 106 autres ont des notes sur une partie de leurs sens anglais seulement : elles ne sont visibles que si les sens anglais sont affichés.
 
 ## Compléments du Wiktionnaire
 
@@ -136,7 +139,7 @@ Chaque traduction porte la marque `[ia]`, et tous les sens anglais suivent : ils
 
 | Fichier | Modification |
 |---|---|
-| `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= fallback` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
+| `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= partial` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
 | `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang`, `--english`, `--complement`, `--judged` et `--translated` ; titres pris dans `labels.py` |
 | `dictionary.py` | Champs `lang` et `source` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et les marqueurs `[en]`, `[wikt]`, `[jibiki]` et `[ia]` ; `Entry` garde le numéro `ent_seq` |
 | `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict, les 11 registres du Wiktionnaire |
@@ -192,7 +195,7 @@ La précision se vérifie à trois niveaux : la sortie anglaise ne change pas, c
 | Niveau | Contrôle | Critère de réussite |
 |---|---|---|
 | Non-régression | `make test` avec `--lang eng` | Les fichiers de référence existants passent sans mise à jour |
-| Sélection des sens | Tests unitaires de `select_senses` : entrée avec et sans français, modes `fallback` et `always` | Les quatre cas donnent le rendu décrit plus haut |
+| Sélection des sens | Tests unitaires de `select_senses` : entrée avec et sans français, modes `fallback`, `partial` et `always` | Chaque cas donne le rendu décrit plus haut |
 | Flexions | Test sur un verbe ayant des sens français | Les balises `idx:iform` sont identiques à celles de la version anglaise |
 | Fidélité | `make check` sur le build complet : les définitions non marquées `[en]` d'une entrée sont exactement les sens français d'une entrée de JMdict qui a les mêmes graphies, dans le même ordre | Zéro écart |
 | Compléments | `make check` : les définitions marquées `[wikt]` d'une entrée sont exactement celles que les règles donnent, recalculées par `fidelity.py` à partir de l'extrait du Wiktionnaire ; de même pour les définitions jugées, à partir de `juge.fre.tsv`, et pour les traductions marquées `[ia]`, à partir de `traduction.fre.tsv` | Zéro écart |
@@ -204,7 +207,7 @@ Le contrôle de fidélité est la garantie directe de l'exigence « pas de mots 
 
 `fidelity.py` relit les fichiers `entry-*.html` générés et les deux fichiers sources. Il lit les sources avec un autre analyseur XML que celui du générateur (ElementTree), pour qu'une erreur du générateur ne se répète pas dans son contrôle. Chaque entrée générée doit correspondre à une entrée source qui a toutes ses graphies et lectures, dans l'un de ces trois cas :
 
-- une entrée de JMdict qui a des sens français : tous ses sens français, sans marque et dans l'ordre, suivis de tous ses sens anglais marqués `[en]` (mode `always`) ou d'aucun (mode `fallback`) ;
+- une entrée de JMdict qui a des sens français : tous ses sens français, sans marque et dans l'ordre, suivis de tous ses sens anglais marqués `[en]` ou d'aucun, selon le mode `--english` que `make check` transmet (sans cette option, les deux sont acceptés) ;
 - une entrée de JMdict sans sens français : tous ses sens anglais, marqués `[en]`, précédés des définitions du Wiktionnaire qui lui reviennent, marquées `[wikt]`, s'il y en a, ou sinon des définitions jugées qui lui reviennent, marquées `[jibiki]` ou `[wikt]`, ou sinon des traductions qui lui reviennent, marquées `[ia]` ;
 - une entrée de JMnedict : toutes ses transcriptions, sans marque.
 

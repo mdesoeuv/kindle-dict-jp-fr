@@ -2,14 +2,19 @@
 
 Usage: python3 fidelity.py [--lang CODE] [--jmdict FILE] [--jmnedict FILE]
                            [--complement FILE] [--judged FILE]
-                           [--translated FILE] [-o DIR]
+                           [--translated FILE]
+                           [--english fallback|partial|always] [-o DIR]
                            [jmdict|jmnedict|combined ...]
 
 Every entry of the entry-*.html files must be one of the source, with the
 same definitions, in the same order:
 
 - a JMdict entry with senses in the language: all of them, without a mark,
-  followed by all of its English senses, marked [en], or by none;
+  followed by all of its English senses, marked [en], or by none. With
+  --english, the option that the dictionary was built with, it must be the
+  one that the option asks for: none (fallback), all of them (always), or
+  all of them only if the entry has more of them than senses in the
+  language (partial);
 - a JMdict entry with English senses only: all of them, marked [en] (without
   a mark in an English dictionary). With --complement, the file of
   definitions from the Wiktionary that the dictionary was built with, the
@@ -313,6 +318,20 @@ def read_output(paths, lang):
             yield orths, unmarked, marked, added
 
 
+def english_agrees(marked, senses, lang, english):
+    """Whether marked, the English senses shown after all of the senses in
+    lang of an entry, are those that the option --english asks for; either
+    all of them or none if it isn't known."""
+    if lang == ENGLISH:
+        return not marked
+    if english is None:
+        return marked in ([], senses[ENGLISH])
+    shown = english == "always" or (
+        english == "partial" and len(senses[ENGLISH]) > len(senses[lang])
+    )
+    return marked == (senses[ENGLISH] if shown else [])
+
+
 def matches(
     orths,
     unmarked,
@@ -324,6 +343,7 @@ def matches(
     complement,
     judged,
     translated,
+    english,
 ):
     """The entries of the sources that an entry of the output can be, with
     the same definitions: for each, its kind (lang, ENGLISH, COMPLEMENTED,
@@ -334,7 +354,7 @@ def matches(
                 if (
                     not added
                     and unmarked == senses[lang]
-                    and (not marked or (lang != ENGLISH and marked == senses[ENGLISH]))
+                    and english_agrees(marked, senses, lang, english)
                 ):
                     yield lang, vocabulary, i
             elif not unmarked and marked and marked == senses[ENGLISH]:
@@ -360,7 +380,14 @@ def matches(
 
 
 def check(
-    paths, lang, vocabulary, names, complement=None, judged=None, translated=None
+    paths,
+    lang,
+    vocabulary,
+    names,
+    complement=None,
+    judged=None,
+    translated=None,
+    english=None,
 ):
     """The number of entries of each kind in the entry files, and the
     entries that match no entry of the sources."""
@@ -379,6 +406,7 @@ def check(
                 complement,
                 judged,
                 translated,
+                english,
             )
         )
         if not found:
@@ -424,6 +452,11 @@ def main(argv=None):
         help="the --translated the dictionaries were built with, if any",
     )
     parser.add_argument(
+        "--english",
+        choices=["fallback", "partial", "always"],
+        help="the --english the dictionaries were built with (default: any)",
+    )
+    parser.add_argument(
         "-o", "--output-dir", default=".", help="where the entry-*.html files are"
     )
     args = parser.parse_args(argv)
@@ -458,6 +491,7 @@ def main(argv=None):
             complement,
             judged,
             translated,
+            args.english,
         )
         kinds = [f"{counts[args.lang]} entries in {args.lang}"]
         if args.lang != ENGLISH:
