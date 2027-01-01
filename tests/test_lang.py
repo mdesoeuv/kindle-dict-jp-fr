@@ -39,8 +39,8 @@ TABERU = [
 @pytest.mark.parametrize(
     "fixture,taberu",
     [
-        ("output_french_fallback", ["v1, vt manger"]),
-        ("output_french", TABERU),
+        ("output_french", ["v1, vt manger"]),
+        ("output_french_partial", TABERU),
         ("output_french_always", TABERU),
     ],
 )
@@ -57,14 +57,14 @@ def test_french(request, fixture, taberu):
     assert senses(find_entry(combined, "田中")) == ["nom de famille, lieu Tanaka"]
 
 
-def test_french_notes(output_french_fallback, output_french):
+def test_french_notes(output_french, output_french_partial):
     # Both English senses of 下さる are honorific and usually in kana, so
     # the French sense is too. The notes have French labels.
     notes = "v5aru, vt, honorifique (sonkeigo), s'écrit en général en kana"
-    assert senses(
-        find_entry(entries(output_french_fallback, "combined"), "下さる")
-    ) == [f"{notes} donner (hum.)"]
-    partial = senses(find_entry(entries(output_french, "combined"), "下さる"))
+    assert senses(find_entry(entries(output_french, "combined"), "下さる")) == [
+        f"{notes} donner (hum.)"
+    ]
+    partial = senses(find_entry(entries(output_french_partial, "combined"), "下さる"))
     assert partial[0] == f"{notes} donner (hum.)"
     assert partial[1].startswith(f"[en] {notes} to give;")
 
@@ -106,7 +106,7 @@ def test_french_names_last(output, output_french):
 
 
 @pytest.mark.parametrize(
-    "fixture", ["output_french", "output_french_fallback", "output_french_always"]
+    "fixture", ["output_french", "output_french_partial", "output_french_always"]
 )
 def test_french_inflections(request, output, fixture):
     # The same orthographies and inflected forms as in English.

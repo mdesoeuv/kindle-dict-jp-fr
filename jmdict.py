@@ -571,8 +571,8 @@ def get_args(argv=None):
     arg_parser.add_argument(
         "--english",
         choices=["fallback", "partial", "always"],
-        default="partial",
-        help="With --lang, when to show the English senses, marked [en]: only for the entries with no sense in that language (fallback), also after those senses if there are fewer of them than of English ones (partial, the default), or always after them (always)",
+        default="fallback",
+        help="With --lang, when to show the English senses, marked [en]: only for the entries with no sense in that language (fallback, the default), also after those senses if there are fewer of them than of English ones (partial), or always after them (always)",
     )
     arg_parser.add_argument(
         "--complement",

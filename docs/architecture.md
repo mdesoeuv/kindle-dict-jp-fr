@@ -72,16 +72,18 @@ Les noms de JMnedict rejoignent le pipeline à l'écriture : ils ne passent ni p
 
 1. L'analyse ne garde que les sens anglais et ceux de la langue cible. Les autres langues de JMdict, et les sens vides, sont écartés dès la lecture.
 2. Les catégories grammaticales et les flexions sont calculées à partir des sens anglais, avant toute sélection. C'est obligatoire : les sens français n'ont pas de catégorie (voir [Sources de données](sources-de-donnees.md)).
-3. Si l'entrée a des sens français, ils sont affichés, suivis des sens anglais s'il y a moins de sens français que de sens anglais (voir l'option `--english` plus bas). Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
+3. Si l'entrée a des sens français, ils sont affichés, seuls par défaut (voir l'option `--english` plus bas). Les catégories grammaticales, réunies depuis les sens anglais, sont affichées une fois, en tête du premier sens. Elles sont suivies des dialectes et des notes d'usage que **tous** les sens anglais portent : les sens français ne sont pas alignés sur les sens anglais, donc une note portée par une partie des sens anglais seulement pourrait ne pas s'appliquer au sens français.
 4. Sinon, les sens anglais sont affichés, chacun précédé du marqueur `[en]` et suivi, comme dans le projet d'origine, de ses propres catégories et notes.
 5. Si une entrée sans sens français a reçu des définitions du Wiktionnaire (voir [Compléments](#compléments-du-wiktionnaire)), elles sont affichées d'abord, chacune précédée du marqueur `[wikt]`, puis tous les sens anglais comme au point 4, quel que soit le mode `--english`. Il en va de même des définitions jugées (voir [Définitions jugées](#définitions-jugées)), précédées de `[jibiki]` ou de `[wikt]`, et des traductions par un modèle (voir [Traductions par un modèle](#traductions-par-un-modèle)), précédées de `[ia]`.
 6. Les noms de JMnedict ne passent pas par cette sélection et ne portent pas de marqueur : ils n'ont pas de définition, seulement une transcription et un type, dont le libellé est en français.
 
 L'option `--english` règle le sort de l'anglais quand le français existe :
 
-- `partial` (valeur par défaut) l'ajoute après le français quand l'entrée a moins de sens français que de sens anglais, et le masque sinon ;
-- `always` l'ajoute après le français dans toutes les entrées ;
-- `fallback` le masque toujours.
+- `fallback` (valeur par défaut) le masque toujours ;
+- `partial` l'ajoute après le français quand l'entrée a moins de sens français que de sens anglais, et le masque sinon ;
+- `always` l'ajoute après le français dans toutes les entrées.
+
+Le mode `partial` a été le défaut quelques heures, le 1er janvier 2027 : à l'essai sur la Kindle, l'anglais après le français gênait la lecture, et `fallback` est redevenu le défaut.
 
 L'anglais ajouté est complet, toujours marqué `[en]`, chaque sens avec ses catégories. Il compense le fait que le français de JMdict ne couvre pas toujours tous les sens d'un mot : 違う a quatre sens anglais et un seul sens français, « être différent; différer ». Comme les sens français ne sont pas alignés sur les sens anglais, rien ne dit lesquels manquent : le mode `partial` compare seulement leur nombre. Il ajoute donc parfois l'anglais à une entrée dont l'unique sens français réunit tous les sens anglais, et il ne voit pas un sens manquant dans une entrée qui a autant de sens dans les deux langues. Sur les données du 31 décembre 2026, il ajoute l'anglais à 5 300 entrées, dont 4 633 courantes, et 1,2 Mo de HTML (0,5 %).
 
@@ -139,7 +141,7 @@ Chaque traduction porte la marque `[ia]`, et tous les sens anglais suivent : ils
 
 | Fichier | Modification |
 |---|---|
-| `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= partial` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
+| `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= fallback` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
 | `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang`, `--english`, `--complement`, `--judged` et `--translated` ; titres pris dans `labels.py` |
 | `dictionary.py` | Champs `lang` et `source` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et les marqueurs `[en]`, `[wikt]`, `[jibiki]` et `[ia]` ; `Entry` garde le numéro `ent_seq` |
 | `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict, les 11 registres du Wiktionnaire |

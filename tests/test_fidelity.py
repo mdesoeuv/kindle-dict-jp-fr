@@ -36,8 +36,8 @@ def test_english(output, capsys):
 
 # The French builds, by the --english that they were made with.
 MODES = {
-    "fallback": "output_french_fallback",
-    "partial": "output_french",
+    "fallback": "output_french",
+    "partial": "output_french_partial",
     "always": "output_french_always",
 }
 

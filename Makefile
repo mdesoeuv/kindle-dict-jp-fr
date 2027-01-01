@@ -11,7 +11,7 @@ GLOSS_LANG ?= fre
 # the entries with no sense in that language (fallback), also after those
 # senses if there are fewer of them than of English ones (partial), or always
 # after them (always).
-ENGLISH ?= partial
+ENGLISH ?= fallback
 
 # The definitions from the Wiktionary for the entries with no sense in the
 # language, marked [wikt] (see complement.py). Empty for none.
