@@ -46,6 +46,8 @@
 1010340	f77eac5c	j	1,2	Onomatopée imitant le bruit que l’on fait en rayant, en grattant, en écrasant, en mordant dans, en arrachant ou en déchirant quelque chose.
 1010350	3888b567	j	1	Se dévoiler.
 1010980	a4e8b989	j	1	Souffler, fumer.
+1012430	09aaf17d	j	1	D’une façon sensible.
+1012430	09aaf17d	j	2	Onomatopée représentant le bruit d'un objet qui se brise.
 1012520	cad9df8e	e	1	peut-être
 1012520	cad9df8e	e	1	possiblement
 1012840	e2ead136	w	1	Dangereux, risqué.
@@ -1592,6 +1594,7 @@
 1149740	8b4308f4	e	1	sous-espèce
 1150070	c42aed78	j	1	Amitâbha.
 1150200	b92c4b5e	j	1	{f.} Tristesse et joie.
+1150420	9be3c4c9	j	2	Qui excite la pitié.
 1150510	dec7836b	j	1	Aimable, charmant, gracieux, joli.
 1150520	f27fc22e	j	1	{f.} Education donnée avec tendresse.
 1150620	539fd266	j	1	{m.} Attrait, charme, {f.} amabilité, aménité, fascination.
@@ -1879,6 +1882,7 @@
 1180530	4a20beea	j	1	{f.} Apposition d’un sceau ou d’un cachet, {m.} timbrage.
 1180580	5f378bc3	j	1	Placer en travers, coucher horizontalement ou à plat.
 1180580	5f378bc3	j	2	Ceindre, porter à la ceinture.
+1180900	49983eb9	j	1,2	{f.} Intersection, traversée, {m.} croisement.
 1180970	8b3da11b	j	2	{f.pl.} Vagues transversales, vagues de côté.
 1180970	8b3da11b	e	1	onde transversale
 1181270	e6aacaf9	j	1	{m.} Style européen, {f.} mode européenne.
@@ -2130,6 +2134,7 @@
 1210510	725a4c6f	j	1	Temps froid.
 1210510	725a4c6f	j	2	Agar-agar.
 1210530	6fa89d6c	j	1	{m.} Vent froid.
+1210570	cf67213d	j	1	{f.} Impression et publication, publication, édition.
 1211060	9181f468	j	1	{m.} Registre de quêtes.
 1211170	c76a2866	j	1,3	Rouler en haut, relever en roulant, élever, faire monter, soulever, faire tourbillonner.
 1211170	c76a2866	j	2	Enlever, voler, dérober, soutirer, prendre par force, duper quelqu’un.
@@ -2156,6 +2161,8 @@
 1212680	08ce775f	j	1	{f.} Coutume, pratique, habitude, {m.} usage.
 1212720	c63953b0	j	1	{m.} Usage courant, emploi ordinaire.
 1212980	526934af	j	1	{m.} Cri de joie, vivat, hourra, {f.} acclamation.
+1213260	91027ea5	j	1	Chine et {m.} Japon.
+1213260	91027ea5	j	2	Langues chinoise et japonaise.
 1213600	94f78176	e	6	miellat
 1213650	1bfbac7f	e	1	auditeur
 1213650	1bfbac7f	e	1	auditrice
@@ -2268,6 +2275,7 @@
 1226090	200a8631	j	1	{f.} Salle des délibérations.
 1226100	aecc4fba	j	1	{m.} Procès-verbal d’un débat.
 1226110	0bdaec50	j	1	{f.} Salle des délibérations.
+1226200	42352381	j	1	Puiser dans, vider avec une cuiller ou avec une écope.
 1226520	12af7a90	j	1	Se presser en foule.
 1226530	4780c718	j	1	Se rapprocher, avancer tout près.
 1226650	ca85fbc0	j	1	{m.} Membre honoraire.
@@ -2596,6 +2604,7 @@
 1255400	117979e9	j	1	{f.} Hémophilie.
 1255580	46cc0e2a	w	1	couronne de laurier
 1255700	141b72e5	j	1	{m.} Revenu mensuel.
+1255780	e00b9659	j	2	Lune et soleil.
 1255940	10a02789	j	1	Un cas, un sujet, une affaire, une matière.
 1256210	e485efcb	j	1	{m.} Examen médical.
 1256270	1650552b	e	1	assurance maladie
@@ -2651,6 +2660,7 @@
 1260150	d46e41ad	j	3	Juger, apprécier.
 1260150	d46e41ad	j	4	Comparer, assimiler, représenter comme ressemblant.
 1260280	30d1283f	j	1	Un homme sage, un sage.
+1260330	48716cbe	j	1	Les bords d’un toit.
 1260340	5f865203	j	1	Le dessous d’un avant-toit.
 1260860	ced386ad	j	1	{m.} Capital, fonds, principal.
 1261070	8a665bba	j	1	Capital engagé.
@@ -3195,6 +3205,7 @@
 1308305	d8c2a89b	w	1	marché (Concept économique pour parler de l’échange de produits)
 1308305	d8c2a89b	w	1,2	marché
 1308510	472b9337	j	1	{f.} Organisation municipale d’une cité.
+1308540	277ee9a5	j	1	{f.} Administration municipale d’une cité.
 1308630	eab00a5e	e	1	tramway
 1308630	eab00a5e	e	1	tram
 1308720	ce1f46c4	j	1	{m.} Droit de cité, droit de citoyen.
@@ -3242,6 +3253,7 @@
 1312790	f9d8a659	j	1	{m.} Capital.
 1313140	e0f93756	j	1	Chirurgien-dentiste
 1313280	a543175f	j	2	Traces de dents.
+1313350	e050349b	j	1	{f.} Roue dentée, roue d'engrenage.
 1313690	4d7dad3c	j	1	{m.} Entrepreneur.
 1313880	6da7f66c	j	1	Après le fait, après le coup, après que la chose a eu lieu, ex post facto.
 1314210	2677bc5c	a	1	encyclopédie
@@ -3272,6 +3284,7 @@
 1316730	a147c903	j	1	Sous-directeur d'une compagnie, d’un bureau ou d’une administration.
 1316870	7270a3ee	j	1	{f.} Administration des eaux, amélioration du régime des eaux fluviales.
 1317060	cf68efd5	j	1	{m.} Magnétisme.
+1317140	ba6381a4	j	1	{m.} Arrangement à l’amiable, compromis.
 1317260	113249d3	j	1	{f.pl.} Boucles d’oreilles, {m.pl:} pendants d’oreilles.
 1317540	fd76ede0	j	1	{f.} Subsistance assurée par soi-même.
 1317550	d7d68c24	j	1	{f.} Indépendance, {m.} état de celui qui se suffit à lui-même.
@@ -3688,6 +3701,7 @@
 1356200	45230215	j	1	{m.} Bande, compagnie d’habitués, clientèle, {m.pl:} habitués.
 1356340	c5cd8b1f	j	1	{m.pl.} Sentiments.
 1356460	a7541007	j	1	Traitement de l'information
+1356740	5bd282c4	w	1	tatami
 1357010	6d6205ec	j	1	Hériter de, obtenir par transfert.
 1357090	376f3242	j	1	{m.} Brassage, {f.} fabrication par le brassage.
 1357400	4332ce99	j	1	Tisser ensemble, entrelacer, entremêler.
@@ -3787,6 +3801,7 @@
 1365360	9e9c2938	j	1	{m.} Chef, patron.
 1365430	63b55747	j	1	{f.} Amitié, intimité.
 1365760	be647042	j	1	Remplacement, {f.} suppléance.
+1365830	bc3c5c08	j	1	Corps, {f.} personne.
 1365960	5aaf8905	j	1	Marche en avant, avance.
 1365960	5aaf8905	j	1	Progrès, avancement.
 1366050	7a82e2c4	j	1	{m.} Assaut, {f.} charge, attaque.
@@ -4144,6 +4159,7 @@
 1403090	3ad32d4d	j	1	{m.} Trouble, tumulte, désordre, rassemblement tumultueux, {f.} perturbation, émeute, rébellion, révolte.
 1403140	9409b098	j	1	Augmentation du personnel.
 1403230	a74591a4	j	1	{f.} Augmentation du capital.
+1403520	5885fd2b	j	1	{m.} Ministre des finances.
 1403650	6a1465b2	j	1	{f.} Création de formes.
 1403920	f52f7e85	e	1	fossé
 1403920	f52f7e85	e	1	rigole
@@ -4591,6 +4607,9 @@
 1447880	da59be43	j	1	{f.} Marche vers l’Est.
 1448010	260152f9	j	1	{f.} Capitale de l’Est.
 1448150	942d3d5d	j	1	{f.} Contrée de l’Est, {m.} pays de l’Orient.
+1448350	5ae4d738	j	1	Faîtage.
+1448350	5ae4d738	j	1	Arête d'un toit, {m.} faîte d'une construction.
+1448350	5ae4d738	j	3	S'emploie pour compter les corps de bâtiment.
 1448380	708d1dc6	j	2,3	Maître charpentier, patron, maître ouvrier.
 1448380	708d1dc6	w	3	Maître artisan charpentier.
 1448380	708d1dc6	w	1	Soutien principal, pilier (d’une famille, d’une nation).
@@ -4921,12 +4940,15 @@
 1482150	815dbd2e	j	1	Mariage contracté à un âge déjà avancé.
 1482370	f8c9bfd9	j	1	{m.} Thé de qualité inférieure.
 1482400	bffb1ba2	e	1	classement
+1482410	1076000e	w	1	-ième, signifiant un ordre selon le contexte.
 1482420	e0e20931	j	1	Damier, échiquier.
 1482700	791ed823	j	1	Modestie, attitude humble, humilité.
 1482960	b3f9d0a1	j	1	Un oui ou un non.
 1483320	d4efde58	j	1	{f.} Douleur profonde, affliction, détresse, {m.} regret amer.
 1483340	51c65b9d	j	1	Mauvaise nouvelle.
 1483370	1b475e8d	e	1	pathétique
+1483490	c6282144	j	1	Présentation, introduction.
+1483490	c6282144	j	1	Publication, notification, annonce.
 1483520	2a5f3086	j	2	Égalité, parité, {m.} même niveau.
 1483520	2a5f3086	j	1,2	Comparaison, mise en parallèle, proportion.
 1483820	2ca09d82	j	1	{m.} Dessous de la peau, hypoderme.
@@ -5229,6 +5251,7 @@
 1516730	16aab57c	j	1	{m.} Écoulement des eaux.
 1516810	796bb0ac	e	1	débauche
 1516810	796bb0ac	e	1	dévergondage
+1516830	ece1a992	j	1	{f.} Non-intervention, {m.} laissez faire.
 1516850	4b5a514b	j	1	{f.} Radiation de la chaleur.
 1516890	7f75030e	j	1	Acquittement, {f.} levée d’une punition.
 1516960	bfed89e8	j	1	{m.} Carré.
@@ -5316,6 +5339,7 @@
 1527680	78b7c8c1	j	1	Un mineur.
 1527780	0e24445b	a	1	inconnue
 1527990	6fe3f82d	j	1	{m.} Paiement arriéré, non-paiement.
+1528040	7a6cce64	w	1	strictement inférieur
 1528110	1779ec38	e	1	futurisme
 1528120	45927db2	j	1	{f.} Inexécution, {m.} achèvement incomplet.
 1528220	e7a66f1a	j	1	Entrevue secrète.
@@ -5442,6 +5466,7 @@
 1542080	10a1991a	e	1	plaine de jeux
 1542180	6e92b44d	e	1	quartier chaud
 1542310	a3d96188	j	1	{f.} Existence nomade.
+1542640	099f6716	j	1	Hier soir.
 1542880	57f957dc	j	1	{m.} Cours préparatoire.
 1542930	7b06e5fd	e	1	prescience
 1543080	6bf460ac	j	1	{f.} Instruction de procès, {m.} examen préliminaire d’une cause criminelle.
@@ -5474,6 +5499,7 @@
 1547170	b4542994	j	1	{f.} Fille qu’une personne nourrit et élève comme si elle était sa propre enfant, fille adoptive.
 1547220	7d382c96	j	1	{m.} Père adoptif, père nourricier.
 1547230	7af49914	j	1	{f.} Mère adoptive, mère nourricière.
+1547290	18f74b87	j	1	{f.} Contrainte, répression, restriction, {m.} frein, contrôle.
 1547400	648ad66a	e	1	convoiter
 1547470	43170a5c	e	2	salle de bains
 1547470	43170a5c	e	1	bains
@@ -5849,6 +5875,7 @@
 1588460	8e106733	e	1	diseur de bonne aventure
 1588460	8e106733	e	1	diseuse de bonne aventure
 1588510	e0492298	j	1	Créance client
+1588620	57754487	j	1	Transport.
 1588680	9f9081bb	j	1	Intelligence profonde.
 1588680	9f9081bb	j	1	Discernement, intellect.
 1588780	0b81f531	j	1	Union conjugale, alliance.
@@ -5945,6 +5972,7 @@
 1595400	cada3c68	a	1	dugong
 1595450	25cf1ab0	j	1	{f.} Excellence, supériorité.
 1595470	281a95c2	j	1	Peinture des passions, description des sentiments.
+1596090	b6b36865	j	1	Avec peine, au prix de bien des efforts.
 1596300	2c3c09cc	j	1	La ligne entière, toute la ligne.
 1596340	095ce5cb	e	2	préquelle
 1596340	095ce5cb	e	2	antépisode
@@ -6055,7 +6083,9 @@
 1608540	d510c606	j	1	{m.} Sujet de conversation.
 1609150	dd5c54ff	j	2	Aller trop loin, dépasser le but.
 1609150	dd5c54ff	j	1	Passer devant.
+1610440	cba2d72c	j	1	{f.} Fin de la saison des pluies.
 1610575	854a6cdd	j	1	Pâte de haricots sucrés.
+1611730	a8002e19	j	2	Une personne totalement inconnue.
 1612400	db4e87e3	j	1	Vie, vigueur, vitalité.
 1613040	b05ee0df	j	1	Mer des Caraïbes
 1613050	16fbddf6	e	1	Calgary

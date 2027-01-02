@@ -14,8 +14,8 @@ shows the English senses after them with --english partial or always.
 
 prepare writes DIR/batches/NNN.txt, the entries that the build shows in
 English only (no French sense in JMdict, nothing from the two files), and
-DIR/keys/NNN.tsv. SELECTION is common (the default) or nf, as in
-tools/judge_prepare.py. Each block of a batch is an entry: its spellings and
+DIR/keys/NNN.tsv. SELECTION is common (the default), nf, or a file of
+rejected glosses, as in tools/judge_prepare.py. Each block of a batch is an entry: its spellings and
 readings, then a line for each English sense, with an identifier (s001),
 the codes of JMdict in brackets, the glosses and the notes. The translator
 (tools/translate_prompt.md) writes DIR/translations/NNN.tsv: the identifier
@@ -50,7 +50,14 @@ from collections import Counter
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from complement import english_digest
-from fidelity import Complement, Judged, read_entities, read_entries, read_jmdict
+from fidelity import (
+    Complement,
+    Judged,
+    read_entities,
+    read_entries,
+    read_jmdict,
+    read_rejected,
+)
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 COMMON = ("news1", "ichi1", "spec1", "gai1")
@@ -92,11 +99,14 @@ def prepare(
     batch_size=60,
     selection="common",
 ):
+    rejected = frozenset()
     if selection not in ("common", "nf"):
-        sys.exit(__doc__)
+        if not os.path.isfile(selection):
+            sys.exit(__doc__)
+        rejected = read_rejected(selection)
     complement = Complement(complement_path)
     judged = Judged(judged_path)
-    vocabulary = read_jmdict(jmdict_path, "fre")
+    vocabulary = read_jmdict(jmdict_path, "fre", rejected)
     entities = read_entities(jmdict_path)
     entries = []  # (band, number, seq, head, English senses)
     for i, entry in enumerate(read_entries(jmdict_path)):
@@ -112,6 +122,10 @@ def prepare(
             vocabulary.definitions[i]["fre"]
             or complement.expected(vocabulary, i)
             or judged.expected(vocabulary, i)
+        ):
+            continue
+        if rejected and not any(
+            gloss.get(XML_LANG) == "fre" for gloss in entry.iter("gloss")
         ):
             continue
         senses = []

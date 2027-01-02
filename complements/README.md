@@ -35,7 +35,7 @@ Le fichier contient toutes les définitions exploitables, sans tenir compte de J
 |---|---|
 | Sources | [Jibiki](https://jibiki.fr) (`https://jibiki.fr/data/Jibiki.fr/jibiki.fr_jpn_fra.xml.gz`, licence CC0) ; les lignes de `wiktionnaire.fre.tsv` que les règles du build refusent ; les traductions françaises des pages de mots japonais du Wiktionnaire japonais (`https://kaikki.org/jawiktionary/raw-wiktextract-data.jsonl.gz`, extraction du 19 décembre 2026) ; les traductions françaises des tables de traductions du Wiktionnaire anglais (`https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz`, extraction du 30 octobre 2026). Les Wiktionnaires sont sous CC BY-SA 4.0 |
 | Date du jugement | 31 décembre 2026, sur le JMdict du même jour (entrées courantes, puis entrées à priorité `nf` non courantes) |
-| Contenu | 8 158 définitions pour 6 691 entrées, dont 3 608 courantes : 5 662 de Jibiki, 247 du Wiktionnaire francophone, 253 du Wiktionnaire japonais, 1 996 du Wiktionnaire anglais |
+| Contenu | 8 188 définitions pour 6 716 entrées : 8 158 du jugement du 31 décembre (6 691 entrées, dont 3 608 courantes : 5 662 de Jibiki, 247 du Wiktionnaire francophone, 253 du Wiktionnaire japonais, 1 996 du Wiktionnaire anglais), et 30 du 2 janvier 2027 (27 de Jibiki, 3 du Wiktionnaire francophone) |
 | Marque dans le dictionnaire | `[jibiki]` ou `[wikt]`, selon la source |
 
 Chaque ligne est une définition qu'un modèle, utilisé comme juge, a acceptée pour une entrée de JMdict en la comparant aux sens anglais de cette entrée. Le modèle n'écrit et ne corrige rien : il accepte ou rejette, selon la consigne `tools/judge_prompt.md`. Les textes sont ceux des sources, y compris les marques de genre de Jibiki (`{m.}`, `{f.}`). Le fichier ne se modifie pas à la main.
@@ -64,7 +64,14 @@ python3 tools/judge_translations.py JMdict.gz complements/wiktionnaire.fre.tsv j
 python3 tools/judge_collect.py judge/queue-nf-2/translations 2
 python3 tools/judge_export.py JMdict.gz judge judge/translations judge/queue-nf-2 \
     judge/queue-nf-2/translations > complements/juge.fre.tsv
+# entrées courantes dont rejets.fre.tsv écarte tout le français (2 janvier 2027), deux juges par lot :
+python3 tools/judge_prepare.py JMdict.gz complements/wiktionnaire.fre.tsv jibiki.fr_jpn_fra.xml.gz judge/rejected 60 complements/rejets.fre.tsv
+python3 tools/judge_collect.py judge/rejected 2
+python3 tools/judge_export.py JMdict.gz judge judge/translations judge/queue-nf-2 \
+    judge/queue-nf-2/translations judge/rejected > complements/juge.fre.tsv
 ```
+
+Pour ces dernières entrées, les tables de traductions des Wiktionnaires japonais et anglais n'ont pas été consultées, et le Jibiki lu est celui du 2 janvier 2027 : 30 définitions de plus, pour 25 entrées.
 
 `tools/judge_translations.py` lit le fichier `juge.fre.tsv` de l'étape précédente, pour ne proposer des candidats qu'aux entrées qu'il ne sert pas ; le fichier a donc été écrit deux fois, la seconde avec les deux dossiers.
 
@@ -84,7 +91,7 @@ Au build, une entrée ne reçoit ces définitions que si elle n'a aucune défini
 |---|---|
 | Source | Les sens anglais de JMdict (CC BY-SA 4.0), traduits en français par un modèle |
 | Date de la traduction | 31 décembre 2026, sur le JMdict du même jour |
-| Contenu | 10 534 traductions pour 7 817 entrées, dont 4 343 courantes |
+| Contenu | 10 592 traductions pour 7 861 entrées : 10 534 du 31 décembre (7 817 entrées, dont 4 343 courantes), et 58 du 2 janvier 2027, pour 44 entrées courantes |
 | Marque dans le dictionnaire | `[ia]` |
 
 C'est le seul fichier du projet dont les textes ont été écrits par un modèle. Chaque ligne est la traduction d'un sens anglais d'une entrée courante, ou à priorité `nf`, que les deux autres fichiers laissent sans français. Un modèle l'a écrite, selon la consigne `tools/translate_prompt.md` ; un second modèle, qui n'a pas vu le travail du premier, l'a acceptée en la comparant au sens anglais, selon la consigne `tools/translate_check_prompt.md`. Le traducteur laisse de côté un sens qu'il ne sait pas rendre avec certitude, et le vérificateur rejette au moindre doute. Une personne n'en a relu que 20, tirées au hasard, le 1er janvier 2027 : toutes sont justes. Le fichier ne se modifie pas à la main : une traduction fausse se retire en refaisant traduire et vérifier son lot.
@@ -101,6 +108,10 @@ python3 tools/translate.py export JMdict.gz judge/model > complements/traduction
 python3 tools/translate.py prepare JMdict.gz complements/wiktionnaire.fre.tsv complements/juge.fre.tsv judge/model-nf 60 nf
 python3 tools/translate.py check judge/model-nf
 python3 tools/translate.py export JMdict.gz judge/model judge/model-nf > complements/traduction.fre.tsv
+# entrées courantes dont rejets.fre.tsv écarte tout le français, avec les mêmes étapes :
+python3 tools/translate.py prepare JMdict.gz complements/wiktionnaire.fre.tsv complements/juge.fre.tsv judge/model-rejected 60 complements/rejets.fre.tsv
+python3 tools/translate.py check judge/model-rejected
+python3 tools/translate.py export JMdict.gz judge/model judge/model-nf judge/model-rejected > complements/traduction.fre.tsv
 ```
 
 `check` glisse parmi les traductions à vérifier, tous les dix sens, un témoin : la traduction d'un sens d'une autre entrée, que le vérificateur doit rejeter. `export` refuse un lot dont un témoin a été accepté.
@@ -142,7 +153,7 @@ Une ligne par glose, quatre colonnes séparées par des tabulations :
 3. la glose, telle qu'elle est dans JMdict, aux espaces près ;
 4. le motif donné par le premier lecteur, pour qui relit le fichier ; il n'est jamais affiché.
 
-Au build (option `--rejected`), une ligne n'a d'effet que si les sens anglais de l'entrée ont toujours la même empreinte et si la glose est toujours là : une entrée que JMdict corrige retrouve toutes ses gloses. Un sens dont toutes les gloses sont écartées disparaît ; une entrée qui n'a plus de sens français est traitée comme une entrée sans français, et reçoit donc les définitions des trois fichiers ci-dessus si elle en a, ou s'affiche en anglais. Sur le JMdict du 31 décembre 2026, c'est le cas de 89 entrées : 23 reçoivent une définition du Wiktionnaire, 66 s'affichent en anglais en attendant d'être jugées et traduites comme les autres.
+Au build (option `--rejected`), une ligne n'a d'effet que si les sens anglais de l'entrée ont toujours la même empreinte et si la glose est toujours là : une entrée que JMdict corrige retrouve toutes ses gloses. Un sens dont toutes les gloses sont écartées disparaît ; une entrée qui n'a plus de sens français est traitée comme une entrée sans français, et reçoit donc les définitions des trois fichiers ci-dessus si elle en a, ou s'affiche en anglais. Sur le JMdict du 31 décembre 2026, c'est le cas de 89 entrées : 23 reçoivent une définition du Wiktionnaire par les règles du build. Les 66 autres ont été jugées puis traduites le 2 janvier 2027, comme les autres mots sans français (sélection `complements/rejets.fre.tsv` de `tools/judge_prepare.py` et de `tools/translate.py`, dossiers `judge/rejected/` et `judge/model-rejected/`) : 22 ont une définition jugée, 43 une traduction `[ia]`, et une seule (四捨五入) reste en anglais.
 
 ## `alignement.fre.tsv`
 

@@ -99,11 +99,11 @@ Mesure sur 300 entrées courantes tirées au hasard, un juge par entrée, rejets
 
 Relecture complète des 11 411 entrées courantes qui ont du français (`tools/reject.py`, dossier `judge/reject/`) : un premier lecteur par lot signale les gloses fausses ou trompeuses, un second relit à l'aveugle les entrées signalées, mêlées à 340 autres. 695 gloses de 588 entrées (5,2 %) sont signalées par les deux ; 115 gloses signalées par le premier seul sont gardées. Témoins : 1 033 sur 1 037 repérés en première lecture, 89 sur 90 en seconde.
 
-Intégration, acceptée le 2 janvier 2027 : `complements/rejets.fre.tsv` et l'option `--rejected`, activée par défaut. Sur les données du 31 décembre 2026, 499 entrées perdent une partie de leurs gloses et 89 les perdent toutes : 23 reçoivent une définition du Wiktionnaire, 66 s'affichent en anglais. `make check` : zéro écart.
+Intégration, acceptée le 2 janvier 2027 : `complements/rejets.fre.tsv` et l'option `--rejected`, activée par défaut. Sur les données du 31 décembre 2026, 499 entrées perdent une partie de leurs gloses et 89 les perdent toutes : 23 reçoivent une définition du Wiktionnaire. Les 66 autres sont passées le même jour par les paliers 3 et 4 (dossiers `judge/rejected/` et `judge/model-rejected/`) : deux juges ont accepté 30 définitions sur 101 candidats de Jibiki et du Wiktionnaire, pour 22 entrées (12 témoins rejetés) ; les 59 sens des 44 entrées restantes ont été traduits, et 58 traductions acceptées (5 témoins rejetés), pour 43 entrées. Une entrée, 四捨五入, reste en anglais. Les tables de traductions des Wiktionnaires japonais et anglais n'ont pas été consultées. `make check` : zéro écart.
 
 Limites : aucune personne n'a relu la liste en entier ; quelques rejets se discutent (« homme et femme » pour 夫婦, « réélection » pour 改選). La seconde lecture a mis en cause 4 gloses parmi 340 entrées que la première ne signalait pas : il reste sans doute une centaine de gloses trompeuses. Les gloses approximatives sont gardées. Les entrées non courantes (3 925 avec du français) n'ont pas été lues.
 
-Reste à faire : passer les 66 entrées revenues à l'anglais par les paliers 3 et 4 ; signaler les erreurs à la source, si un canal existe pour le français ([sources](sources-de-donnees.md#erreurs-dans-les-définitions)).
+Reste à faire : signaler les erreurs à la source, si un canal existe pour le français ([sources](sources-de-donnees.md#erreurs-dans-les-définitions)).
 
 ### Sens anglais sans équivalent français
 

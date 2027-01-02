@@ -32,6 +32,8 @@ SELECTION is one of:
   spec1 or gai1), the tier of December 2026.
 - nf: the entries with an nf priority but no common one, the tail of the
   newspaper frequency ranks, the tier of the roadmap.
+- a file of rejected glosses (complements/rejets.fre.tsv): the common
+  entries whose French glosses of JMdict are all left out by that file.
 
 The controls (x) are candidates of another entry, taken at random with a
 fixed seed, one for every CONTROL_EVERY entries: a judge must reject them,
@@ -49,7 +51,13 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from fidelity import Complement, read_entities, read_entries, read_jmdict
+from fidelity import (
+    Complement,
+    read_entities,
+    read_entries,
+    read_jmdict,
+    read_rejected,
+)
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 COMMON = ("news1", "ichi1", "spec1", "gai1")
@@ -64,8 +72,11 @@ if len(sys.argv) not in (5, 6, 7):
 jmdict_path, complement_path, jibiki_path, directory = sys.argv[1:5]
 batch_size = int(sys.argv[5]) if len(sys.argv) > 5 else 60
 selection = sys.argv[6] if len(sys.argv) > 6 else "common"
+rejected = frozenset()
 if selection not in ("common", "nf"):
-    sys.exit(__doc__)
+    if not os.path.isfile(selection):
+        sys.exit(__doc__)
+    rejected = read_rejected(selection)
 
 
 def hiragana(text):
@@ -106,7 +117,7 @@ with gzip.open(jibiki_path, "rb") as f:
         article.clear()
 
 complement = Complement(complement_path)
-vocabulary = read_jmdict(jmdict_path, "fre")
+vocabulary = read_jmdict(jmdict_path, "fre", rejected)
 entities = read_entities(jmdict_path)
 
 entries = []  # (band, number, seq, head, English senses, candidates)
@@ -120,6 +131,8 @@ for i, entry in enumerate(read_entries(jmdict_path)):
     elif not any(p in COMMON for p in priorities):
         continue
     if vocabulary.definitions[i]["fre"] or complement.expected(vocabulary, i):
+        continue
+    if rejected and not any(g.get(XML_LANG) == "fre" for g in entry.iter("gloss")):
         continue
     kebs = vocabulary.spellings[i]["keb"]
     rebs = vocabulary.spellings[i]["reb"]

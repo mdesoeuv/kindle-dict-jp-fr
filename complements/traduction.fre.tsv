@@ -49,6 +49,7 @@
 1006200	86ced75e	1	devoir faire
 1006530	0f903aaa	1	sans faire
 1006540	31f32f32	1	sans (faire) ; au lieu de
+1006610	96bad534	1	qui semble ; qui paraît ; qui a l'air de ; qui a l'apparence de
 1006630	0705352b	1	cela fait ; si l'on fait cela ; si l'on procède ainsi
 1007140	00209ebc	1	en frissonnant ; avoir froid
 1007140	00209ebc	2	frissonnant (de peur) ; avoir la chair de poule
@@ -106,6 +107,7 @@
 1010650	af650b6d	1	peut-être ; possiblement
 1011020	816a6318	1	se dissiper (doutes, ressentiment, etc.) ; disparaître ; être surmonté
 1011020	816a6318	2	crever (furoncle, abcès, etc.)
+1011090	bcceab78	1	doucement ; délicatement ; légèrement
 1011430	2f9e5eca	1	devoir ; falloir
 1011660	6614bc32	1	avec soulagement ; avec un soupir de soulagement
 1011660	6614bc32	2	profondément (soupirer)
@@ -211,6 +213,8 @@
 1022850	4ff75f80	1	international
 1023200	00753189	1	interactif
 1023290	004c5f27	1	industriel (style, fabrication, architecture, etc.)
+1023340	6376e291	1	tricherie ; fraude ; supercherie ; tromperie
+1023340	6376e291	2	faux ; bidon ; de charlatan ; factice ; contrefait
 1023360	06eff510	1	intégration
 1023490	482e7bdd	1	intelligence
 1023520	065e43c0	1	intelligent
@@ -2124,6 +2128,8 @@
 1149260	59ae2384	3	autobus sans receveur (c.-à-d. avec seulement un chauffeur) ; train sans contrôleur
 1150190	a2876684	1	pathétique ; mélancolie ; tristesse
 1150300	e9c4579e	1	pathétique ; plaintif
+1150420	9be3c4c9	1	adorable ; cher ; bien-aimé ; chéri ; très cher
+1150420	9be3c4c9	2	pitoyable ; qui fait pitié
 1150550	2cd178d6	1	gros fumeur ; fumeur invétéré ; personne qui adore fumer ; amateur de tabac
 1150670	5b5301c6	1	protection ; soins attentionnés
 1150680	f40655ab	1	amour ; adoration ; fait d'aimer ; passion (pour)
@@ -2181,6 +2187,8 @@
 1156020	bd375eb5	3	guerrier brutal et fruste (employé surtout par les samouraïs de Kyoto pour désigner les samouraïs de l'est du Japon)
 1156020	bd375eb5	4	étranger ; barbare
 1156460	99ddb089	1	abattement ; dépression ; découragement ; démoralisation
+1156480	cb7f1929	1	amour-propre ; confiance en soi ; cran ; force de caractère ; fierté ; dynamisme ; volonté
+1156520	b66636ec	1	sens ; portée
 1156630	1063665c	1	expression de ses sentiments ; communication de son intention
 1156630	1063665c	2	déclaration de volonté
 1156700	5e8a3d8a	1	intentionnel ; délibéré
@@ -2385,6 +2393,7 @@
 1167720	c2c1e0fc	2	avant les autres ; en premier
 1167750	f6c60596	1	déviation ; écart
 1167750	f6c60596	2	omission (accidentelle)
+1168320	6d0a8e0c	1	timbre (fiscal)
 1168330	23e380df	1	impression (de texte ou de symboles) ; dactylographie
 1168330	23e380df	2	caractère imprimé ; caractère dactylographié
 1168330	23e380df	3	caractère gravé sur un sceau
@@ -2417,6 +2426,7 @@
 1170340	6af0cbe3	1	médisance ; dénigrement ; fait de dire du mal de quelqu'un dans son dos
 1170360	db9ada5b	1	malveillant ; méchant ; vicieux ; mauvais ; retors ; sournois ; fourbe
 1170360	db9ada5b	2	ombragé et humide
+1170570	ec39560c	1	tiroir secret ; tiroir caché
 1170890	c3fad2f1	1	secret ; clandestin ; dissimulé ; furtif
 1170890	c3fad2f1	2	espion (au service d'un daimyo, d'un shogun, etc.) ; agent secret
 1171170	d4750340	1	pied droit
@@ -2708,6 +2718,7 @@
 1200570	2e07abbd	2	plats de la cérémonie du thé
 1200690	68ecad13	1	nom bouddhique posthume
 1200880	3135292a	1	réparation ; amélioration
+1200950	f56a102e	1	élection (à un siège ou à un poste à la fin d'un mandat)
 1200970	978e49ee	1	réorganisation ; remaniement
 1201010	57870ef0	1	changement de titre ; nouveau titre
 1201040	ba1e71c6	1	révision (d'une règle, d'un prix, etc.) ; modification ; changement
@@ -2737,6 +2748,7 @@
 1202790	94898c80	2	inauguration (d'un nouveau bâtiment, d'une installation, etc.)
 1203200	32c2e8bd	1	retour triomphal
 1203320	b5e2fd93	1	pression extérieure ; pression étrangère
+1203470	537ed6e4	1	air extérieur
 1203480	2720e49e	1	bureau externe
 1203490	87771266	1	travail hors du bureau ; service extérieur
 1203500	7250bb02	1	apparences extérieures ; forme extérieure
@@ -2748,6 +2760,7 @@
 1204060	cd213a51	1	externe (disque dur, lecteur de disque, etc.)
 1204200	6aa4bfed	1	voyage à l'étranger
 1204340	da55c5ab	1	mal ; préjudice ; (influence) néfaste
+1204870	2d3cdae3	1	tout le monde ; chacun (d'entre vous) ; mesdames et messieurs
 1205160	0d3c5297	1	tous les aspects ; chaque côté ; chaque surface
 1205290	ad5bdb01	1	rétrogradation ; déclassement
 1205410	855dff3e	1	rehaussement de statut ; surclassement ; promotion
@@ -2821,6 +2834,9 @@
 1212460	022c53d2	1	sensibilité ; sens (de…)
 1212600	51aaeb71	1	admiration ; fait d'être impressionné (par)
 1212800	340c68fe	1	réalisation (de biens en argent) ; conversion (en argent) ; liquidation
+1212850	b122e6c0	1	exprès (pour une chose inutile, inattendue ou apparemment contre-productive, etc.) ; en osant (faire quelque chose) ; délibérément ; intentionnellement
+1212850	b122e6c0	2	pas nécessairement ; pas particulièrement ; pas spécialement
+1212850	b122e6c0	3	certainement pas
 1213010	5c3ee6f4	1	adieux chaleureux
 1213070	d300bf72	1	devenir légèrement moite ; transpirer un peu ; devenir moite de sueur
 1213310	23f71853	1	Agence de l'environnement
@@ -3212,6 +3228,8 @@
 1255380	c74a937b	2	la chair et le sang ; le corps
 1255520	9c85816c	1	somme mensuelle ; montant mensuel
 1255550	38d25b2c	1	période d'un mois ; mois
+1255780	e00b9659	1	temps ; années ; jours ; (sa) vie
+1255780	e00b9659	2	la Lune et le Soleil
 1255830	ca9c5f9c	1	rapport mensuel
 1255860	934d43aa	1	surface de la Lune
 1255900	745d1918	1	mensuel
@@ -3352,6 +3370,8 @@
 1270020	fe8b21e7	1	démarrage tardif ; départ tardif
 1270050	c68d7d03	1	seconde moitié de la vie
 1270290	c617725e	1	coopération ; collaboration ; aide ; soutien
+1270520	c89dbe27	1	merci (pour le repas) ; c'était un repas délicieux
+1270520	c89dbe27	2	merci (d'afficher ce comportement de tourtereaux)
 1270820	95853f1c	1	prise de contact ; communication ; appel ; message
 1270950	fa94617b	1	manière de réciter ; manière de raconter une histoire
 1270960	c5e25ef1	1	discuter ensemble
@@ -3362,6 +3382,8 @@
 1271560	ffeb2700	1	autoprotection ; autodéfense
 1271740	bfeb5ea1	1	nerf sympathique
 1271880	93123028	1	échange de politesses (cordialités) ; fraternisation
+1271970	183e872c	1	croisement ; intersection
+1271970	183e872c	2	enjambement (génétique)
 1272080	41a3ec3c	1	frais de représentation
 1272170	3d59892b	1	télécommunications ; correspondance
 1272570	4ade8d7e	1	amitié ; compagnie ; fraternité ; camaraderie
@@ -3534,7 +3556,10 @@
 1286770	a2becf94	1	Agence nationale des impôts (Japon)
 1286770	a2becf94	2	administration fiscale nationale (p. ex. l'IRS)
 1286860	292ee2b3	1	établi par l'État ; national
+1286890	f50474ef	1	pays ; territoire ; domaine ; royaume
+1286920	be9a7f3e	1	route nationale
 1287000	8e0e9597	1	littérature nationale
+1287020	cf5f184a	1	trésor national
 1287130	1b49612f	1	Département d'État (États-Unis)
 1287450	06828c5d	1	noircir ; s'assombrir
 1287750	e8f9a20f	1	pin noir (Pinus thunbergii) ; pin noir du Japon
@@ -3601,6 +3626,8 @@
 1294030	bd164fda	1	minimum
 1294070	da37feb3	1	le moins nombreux ; le moindre ; le plus petit (nombre) ; le plus bas ; minimum
 1294070	da37feb3	2	le plus jeune
+1294120	1d2630d0	1	pointe ; avant-garde ; premier plan ; état de l'art
+1294120	1d2630d0	2	bout ; extrémité
 1294160	c8a9f676	1	le meilleur ; le maximum
 1294210	5ccd4275	1	le plus court
 1294360	9bbb87b1	1	fait d'avoir une épouse ; fait de prendre femme ; mariage
@@ -3657,6 +3684,8 @@
 1299150	9f027773	1	combat au sabre (dans un film, une pièce, etc.) ; combat scénique ; scène de combat
 1299160	3559a6fd	1	fait de tuer ; destruction de la vie
 1299160	3559a6fd	2	cruel ; sans cœur ; insensible ; brutal
+1299240	94eaeed5	1	approximatif ; grossier ; bâclé ; désordonné
+1299240	94eaeed5	2	divers
 1299300	a6550161	1	connaissances diverses
 1299380	d0ca02f6	1	micro-organismes ; saprophyte ; bactéries saprophytes
 1299510	5449342b	1	frais divers
@@ -3700,6 +3729,7 @@
 1303120	4e3adc1a	1	surface d'une montagne ; flanc nu d'une montagne
 1303150	d8ebc760	1	flanc de colline ; flanc de montagne
 1303160	169d26d1	1	partage égal (de bénéfices, d'une somme gagnée, etc.) ; partage à parts égales
+1303500	6fe1403d	1	levée de séance
 1303560	3589bdde	1	plombs de chasse ; chevrotine
 1303580	bf0d9d87	1	sporadique ; éparpillement
 1303730	bbf59300	1	maternité
@@ -3727,6 +3757,8 @@
 1305930	57f40345	1	utiliser à bon escient ; utiliser (différentes choses) à des fins différentes
 1306150	7a18cad0	1	affectation des dépenses ; emploi de l'argent ; utilisation des biens
 1306320	276eeacf	1	redevance d'utilisation ; loyer
+1306390	f6f710a6	1	s'enfoncer dans (d'un objet à la pointe acérée) ; piquer ; percer ; rester coincé (dans) ; se loger (dans)
+1306390	f6f710a6	2	trouver un écho émotionnel ; émouvoir
 1306410	2d85ccc2	1	sonde à grains ; tube effilé servant à contrôler le riz en sac
 1306410	2d85ccc2	2	sashimi (poisson cru en tranches)
 1306410	2d85ccc2	3	coup de couteau ; percement ; piqûre
@@ -3734,6 +3766,7 @@
 1306520	c89a1d91	1	meurtre à l'arme blanche
 1306520	c89a1d91	2	retrait
 1306800	ff46e9a0	1	vision historique ; conception de l'histoire (d'un point de vue donné)
+1307250	aa4b0b74	2	harmonisation (des points de vue) ; convergence vers une opinion commune
 1307350	8726f634	1	déchiré ; disloqué et désorganisé
 1307790	faeb7576	1	éducation des enfants ; fait d'élever des enfants ; parentalité
 1307880	10501a17	1	à l'usage des enfants ; pour enfants
@@ -3746,6 +3779,8 @@
 1308220	e31345df	1	conseiller municipal
 1308440	b62de137	1	étude de marché
 1308570	ecdf3cf2	1	en ville
+1308660	6f1df05a	1	mise sur le marché ; mise en vente ; commercialisation
+1308660	6f1df05a	2	du commerce ; disponible dans le commerce ; acheté en magasin ; en vente libre
 1308680	0de640e8	1	zones urbaines
 1308770	ca49936e	1	appartenant à la ville
 1308880	e1b8b40b	1	étudier auprès de ; prendre pour modèle ; faire son apprentissage auprès de
@@ -3857,6 +3892,7 @@
 1320100	4668399b	1	point perdu (dans un match) ; point concédé ; but encaissé
 1320100	4668399b	2	point imputé au lanceur
 1320100	4668399b	3	bévue ; faute ; erreur
+1320340	50c06aab	1	chef de section ; responsable de laboratoire ; chef de bureau ; responsable de chambrée
 1320680	7da00c89	1	question
 1320680	7da00c89	2	interpellation
 1320720	d7728d59	1	qualitatif
@@ -3898,6 +3934,7 @@
 1322560	45826684	3	approcher de sa conclusion (d'une discussion, d'une enquête, etc.)
 1322630	30bc2596	1	nimono ; plat cuit à l'eau ou mijoté
 1322640	47bbcfcc	1	bouillir ; mijoter
+1322770	4cc07719	1	adulte qui travaille ; membre à part entière de la société
 1322820	2742a74a	1	page société (d'un journal) ; page des informations locales
 1322830	24dd6463	1	hors de l'entreprise
 1322880	4c7367ab	1	obligation de société
@@ -3911,6 +3948,7 @@
 1324550	ba2d0dd1	1	personne faible ; les faibles
 1325350	9ae7ca08	1	bureau du budget
 1325390	016c0bc3	1	souveraineté du peuple
+1325450	2206435e	1	patronage (c.-à-d. tenue sous ses auspices) ; promotion ; organisation ; accueil ; mise sur pied
 1325580	6c99576e	1	broche principale ; arbre principal
 1325580	6c99576e	2	cheville ouvrière ; pivot
 1325580	6c99576e	3	axe principal
@@ -4327,6 +4365,7 @@
 1358930	f44eb45f	1	taux de croissance
 1358930	f44eb45f	2	pourcentage d'allongement
 1359120	be08a603	1	bonne foi ; fidélité ; loyauté
+1359410	e5d2c919	1	fiducie ; action de confier ; remise à la garde de quelqu'un
 1359560	ebebdd9b	1	vente à crédit
 1359570	05e5f112	1	société de crédit
 1359600	341d6bc6	1	confiance ; popularité
@@ -4393,6 +4432,7 @@
 1364900	ee94ddec	2	mystérieux ; merveilleux
 1365100	d3e5115d	1	gardes du monarque
 1365140	fa7200ee	1	affinité ; sentiment de proximité (avec quelqu'un) ; sentiment de parenté
+1365590	a464d52f	1	effets personnels ; environs immédiats ; vie quotidienne ; objets de première nécessité
 1365690	23891c7a	1	posture ; attitude
 1365750	df30e02d	1	personne handicapée (physique) ; personne atteinte d'un handicap physique
 1365840	435ca8e9	1	sa propre personne ; autour de soi
@@ -4441,6 +4481,7 @@
 1370880	4aa347ec	1	pendre ; pendiller
 1371090	05000c0f	1	recommandation (d'une personne pour un poste) ; proposition de candidature
 1371100	5c5eadc5	1	estimation
+1371310	0d1f3adc	1	riz aquatique
 1371380	d36f0936	1	coupage d'une boisson alcoolisée (généralement du whisky ou du shōchū) ; dilution d'une boisson alcoolisée ; boisson coupée ; boisson diluée ; boisson allongée d'eau
 1371510	12dded6b	1	industrie de la pêche
 1371520	03b38a36	1	produits de la mer
@@ -4455,6 +4496,7 @@
 1372760	c80fad1e	2	à tout moment ; en tout temps
 1372770	eba9b36e	1	partout ; un peu partout ; çà et là ; à chaque pas
 1372780	8d863b15	1	pensées au fil de l'eau ; pensées éparses ; réflexions décousues
+1372960	2567ee21	1	plusieurs centaines de millions d'années
 1372970	505b2555	1	plusieurs fois ; quelques fois
 1373030	299b8e35	1	plusieurs (objets, généralement de deux à six)
 1373070	21aa2134	1	formule numérique
@@ -5352,6 +5394,7 @@
 1464000	825bc3d7	1	Nikkei (journal, indice boursier)
 1464090	4cdf2217	1	production journalière
 1464090	4cdf2217	2	Nissan (constructeur automobile japonais)
+1464100	6e3ac7b9	1	journal ; journal de bord
 1464120	4a385e7d	1	rayonnement solaire ; insolation
 1464150	1f4ae047	1	ensoleillement
 1464160	0aa9459e	1	temps sec ; sécheresse
@@ -5374,6 +5417,7 @@
 1466440	1f7f1e4f	2	entrée dans une colonie (japonaise)
 1466530	a20bc2f9	1	entrée (dans un groupe, une équipe, etc.) ; inscription
 1466750	c44be65c	1	accession à la première division
+1466820	32ce232d	1	bain ; fait de prendre un bain
 1467030	8e66496f	1	Tathagata ; être accompli (suffixe des divinités bouddhiques de haut rang)
 1467170	bcb70de2	1	fait de se présenter volontairement à la police pour être interrogé
 1467240	4adc0fa7	1	lieu d'affectation ; poste
@@ -5532,6 +5576,7 @@
 1481020	d2f8aee9	1	mauvais exemple dont on peut tirer une leçon ; bon exemple de ce qu'il ne faut pas faire (surtout en matière de comportement) ; contre-exemple
 1481040	9f38359f	1	inimitié ; antagonisme ; hostilité ; querelle (avec) ; désaccord (avec)
 1481080	dd01ec1c	1	repli (p. ex. des cours de la Bourse)
+1481320	f998707a	1	transport à l'intérieur (surtout d'objets lourds, d'œuvres d'art, de meubles) ; fait d'apporter ; fait de faire entrer
 1481390	bb568d8d	1	chef (surtout de grande cuisine japonaise) ; cuisinier
 1481390	bb568d8d	2	partie de la cuisine où se trouve la planche à découper
 1481460	f755b9e6	1	générique ; polyvalent ; universel
@@ -5739,6 +5784,7 @@
 1503850	ef263a0c	2	tournant ; moment décisif ; moment de vérité
 1504070	93168bbd	1	faction ; branche ; secte ; confession ; scission
 1504120	59d5451e	1	vente séparée
+1504200	350b2606	1	tri (p. ex. des déchets pour le recyclage) ; classification ; discrimination ; division ; distinction
 1504280	5b9a476d	1	butin ; dépouilles
 1504300	d7fde502	1	piller ; capturer ; s'emparer de
 1504300	d7fde502	2	arracher ; voler ; rafler
@@ -6040,6 +6086,7 @@
 1533910	bc70b051	1	cheveux
 1533970	7b02a5d9	1	fureur ; puissance ; menace
 1534010	a5571a6a	1	attaque violente
+1534060	5d2e850b	1	coup violent ; frappe puissante
 1534090	a30610aa	1	poison mortel
 1534140	5b54845c	1	école pour aveugles
 1534390	70263c2a	1	moustiquaire de fenêtre ; moustiquaire ; porte moustiquaire
@@ -6080,6 +6127,8 @@
 1537660	4d3cf9d4	3	inconnu (dans un jeu en ligne multijoueur) ; joueur aléatoire ; fait de jouer avec des inconnus
 1537790	9947877c	1	ligne de mire ; position où l'on est exposé aux questions, aux critiques, etc.
 1537790	9947877c	2	devant une flèche en plein vol (tirée par l'ennemi)
+1537990	671d8f84	1	administrateur ; dirigeant
+1537990	671d8f84	2	membre du bureau ; officiel ; responsable
 1538040	fb059cbb	1	poste ; fonction officielle
 1538040	fb059cbb	2	poste d'encadrement ; poste de direction
 1538140	2025b74f	1	accord ; stipulation ; contrat
@@ -6146,6 +6195,7 @@
 1546400	cd88c00f	1	articles ; fournitures (p. ex. fournitures de bureau) ; affaires (pour) ; ustensiles ; marchandises ; équipement
 1546860	d4fc69be	1	chant du nô
 1546970	91f4e872	1	miroitement de l'air chaud ; brume de chaleur ; tremblement de l'air chaud
+1547100	4abe0076	1	action d'élever ; éducation
 1547200	44d96510	1	fait de prendre soin de sa santé
 1547200	44d96510	2	convalescence ; récupération
 1547200	44d96510	3	protection (avec un matériau protecteur) ; revêtement
@@ -6308,6 +6358,7 @@
 1560880	5964672f	1	écoulement ; fuite
 1561110	d37e8f1f	1	sénile (démence, cataracte, etc.)
 1561290	11725d3f	1	hexagone
+1561610	d85ce86e	1	enregistrement (vidéo)
 1561650	53a4e6f6	1	hors de question ; scandaleux ; impossible
 1561650	53a4e6f6	2	hors sujet ; non pertinent
 1561670	5938a2d0	1	polémiste ; contradicteur
@@ -6352,6 +6403,7 @@
 1575970	6656dee4	3	une lignée ; un clan
 1575970	6656dee4	4	ordinaire ; commun
 1576010	8a6a409e	1	simple particulier ; individu
+1576020	e5e71d3a	1	(une) ligne ; (une) rangée
 1576070	4fac3aa4	1	une montagne
 1576070	4fac3aa4	2	pile (de quelque chose) ; tas ; lot (dans une vente)
 1576070	4fac3aa4	3	bosse ; le plus dur
@@ -6427,6 +6479,7 @@
 1583000	2fa15946	1	docteur
 1583000	2fa15946	2	exposition ; foire
 1583120	3c4a34d6	1	huit (objets longs et cylindriques)
+1583320	6f347ae4	1	mouchoir en papier
 1583420	4edeb01b	1	eau glacée
 1583420	4edeb01b	2	glace pilée (généralement servie avec un sirop aromatisé)
 1583630	8b9c7326	1	équipé de ; comprenant
@@ -6622,6 +6675,7 @@
 1599440	6bc669e6	1	longtemps ; longuement ; interminablement ; de façon fastidieuse
 1599440	6bc669e6	2	(s'étendre) au loin ; (s'étirer) en longueur ; (s'allonger) de tout son long
 1599670	3160728a	1	être hors du commun
+1599800	9387f620	1	bâtiment à deux niveaux
 1599810	62afce64	1	désagréable ; écœurant ; détestable ; honteux ; scandaleux
 1600170	a8ebc663	1	fourchette ou fluctuation des prix
 1600580	ada9157a	1	errance ; vagabondage ; flânerie ; fait de rôder ; fait de traîner
@@ -6707,6 +6761,10 @@
 1608820	41326a19	1	loi sur les valeurs mobilières et les bourses
 1608860	57c4af20	1	résultat de la teinture
 1608980	b38e3c3c	1	radical ; aigu ; acéré
+1609240	b1772485	1	(tout) à la fois ; en même temps ; d'un seul coup ; d'une seule traite
+1609240	b1772485	2	tout de suite ; en un instant
+1611730	a8002e19	1	étranger ; peu familier ; inconnu ; nouveau
+1611730	a8002e19	2	caractère peu familier ; étrangeté ; inconnu
 1612990	af4eb065	1	Oscar
 1613010	12aa0b38	1	Wall Street
 1613100	ee5a157d	1	manifestants
