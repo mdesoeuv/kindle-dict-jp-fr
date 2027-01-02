@@ -5,8 +5,8 @@ Usage: python3 tools/translate.py prepare JMdict.gz
            complements/wiktionnaire.fre.tsv complements/juge.fre.tsv DIR
            [ENTRIES_PER_BATCH [SELECTION]]
        python3 tools/translate.py check DIR
-       python3 tools/translate.py export JMdict.gz DIR...
-           > complements/traduction.fre.tsv
+       python3 tools/translate.py export JMdict.gz [KEPT.tsv] DIR...
+           > NEW.tsv
 
 This is the only step where a model writes definitions: the others take
 them from a source, as they are. The build marks these translations; it
@@ -14,8 +14,9 @@ shows the English senses after them with --english partial or always.
 
 prepare writes DIR/batches/NNN.txt, the entries that the build shows in
 English only (no French sense in JMdict, nothing from the two files), and
-DIR/keys/NNN.tsv. SELECTION is common (the default), nf, or a file of
-rejected glosses, as in tools/judge_prepare.py. Each block of a batch is an entry: its spellings and
+DIR/keys/NNN.tsv. SELECTION is common (the default), nf, a file of
+rejected glosses or list:FILE, as in tools/judge_prepare.py. Each block of
+a batch is an entry: its spellings and
 readings, then a line for each English sense, with an identifier (s001),
 the codes of JMdict in brackets, the glosses and the notes. The translator
 (tools/translate_prompt.md) writes DIR/translations/NNN.tsv: the identifier
@@ -36,7 +37,13 @@ columns separated by tabs: the ent_seq of the entry, the digest of its
 English senses (english_digest in complement.py), the number of the
 English sense and the text. A file of translations or of verdicts that is
 not valid, or verdicts that accept a control, are refused: that batch is
-to be done again.
+to be done again. JMdict.gz is the file that the batches were prepared
+from. KEPT.tsv is an earlier export (complements/traduction.fre.tsv): its
+lines are printed as they are, with the digests that they have, but for
+those of the entries with a translation in a DIR. That is how a lot is
+added once JMdict has changed: the earlier translations stay tied to the
+senses that they were written for. Never redirect the output to KEPT.tsv
+itself: the shell would empty it first.
 
 A one-off script, not part of the build.
 """
@@ -48,6 +55,8 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+from lot import LIST, read_list
 
 from complement import english_digest
 from fidelity import (
@@ -100,7 +109,10 @@ def prepare(
     selection="common",
 ):
     rejected = frozenset()
-    if selection not in ("common", "nf"):
+    listed = {}
+    if selection.startswith(LIST):
+        listed = read_list(selection)
+    elif selection not in ("common", "nf"):
         if not os.path.isfile(selection):
             sys.exit(__doc__)
         rejected = read_rejected(selection)
@@ -112,7 +124,11 @@ def prepare(
     for i, entry in enumerate(read_entries(jmdict_path)):
         priorities = [p.text for p in entry.iter() if p.tag in ("ke_pri", "re_pri")]
         bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
-        if selection == "nf":
+        seq = entry.findtext("ent_seq")
+        if listed:
+            if seq not in listed:
+                continue
+        elif selection == "nf":
             # The nf tail: a frequency priority, but not a common word.
             if not bands or any(p in COMMON for p in priorities):
                 continue
@@ -144,9 +160,7 @@ def prepare(
         kebs = vocabulary.spellings[i]["keb"]
         rebs = "; ".join(vocabulary.spellings[i]["reb"])
         head = "; ".join(kebs) + f"【{rebs}】" if kebs else rebs
-        entries.append(
-            (min(bands, default=99), i, entry.findtext("ent_seq"), head, senses)
-        )
+        entries.append((listed.get(seq, min(bands, default=99)), i, seq, head, senses))
     entries.sort(key=lambda entry: entry[:2])
     number = count = 0
     for start in range(0, len(entries), batch_size):
@@ -279,6 +293,11 @@ def export(jmdict_path, *directories):
     accepted = []
     counts = Counter()
     refused = False
+    kept = []  # the lines of earlier exports
+    for given in directories:
+        if os.path.isfile(given):
+            kept.extend(read_columns(given))
+    directories = [given for given in directories if not os.path.isfile(given)]
     for directory, batch in [
         (given, batch)
         for given in directories
@@ -308,8 +327,18 @@ def export(jmdict_path, *directories):
         seq = int(entry.findtext("ent_seq"))
         if seq in wanted:
             digests[seq] = english_digest(english_glosses(entry))
-    for seq, number, text in sorted(accepted):
-        print(f"{seq}\t{digests[seq]}\t{number}\t{text}")
+    lines = [
+        (int(line[0]), int(line[2]), "\t".join(line))
+        for line in kept
+        if int(line[0]) not in wanted
+    ]
+    counts["kept from earlier exports"] = len(lines)
+    lines.extend(
+        (seq, number, f"{seq}\t{digests[seq]}\t{number}\t{text}")
+        for seq, number, text in accepted
+    )
+    for _seq, _number, line in sorted(lines):
+        print(line)
     first = {seq for seq, number, _text in accepted if number == 1}
     for name, count in sorted(counts.items()):
         sys.stderr.write(f"{name}: {count}\n")

@@ -73,6 +73,8 @@ python3 tools/judge_export.py JMdict.gz judge judge/translations judge/queue-nf-
 
 Pour ces dernières entrées, les tables de traductions des Wiktionnaires japonais et anglais n'ont pas été consultées, et le Jibiki lu est celui du 2 janvier 2027 : 30 définitions de plus, pour 25 entrées.
 
+Depuis le 2 janvier 2027, les [lots mensuels](../docs/lots.md) ajoutent leurs définitions sans récrire les précédentes : `tools/judge_export.py` reçoit le fichier existant avant les dossiers du lot, reprend ses lignes telles quelles, avec leurs empreintes, et ajoute celles du lot (`tools/translate.py export` fait de même pour `traduction.fre.tsv`). Les commandes ci-dessus, qui recalculent toutes les empreintes, ne valent que sur le JMdict du 31 décembre 2026.
+
 `tools/judge_translations.py` lit le fichier `juge.fre.tsv` de l'étape précédente, pour ne proposer des candidats qu'aux entrées qu'il ne sert pas ; le fichier a donc été écrit deux fois, la seconde avec les deux dossiers.
 
 Une ligne par définition, cinq colonnes séparées par des tabulations :

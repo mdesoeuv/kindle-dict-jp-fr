@@ -2,14 +2,16 @@
 shows, for a person to review.
 
 Usage: python3 tools/sample_translations.py JMdict.gz
-           complements/traduction.fre.tsv SIZE > sample.csv
+           complements/traduction.fre.tsv SIZE [ENTRIES.tsv] > sample.csv
 
 Each line of the sample is a translation, marked [ia] in the dictionary,
 with the English sense that it translates and the other senses of the
 entry. The columns « verdict » and « remarque » are left empty for the
 reviewer. Every translation shown has the same chance of being drawn, so
 the share of wrong ones in the sample estimates their share in the
-dictionary. The same files and size always give the same sample.
+dictionary. The same files and size always give the same sample. With
+ENTRIES.tsv (the entries of a lot of tools/lot.py, their ent_seq in the
+first column), the sample is drawn from the translations of those entries.
 
 The file is a CSV with semicolons and a byte order mark, which
 spreadsheets open as it is in French.
@@ -79,9 +81,12 @@ def shown_translations(jmdict_path, translated_path):
     return rows
 
 
-def main(jmdict_path, translated_path, size):
+def main(jmdict_path, translated_path, size, entries_path=None):
     rows = shown_translations(jmdict_path, translated_path)
-    sample = random.Random("relecture-ia").sample(rows, int(size))
+    if entries_path:
+        wanted = {line[0] for line in read_columns(entries_path)}
+        rows = [row for row in rows if row[-1] in wanted]
+    sample = random.Random("relecture-ia").sample(rows, min(int(size), len(rows)))
     sys.stdout.reconfigure(encoding="utf-8-sig", newline="")
     writer = csv.writer(sys.stdout, delimiter=";")
     writer.writerow(HEADER)
@@ -90,6 +95,6 @@ def main(jmdict_path, translated_path, size):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     main(*sys.argv[1:])

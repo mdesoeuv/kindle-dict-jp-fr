@@ -1,12 +1,17 @@
 """Write the file of the definitions that the judges accepted.
 
-Usage: python3 tools/judge_export.py JMdict.gz DIR... > complements/juge.fre.tsv
+Usage: python3 tools/judge_export.py JMdict.gz [KEPT.tsv] DIR... > NEW.tsv
 
 Each DIR is a directory of tools/judge_prepare.py or of
 tools/judge_translations.py, after tools/judge_collect.py has written
 DIR/accepted.tsv and, for the second reading of tools/judge_appeal.py,
 DIR/appeal/accepted.tsv. JMdict.gz is the file that the batches were
-prepared from.
+prepared from. KEPT.tsv is an earlier export (complements/juge.fre.tsv):
+its lines are printed as they are, with the digests that they have, but
+for those of the entries with an accepted definition in a DIR. That is how
+a lot is added once JMdict has changed: the earlier definitions stay tied
+to the senses that their judges read. Never redirect the output to
+KEPT.tsv itself: the shell would empty it first.
 
 The output has one line per accepted definition, with five columns
 separated by tabs: the ent_seq of the JMdict entry, a digest of the English
@@ -37,6 +42,13 @@ if len(sys.argv) < 3:
     sys.exit(__doc__)
 jmdict_path, *directories = sys.argv[1:]
 
+kept = []  # the lines of earlier exports
+for given in directories:
+    if os.path.isfile(given):
+        with open(given, encoding="UTF-8") as f:
+            kept.extend(line.rstrip("\n").split("\t") for line in f)
+directories = [given for given in directories if not os.path.isfile(given)]
+
 lines = []
 for path in (
     os.path.join(directory, *names)
@@ -64,5 +76,9 @@ for entry in read_entries(jmdict_path):
             ]
         )
 
-for seq, source, numbers, text in sorted(lines, key=lambda line: int(line[0])):
-    print("\t".join((seq, digests[seq], source, numbers, text)))
+printed = [line for line in kept if line[0] not in wanted]
+printed.extend(
+    (seq, digests[seq], source, numbers, text) for seq, source, numbers, text in lines
+)
+for line in sorted(printed, key=lambda line: int(line[0])):
+    print("\t".join(line))

@@ -20,7 +20,7 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 - **Essai complet sur la Kindle.** Le livre d'essai `sample.mobi` a une ligne par cas à vérifier (formes conjuguées, noms propres, ordre des entrées, marques `[en]`, `[wikt]`, `[jibiki]` et `[ia]`), avec ce que la recherche doit afficher. Seules quelques recherches ont été vérifiées sur l'appareil.
 - **Relecture des traductions `[ia]`.** Le 1er janvier 2027, une personne a relu 20 des 10 422 traductions affichées, tirées au hasard par `tools/sample_translations.py` : toutes sont justes. La relecture s'est arrêtée là : elle dit que le taux d'erreur est probablement sous 14 %, pas davantage.
 - **Mise à jour des compléments.** Une définition jugée ou une traduction n'est affichée que tant que les sens anglais de son entrée n'ont pas changé dans JMdict : environ 0,3 % des entrées servies se perdent chaque mois ([étude](docs/etudes/peremption.md)). Le build en affiche le nombre ; le rythme des nouveaux jugements reste à décider.
-- **Mots sans priorité de fréquence.** Environ 180 000 entrées restent en anglais. La suite (une liste de fréquence tirée de romans, puis un pilote sur les définitions de Jibiki) est décrite dans la [feuille de route](docs/feuille-de-route.md#questions-ouvertes).
+- **Mots sans priorité de fréquence.** Environ 180 000 entrées restent en anglais. La suite est décrite dans la [feuille de route](docs/feuille-de-route.md#lots-mensuels) : chaque mois, un lot des 1 000 entrées les plus fréquentes dans les livres.
 
 ## Documentation
 
@@ -30,6 +30,7 @@ Un dictionnaire japonais-français pour les liseuses Kindle e-ink, avec recherch
 | [Build et CI](docs/build-et-ci.md) | Obtenir le `.mobi` par GitHub Actions ou en local, workflows, publication d'une version, échecs courants |
 | [Sources de données](docs/sources-de-donnees.md) | Contenu et couverture mesurée de JMdict et JMnedict, extrait du Wiktionnaire, définitions jugées, traductions par un modèle, licences |
 | [Feuille de route](docs/feuille-de-route.md) | Étapes de la version 1 et de l'enrichissement, décisions prises, risques, questions ouvertes |
+| [Lots mensuels](docs/lots.md) | Procédure d'un lot d'enrichissement : étapes, commandes, règles d'arrêt, relecture |
 | [Étude : Jibiki](docs/etudes/jibiki.md) | Source écartée en bloc, puis reprise définition par définition : gain mesuré et défauts |
 | [Étude : Wiktionnaire](docs/etudes/wiktionnaire.md) | Source retenue : règles de rapprochement, gain mesuré et fiabilité |
 | [Étude : fréquence](docs/etudes/frequence.md) | Couverture française par tranche de fréquence, après chaque palier de l'enrichissement |

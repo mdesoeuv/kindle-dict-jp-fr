@@ -11,7 +11,8 @@ The inputs are the extracts that kaikki.org publishes
 https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz).
 The entries of JMdict that the build still shows in English only (see
 tools/judge_prepare.py and tools/judge_export.py) get these candidates;
-SELECTION is common (the default) or nf, as in tools/judge_prepare.py:
+SELECTION is common (the default), nf or list:FILE, as in
+tools/judge_prepare.py:
 
 - a: the French words that the page of the Japanese word, in the Japanese
   Wiktionary, gives as its translations;
@@ -42,6 +43,8 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
+from lot import LIST, read_list
+
 from fidelity import Complement, Judged, read_entities, read_entries, read_jmdict
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
@@ -57,7 +60,10 @@ if len(sys.argv) not in (7, 8, 9):
 jmdict_path, complement_path, judged_path, ja_path, en_path, directory = sys.argv[1:7]
 batch_size = int(sys.argv[7]) if len(sys.argv) > 7 else 60
 selection = sys.argv[8] if len(sys.argv) > 8 else "common"
-if selection not in ("common", "nf"):
+listed = {}
+if selection.startswith(LIST):
+    listed = read_list(selection)
+elif selection not in ("common", "nf"):
     sys.exit(__doc__)
 
 
@@ -130,7 +136,11 @@ entries = []  # (band, number, seq, head, English senses, candidates)
 for i, entry in enumerate(read_entries(jmdict_path)):
     priorities = [p.text for p in entry.iter() if p.tag in ("ke_pri", "re_pri")]
     bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
-    if selection == "nf":
+    seq = entry.findtext("ent_seq")
+    if listed:
+        if seq not in listed:
+            continue
+    elif selection == "nf":
         # The nf tail: a frequency priority, but not a common word.
         if not bands or any(p in COMMON for p in priorities):
             continue
@@ -197,9 +207,9 @@ for i, entry in enumerate(read_entries(jmdict_path)):
     )
     entries.append(
         (
-            min(bands, default=99),
+            listed.get(seq, min(bands, default=99)),
             i,
-            entry.findtext("ent_seq"),
+            seq,
             head,
             senses,
             kept[:MAX_CANDIDATES],

@@ -35,9 +35,11 @@ fidelity.py, as in tools/measure_frequency.py), has English only, or is
 not in JMdict; the same by rank in the register; and what translating the
 most frequent entries in English only would bring. With LEFT.tsv, it
 writes those entries there, by frequency in books: the ent_seq, the
-occurrences in books and in best-sellers, the priority, the spellings and
-the first English sense. That file is derived from the list: don't commit
-it either.
+occurrences in books and in best-sellers, the priority, the spellings, the
+first English sense, and the word of the list that gives the entry most of
+its occurrences (its lemma, reading and part of speech), to check the
+matching by. That file is derived from the list: don't commit it either.
+tools/lot.py cuts it into lots.
 
 A one-off study script, not part of the build. The results are in
 docs/etudes/frequence.md.
@@ -163,6 +165,7 @@ def main(jmdict_path, list_path, *paths):
     counts = [defaultdict(int) for _ in REGISTERS]
     unmatched = [defaultdict(int) for _ in REGISTERS]
     skipped = [defaultdict(int) for _ in REGISTERS]
+    words = {}  # the most frequent word of the list matched to each entry
     with zipfile.ZipFile(list_path) as archive:
         [name] = archive.namelist()
         with io.TextIOWrapper(archive.open(name), encoding="UTF-8") as f:
@@ -183,6 +186,11 @@ def main(jmdict_path, list_path, *paths):
                     else None
                 )
                 i = None if kind else match(lemma, hiragana(cells[1]), pos)
+                if i is not None:
+                    n = sum(int(cells[j] or 0) for j in columns[0] + columns[1])
+                    words[i] = max(
+                        words.get(i, (0, "")), (n, f"{cells[2]}【{cells[1]}】{pos}")
+                    )
                 for k, indexes in enumerate(columns):
                     n = sum(int(cells[j] or 0) for j in indexes)
                     if not n:
@@ -280,6 +288,7 @@ def main(jmdict_path, list_path, *paths):
                             else "-",
                             "; ".join(spellings["keb"] + spellings["reb"]),
                             vocabulary.definitions[i][ENGLISH][0],
+                            words[i][1],
                         )
                     )
                     + "\n"

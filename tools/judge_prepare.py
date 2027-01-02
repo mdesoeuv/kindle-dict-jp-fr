@@ -34,6 +34,8 @@ SELECTION is one of:
   newspaper frequency ranks, the tier of the roadmap.
 - a file of rejected glosses (complements/rejets.fre.tsv): the common
   entries whose French glosses of JMdict are all left out by that file.
+- list:FILE: the entries whose ent_seq is in the first column of FILE (a
+  lot of tools/lot.py), whatever their priority, in the order of the file.
 
 The controls (x) are candidates of another entry, taken at random with a
 fixed seed, one for every CONTROL_EVERY entries: a judge must reject them,
@@ -50,6 +52,8 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+from lot import LIST, read_list
 
 from fidelity import (
     Complement,
@@ -73,7 +77,10 @@ jmdict_path, complement_path, jibiki_path, directory = sys.argv[1:5]
 batch_size = int(sys.argv[5]) if len(sys.argv) > 5 else 60
 selection = sys.argv[6] if len(sys.argv) > 6 else "common"
 rejected = frozenset()
-if selection not in ("common", "nf"):
+listed = {}
+if selection.startswith(LIST):
+    listed = read_list(selection)
+elif selection not in ("common", "nf"):
     if not os.path.isfile(selection):
         sys.exit(__doc__)
     rejected = read_rejected(selection)
@@ -124,7 +131,11 @@ entries = []  # (band, number, seq, head, English senses, candidates)
 for i, entry in enumerate(read_entries(jmdict_path)):
     priorities = [p.text for p in entry.iter() if p.tag in ("ke_pri", "re_pri")]
     bands = [int(p[2:]) for p in priorities if p.startswith("nf")]
-    if selection == "nf":
+    seq = entry.findtext("ent_seq")
+    if listed:
+        if seq not in listed:
+            continue
+    elif selection == "nf":
         # The nf tail: a frequency priority, but not a common word.
         if not bands or any(p in COMMON for p in priorities):
             continue
@@ -175,7 +186,7 @@ for i, entry in enumerate(read_entries(jmdict_path)):
         "【" + "; ".join(rebs) + "】" if kebs else "; ".join(rebs)
     )
     entries.append(
-        (min(bands, default=99), i, entry.findtext("ent_seq"), head, senses, candidates)
+        (listed.get(seq, min(bands, default=99)), i, seq, head, senses, candidates)
     )
 
 entries.sort(key=lambda entry: entry[:2])
@@ -214,6 +225,8 @@ for start in range(0, len(entries), batch_size):
     ) as f:
         f.writelines("\t".join(key) + "\n" for key in keys)
 
+if not entries:
+    sys.exit("no entry with candidates")
 print(
     f"{len(entries)} entries in {number} batches: {counts['j']} candidates from "
     f"Jibiki, {counts['w']} from the Wiktionary, {counts['x']} controls"
