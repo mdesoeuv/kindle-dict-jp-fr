@@ -87,7 +87,11 @@ Le dictionnaire sera redistribué. La page d'introduction du fichier `.mobi` cit
 
 ## Erreurs dans les définitions
 
-Une définition fausse ou manquante se corrige à la source, sur [JMdictDB](https://www.edrdg.org/jmwsgi/srchform.py). La correction arrive dans le dictionnaire au build suivant.
+Une définition anglaise fausse ou manquante se corrige à la source, sur [JMdictDB](https://www.edrdg.org/jmwsgi/srchform.py). La correction arrive dans le dictionnaire au build suivant.
+
+Pour une glose française de JMdict, le canal n'est pas établi. D'après la documentation de l'EDRDG, lue le 2 janvier 2027, les gloses non anglaises ne sont pas entretenues par le projet : les françaises viennent de projets extérieurs (le dictionnaire de Jean-Marc Desperrier, en sommeil, et un projet de complément), et rien ne dit que le formulaire de JMdictDB les modifie. À vérifier auprès de l'EDRDG avant d'y signaler quoi que ce soit.
+
+En attendant, une glose française fausse ou trompeuse d'une entrée courante est écartée au build par `complements/rejets.fre.tsv` : 695 gloses de 588 entrées, que deux modèles ont signalées séparément le 2 janvier 2027 (format et méthode dans [complements/README.md](../complements/README.md)). Le fichier ne se modifie pas à la main. Il peut servir de liste d'erreurs à signaler. Environ 5 % des entrées courantes qui ont du français dans JMdict sont touchées ; les entrées non courantes n'ont pas été lues.
 
 Une définition marquée `[wikt]` se corrige dans le [Wiktionnaire](https://fr.wiktionary.org/). La correction arrive quand `complements/wiktionnaire.fre.tsv` est régénéré à partir d'une extraction plus récente.
 

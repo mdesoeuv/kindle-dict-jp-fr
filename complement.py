@@ -1,5 +1,6 @@
 """Definitions from another source than JMdict, for the vocabulary entries
-that have no sense in the language of the dictionary.
+that have no sense in the language of the dictionary, and the glosses of
+JMdict that are left out because they are wrong (remove_rejected, at the end).
 
 The source is a file of definitions by Japanese word, extracted as they are
 from the Wiktionary in that language (see tools/extract_wiktionnaire.py for
@@ -43,6 +44,13 @@ tools/translate.py): the only definitions that don't come from a source as
 they are. Each is the translation of one English sense, and an entry gets
 them, in the order of the senses, under the same two conditions. Their
 source is MODEL.
+
+remove_rejected comes before all of these: it leaves out the glosses of
+JMdict in the language that two models, reading separately, found wrong (see
+tools/reject.py). An entry that has no other gloss in the language is then
+one with no sense in it, for the rules above. The file ties each gloss to
+the English senses that the models read, by their digest: once JMdict
+changes them, or the gloss, the line has no effect.
 """
 
 import hashlib
@@ -181,9 +189,10 @@ def english_digest(senses):
 
 
 def count_outdated(entries, path):
-    """The number of entries of the file at path (judged definitions or
-    translations) that are not shown any more because JMdict has changed
-    them: those with other English senses now, and those that are gone."""
+    """The number of entries of the file at path (judged definitions,
+    translations or rejected glosses) that it has no effect on any more
+    because JMdict has changed them: those with other English senses now,
+    and those that are gone."""
     digests = defaultdict(set)
     with open(path, encoding="UTF-8") as f:
         for line in f:
@@ -256,3 +265,37 @@ def add_translated(entries, path, lang):
             entry.senses.append(Sense([], [], [text], [], [], lang, MODEL))
         count += 1
     return count
+
+
+def remove_rejected(entries, path, lang):
+    """Leave out the glosses of the file at path from the senses in lang of
+    the vocabulary entries, and the senses that have no other gloss.
+    Returns how many entries have lost some, and how many of these have no
+    sense in lang any more."""
+    rejected = defaultdict(set)
+    with open(path, encoding="UTF-8") as f:
+        for line in f:
+            seq, digest, gloss, _reason = line.rstrip("\n").split("\t")
+            rejected[seq, digest].add(gloss)
+    numbers = {seq for seq, _digest in rejected}
+    count = emptied = 0
+    for entry in entries:
+        if entry.entry_type != VOCAB_ENTRY or entry.seq not in numbers:
+            continue
+        digest = english_digest(
+            [sense.gloss for sense in entry.senses if sense.lang == "eng"]
+        )
+        wrong = rejected.get((entry.seq, digest), set())
+        senses = []
+        for sense in entry.senses:
+            if sense.lang == lang:
+                sense = sense._replace(
+                    gloss=[g for g in sense.gloss if " ".join(g.split()) not in wrong]
+                )
+            if sense.gloss:
+                senses.append(sense)
+        if senses != entry.senses:
+            entry.senses = senses
+            count += 1
+            emptied += not any(sense.lang == lang for sense in senses)
+    return count, emptied

@@ -159,6 +159,50 @@ def judged_file(path, lines):
     return str(path)
 
 
+def rejected_file(path, lines):
+    """Write a file of rejected glosses for entries of the fixtures, with
+    the digest of their English senses: lines has a spelling or a reading
+    of the entry and the gloss."""
+    entries = list(ET.parse(os.path.join(DATA, "JMdict.xml")).iter("entry"))
+    with open(path, "w", encoding="UTF-8") as f:
+        for word, gloss in lines:
+            entry = next(
+                entry
+                for entry in entries
+                if word in [e.text for e in entry.iter() if e.tag in ("keb", "reb")]
+            )
+            digest = english_digest(
+                [
+                    [
+                        gloss.text
+                        for gloss in sense.iter("gloss")
+                        if gloss.get(XML_LANG, "eng") == "eng"
+                    ]
+                    for sense in entry.iter("sense")
+                ]
+            )
+            f.write(f"{entry.findtext('ent_seq')}\t{digest}\t{gloss}\treason\n")
+    return str(path)
+
+
+# The lines of the file of output_french_rejected: one of the glosses of an
+# entry, and the only one of another. This says nothing of these glosses.
+REJECTED_LINES = [("テレビ", "télé"), ("下さる", "donner (hum.)")]
+
+
+@pytest.fixture(scope="session")
+def output_french_rejected(tmp_path_factory):
+    """The same as output_french, without two glosses."""
+    tmp = tmp_path_factory.mktemp("french-rejected")
+    return build(
+        tmp,
+        "JMdict.gz",
+        *FRENCH,
+        "--rejected",
+        rejected_file(tmp / "rejets.fre.tsv", REJECTED_LINES),
+    )
+
+
 # The lines of the file of output_french_judged.
 JUDGED_LINES = [("j", "1", "texte un {m.}"), ("w", "1", "texte deux (Sens)")]
 

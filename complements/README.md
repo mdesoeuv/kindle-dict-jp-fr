@@ -1,6 +1,6 @@
 # Compléments de définitions
 
-Ce dossier contient les définitions françaises qui ne viennent pas de JMdict. Le build les affiche, marquées, pour les entrées de JMdict qui n'ont aucune définition française (voir `complement.py` et l'[étude](../docs/etudes/wiktionnaire.md)). Il y a trois fichiers : l'extrait du Wiktionnaire, rattaché aux entrées par des règles ; les définitions qu'un modèle a acceptées une à une pour les entrées qui restaient sans français ; et, pour celles qui restaient encore, des traductions écrites par un modèle. Les deux premiers ne contiennent que des textes repris tels quels de leur source ; le troisième est la seule exception.
+Ce dossier contient les définitions françaises qui ne viennent pas de JMdict, et la liste des gloses françaises de JMdict que le build écarte (`rejets.fre.tsv`, à la fin). Le build les affiche, marquées, pour les entrées de JMdict qui n'ont aucune définition française (voir `complement.py` et l'[étude](../docs/etudes/wiktionnaire.md)). Il y a trois fichiers : l'extrait du Wiktionnaire, rattaché aux entrées par des règles ; les définitions qu'un modèle a acceptées une à une pour les entrées qui restaient sans français ; et, pour celles qui restaient encore, des traductions écrites par un modèle. Les deux premiers ne contiennent que des textes repris tels quels de leur source ; le troisième est la seule exception.
 
 ## `wiktionnaire.fre.tsv`
 
@@ -113,6 +113,36 @@ Une ligne par traduction, quatre colonnes séparées par des tabulations :
 4. le texte.
 
 Au build, une entrée ne reçoit ces traductions que si elle n'a aucune définition française (ni de JMdict, ni des deux autres fichiers), si ses sens anglais ont toujours la même empreinte, et si son premier sens anglais a une traduction ; elle les reçoit alors toutes, dans l'ordre des sens. Un sens dont la traduction a été rejetée n'est affiché qu'en anglais. 7 745 entrées sont dans ce cas sur le JMdict du 31 décembre 2026, avec 10 422 traductions. Quand JMdict modifie les sens anglais d'une entrée, ses traductions ne sont plus affichées : il faut la faire traduire à nouveau.
+
+## `rejets.fre.tsv`
+
+| | |
+|---|---|
+| Source | Les gloses françaises de JMdict, lues par des modèles |
+| Date de la lecture | 2 janvier 2027, sur le JMdict du 31 décembre 2026 (entrées courantes seulement) |
+| Contenu | 695 gloses de 588 entrées ; 89 de ces entrées n'ont aucune autre glose française |
+| Effet dans le dictionnaire | Ces gloses ne sont pas affichées |
+
+Ce fichier ne contient aucune définition à afficher : c'est la liste des gloses françaises de JMdict que le build écarte, parce qu'elles sont fausses ou trompeuses (« chèque de voyage » pour インチキ, « poupée » pour ドル, « deux points » pour 大腸, d'après l'anglais *colon*). Deux modèles ont lu les gloses séparément, avec la consigne `tools/reject_prompt.md` ; une glose n'est écartée que si les deux la signalent. Ils n'écrivent et ne corrigent rien. Le fichier ne se modifie pas à la main : pour garder une glose écartée à tort, ou en écarter une autre, il faut refaire lire l'entrée.
+
+```sh
+python3 tools/reject.py prepare JMdict.gz judge/reject
+# première lecture des lots de judge/reject/batches (verdicts dans judge/reject/verdicts), puis :
+python3 tools/reject.py second judge/reject
+# seconde lecture des lots de judge/reject/second/batches, puis :
+python3 tools/reject.py export JMdict.gz judge/reject > complements/rejets.fre.tsv
+```
+
+Le premier lecteur lit toutes les entrées courantes qui ont du français (11 411 entrées, 27 379 gloses, 104 lots) ; il a signalé 823 gloses dans 679 entrées. Le second relit ces 679 entrées, mêlées à 340 autres, sans savoir lesquelles sont en cause. Des témoins, gloses d'une autre entrée, sont glissés dans les lots : le premier lecteur en a signalé 1 033 sur 1 037, le second 89 sur 90, et `export` refuse une lecture qui en manque plus de 2 %. Parmi les 340 entrées que le premier lecteur ne signalait pas, le second a mis en cause 4 gloses : il reste donc des gloses trompeuses que cette lecture n'a pas vues.
+
+Une ligne par glose, quatre colonnes séparées par des tabulations :
+
+1. le numéro de l'entrée dans JMdict (`ent_seq`) ;
+2. l'empreinte des sens anglais que les lecteurs ont vus (`english_digest` dans `complement.py`) ;
+3. la glose, telle qu'elle est dans JMdict, aux espaces près ;
+4. le motif donné par le premier lecteur, pour qui relit le fichier ; il n'est jamais affiché.
+
+Au build (option `--rejected`), une ligne n'a d'effet que si les sens anglais de l'entrée ont toujours la même empreinte et si la glose est toujours là : une entrée que JMdict corrige retrouve toutes ses gloses. Un sens dont toutes les gloses sont écartées disparaît ; une entrée qui n'a plus de sens français est traitée comme une entrée sans français, et reçoit donc les définitions des trois fichiers ci-dessus si elle en a, ou s'affiche en anglais. Sur le JMdict du 31 décembre 2026, c'est le cas de 89 entrées : 23 reçoivent une définition du Wiktionnaire, 66 s'affichent en anglais en attendant d'être jugées et traduites comme les autres.
 
 ## `alignement.fre.tsv`
 

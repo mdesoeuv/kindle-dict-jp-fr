@@ -91,6 +91,20 @@ Jusqu'au palier 3 compris, la règle reste la même : aucune définition n'est r
 
    Limites : celles du palier 4. Sur 90 traductions relues par un modèle avant la vérification, aucune n'est fausse ; plusieurs sont lourdes (« fait de… » pour un nom d'action).
 
+### Gloses françaises fausses dans JMdict
+
+*Relecture du 2 janvier 2027.* Une glose française de JMdict peut être fausse : インチキ (triche, faux) avait pour seul français « chèque de voyage; traveller chèque ? ». `make check` ne le voit pas, puisqu'il vérifie la fidélité à la source, et les paliers 3 à 5 ne relisent que les entrées sans français.
+
+Mesure sur 300 entrées courantes tirées au hasard, un juge par entrée, rejets relus : 14 ont une glose fausse ou trompeuse (4,7 %, intervalle à 95 % de 2,8 à 7,7 %), dont 4 sans aucune bonne glose ; 22 autres ont une glose approximative. Beaucoup viennent d'un mot anglais pris dans un autre sens (« chauve-souris » pour バット, « trillion » pour 兆).
+
+Relecture complète des 11 411 entrées courantes qui ont du français (`tools/reject.py`, dossier `judge/reject/`) : un premier lecteur par lot signale les gloses fausses ou trompeuses, un second relit à l'aveugle les entrées signalées, mêlées à 340 autres. 695 gloses de 588 entrées (5,2 %) sont signalées par les deux ; 115 gloses signalées par le premier seul sont gardées. Témoins : 1 033 sur 1 037 repérés en première lecture, 89 sur 90 en seconde.
+
+Intégration, acceptée le 2 janvier 2027 : `complements/rejets.fre.tsv` et l'option `--rejected`, activée par défaut. Sur les données du 31 décembre 2026, 499 entrées perdent une partie de leurs gloses et 89 les perdent toutes : 23 reçoivent une définition du Wiktionnaire, 66 s'affichent en anglais. `make check` : zéro écart.
+
+Limites : aucune personne n'a relu la liste en entier ; quelques rejets se discutent (« homme et femme » pour 夫婦, « réélection » pour 改選). La seconde lecture a mis en cause 4 gloses parmi 340 entrées que la première ne signalait pas : il reste sans doute une centaine de gloses trompeuses. Les gloses approximatives sont gardées. Les entrées non courantes (3 925 avec du français) n'ont pas été lues.
+
+Reste à faire : passer les 66 entrées revenues à l'anglais par les paliers 3 et 4 ; signaler les erreurs à la source, si un canal existe pour le français ([sources](sources-de-donnees.md#erreurs-dans-les-définitions)).
+
 ### Sens anglais sans équivalent français
 
 Les taux de couverture ci-dessus comptent les entrées qui ont au moins une définition française, pas les sens. Mesure du 1er janvier 2027, sur les données du 31 décembre 2026 : parmi les 15 336 entrées que JMdict définit en français, 5 300 (34,6 %) ont moins de sens français que de sens anglais, dont 4 633 courantes (40,6 % des entrées courantes en français de JMdict). L'écart est de 10 614 sens, dont 9 691 pour les entrées courantes. C'est une approximation, car un sens français réunit parfois plusieurs sens anglais. Ces sens sont masqués par défaut ; le mode `--english partial` les affiche en anglais, après le français (voir l'[architecture](architecture.md#règle-de-sélection-des-sens)). Il a été le défaut le 1er janvier 2027, puis retiré le même jour après l'essai sur la Kindle : l'anglais après le français gênait la lecture.

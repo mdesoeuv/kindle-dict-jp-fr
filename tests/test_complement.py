@@ -19,6 +19,7 @@ from complement import (
     hiragana,
     pos_agrees,
     read_complement,
+    remove_rejected,
 )
 from dictionary import (
     JIBIKI,
@@ -438,3 +439,111 @@ def test_translated_file():
             assert text == text.strip() != ""
             assert (seq, number) not in seen
             seen.add((seq, number))
+
+
+def write_rejected(tmp_path, glosses, digest=None):
+    digest = digest or english_digest([["gloss"], ["second", "gloss"]])
+    path = tmp_path / "rejets.fre.tsv"
+    path.write_text(
+        "".join(f"1\t{digest}\t{gloss}\treason\n" for gloss in glosses),
+        encoding="UTF-8",
+    )
+    return path
+
+
+def french_entry(**kwargs):
+    """The entry of judged_entry, with two French senses: un, and deux
+    with trois."""
+    word = judged_entry(**kwargs)
+    word.senses.append(Sense([], [], ["un"], [], [], "fre"))
+    word.senses.append(Sense([], [], ["deux", "trois"], [], [], "fre"))
+    return word
+
+
+def french(entry):
+    return [sense.gloss for sense in entry.senses if sense.lang == "fre"]
+
+
+def test_rejected_gloss(tmp_path):
+    word = french_entry()
+    assert remove_rejected([word], write_rejected(tmp_path, ["trois"]), "fre") == (1, 0)
+    assert french(word) == [["un"], ["deux"]]
+    assert len(word.senses) == 4
+
+
+def test_rejected_sense(tmp_path):
+    # A sense with no gloss left is gone, and the English ones stay.
+    word = french_entry()
+    path = write_rejected(tmp_path, ["un", "trois", "gloss"])
+    assert remove_rejected([word], path, "fre") == (1, 0)
+    assert french(word) == [["deux"]]
+    assert [sense.gloss for sense in word.senses[:2]] == [
+        ["gloss"],
+        ["second", "gloss"],
+    ]
+
+
+def test_rejected_all(tmp_path):
+    # The entry is then one with no sense in the language, for the other
+    # files.
+    word = french_entry()
+    path = write_rejected(tmp_path, ["un", "deux", "trois"])
+    assert remove_rejected([word], path, "fre") == (1, 1)
+    assert french(word) == []
+    judged = write_judged(tmp_path, [("j", "1", "texte")])
+    assert add_judged([word], judged, "fre") == 1
+
+
+def test_rejected_entries_left_alone(tmp_path):
+    # Other English senses than those that the readers saw, a name with
+    # the number of the entry, another entry, and a gloss that isn't there.
+    changed, name, other, same = (
+        french_entry(),
+        french_entry(entry_type=NAME_ENTRY),
+        french_entry(),
+        french_entry(),
+    )
+    changed.senses[0] = Sense(["adj-na"], [], ["other"], [], [], "eng")
+    other.seq = "2"
+    path = write_rejected(tmp_path, ["un", "quatre"])
+    assert remove_rejected([changed, name, other], path, "fre") == (0, 0)
+    assert all(
+        french(word) == [["un"], ["deux", "trois"]] for word in (changed, name, other)
+    )
+    assert remove_rejected([same], write_rejected(tmp_path, ["quatre"]), "fre") == (
+        0,
+        0,
+    )
+
+
+def test_rejected_output(output_french, output_french_rejected):
+    combined = entries(output_french_rejected, "combined")
+    assert senses(find_entry(combined, "テレビ"))[0].endswith(" TV; télévision")
+    shown = senses(find_entry(combined, "下さる"))
+    assert shown and all(sense.startswith("[en] ") for sense in shown)
+    # The other entries are the same as without the file.
+    plain = entries(output_french, "combined")
+    assert len(combined) == len(plain)
+    assert len([new for new in combined if new not in plain]) == 2
+
+
+def test_rejected_needs_lang(tmp_path):
+    import jmdict
+
+    with pytest.raises(SystemExit, match="--lang"):
+        jmdict.main(["-d", "j", "--rejected", str(write_rejected(tmp_path, []))])
+
+
+def test_rejected_file():
+    # The file of the build: four columns, each gloss of an entry once, and
+    # never edited by hand.
+    path = os.path.join(ROOT, "complements", "rejets.fre.tsv")
+    seen = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            seq, digest, gloss, reason = line.rstrip("\n").split("\t")
+            assert seq.isdigit() and len(digest) == 8
+            assert gloss == " ".join(gloss.split()) and reason
+            assert (seq, gloss) not in seen
+            seen.add((seq, gloss))
+    assert seen

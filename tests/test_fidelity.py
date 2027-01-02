@@ -4,7 +4,14 @@ sources, on the dictionaries built from the fixtures."""
 import shutil
 
 import pytest
-from conftest import DATA, JUDGED_LINES, TRANSLATED_LINES, judged_file
+from conftest import (
+    DATA,
+    JUDGED_LINES,
+    REJECTED_LINES,
+    TRANSLATED_LINES,
+    judged_file,
+    rejected_file,
+)
 
 import fidelity
 
@@ -320,3 +327,49 @@ def test_translated_after_judged(output_french_judged, tmp_path):
 )
 def test_translated_other_file(output_french_translated, tmp_path, lines):
     assert run_translated(output_french_translated, tmp_path, lines) == 1
+
+
+def run_rejected(output, tmp_path, lines=REJECTED_LINES):
+    rejected = rejected_file(tmp_path / "rejets.fre.tsv", lines)
+    return run(output, "fre", "JMdict.gz", "--rejected", rejected, "jmdict")
+
+
+def test_rejected(output_french, output_french_rejected, tmp_path, capsys):
+    assert run(output_french, "fre", "JMdict.gz", "jmdict") == 0
+    before = capsys.readouterr().out
+    assert run_rejected(output_french_rejected, tmp_path) == 0
+    # One entry fewer in French, and one more in English.
+    counts = [
+        [int(word) for word in out.split() if word.isdigit()]
+        for out in (before, capsys.readouterr().out)
+    ]
+    assert counts[1] == [counts[0][0] - 1, counts[0][1] + 1, 0, 0]
+
+
+def test_rejected_not_given(output_french_rejected):
+    # Glosses of JMdict are missing.
+    assert run(output_french_rejected, "fre", "JMdict.gz", "jmdict") == 1
+
+
+def test_rejected_shown(output_french, tmp_path):
+    assert run_rejected(output_french, tmp_path) == 1
+
+
+@pytest.mark.parametrize("lines", [REJECTED_LINES[:1], REJECTED_LINES[1:]])
+def test_rejected_other_file(output_french_rejected, tmp_path, lines):
+    assert run_rejected(output_french_rejected, tmp_path, lines) == 1
+
+
+def test_rejected_other_digest(output_french, tmp_path):
+    # A line for other English senses rejects nothing.
+    path = tmp_path / "rejets.fre.tsv"
+    rejected_file(path, REJECTED_LINES)
+    lines = path.read_text(encoding="UTF-8").splitlines(keepends=True)
+    path.write_text(
+        "".join(
+            "\t".join((line.split("\t")[0], "00000000", *line.split("\t")[2:]))
+            for line in lines
+        ),
+        encoding="UTF-8",
+    )
+    assert run(output_french, "fre", "JMdict.gz", "--rejected", str(path)) == 0

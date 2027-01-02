@@ -13,6 +13,12 @@ GLOSS_LANG ?= fre
 # after them (always).
 ENGLISH ?= fallback
 
+# The glosses of JMdict in the language that are left out, because two models
+# found them wrong (see complement.py). Empty to show them all.
+ifeq ($(GLOSS_LANG), fre)
+	REJECTED ?= complements/rejets.fre.tsv
+endif
+
 # The definitions from the Wiktionary for the entries with no sense in the
 # language, marked [wikt] (see complement.py). Empty for none.
 ifeq ($(GLOSS_LANG), fre)
@@ -89,6 +95,11 @@ else
 	CHECK_FLAGS += --english $(ENGLISH)
 endif
 
+ifneq ($(REJECTED),)
+	FLAGS += --rejected $(REJECTED)
+	CHECK_FLAGS += --rejected $(REJECTED)
+endif
+
 ifneq ($(COMPLEMENT),)
 	FLAGS += --complement $(COMPLEMENT)
 	CHECK_FLAGS += --complement $(COMPLEMENT)
@@ -150,7 +161,7 @@ sentences.tar.bz2:
 jpn_indices.tar.bz2:
 	$(call download,$(TATOEBA_URL)/$@)
 
-jmdict.opf: $(JMDICT) $(COMPLEMENT) $(JUDGED) $(TRANSLATED) $(SENTENCE_FILES) style.css JMdict-frontmatter.html
+jmdict.opf: $(JMDICT) $(REJECTED) $(COMPLEMENT) $(JUDGED) $(TRANSLATED) $(SENTENCE_FILES) style.css JMdict-frontmatter.html
 	$(PYTHON3) jmdict.py $(SENTENCE_FLAGS) -d j $(FLAGS)
 
 jmnedict.opf: JMnedict.xml.gz style.css JMnedict-Frontmatter.html
@@ -165,7 +176,7 @@ jmnedict.opf: JMnedict.xml.gz style.css JMnedict-Frontmatter.html
 # pronunciations, additional info and unchecked sentences, and had at most 2
 # sentences per entry, for size reasons that no longer apply (see commits
 # b72a48c, 52429ea and 8dfb7be, and PR #7).
-combined.opf: $(JMDICT) JMnedict.xml.gz $(COMPLEMENT) $(JUDGED) $(TRANSLATED) $(SENTENCE_FILES) style.css $(COMBINED_FRONTMATTER)
+combined.opf: $(JMDICT) JMnedict.xml.gz $(REJECTED) $(COMPLEMENT) $(JUDGED) $(TRANSLATED) $(SENTENCE_FILES) style.css $(COMBINED_FRONTMATTER)
 	$(PYTHON3) jmdict.py $(SENTENCE_FLAGS) -d c $(FLAGS)
 
 %.mobi: %.opf kindlegen

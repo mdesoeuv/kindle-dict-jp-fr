@@ -125,6 +125,12 @@ Ici, la définition est liée à l'entrée par son numéro `ent_seq`, que l'anal
 
 Chaque définition porte la marque de sa source, `[jibiki]` ou `[wikt]`, et les sens anglais suivent. Les textes ne sont pas modifiés ; ceux de Jibiki gardent leurs marques de genre (`{m.}`, `{f.}`), que l'introduction du dictionnaire explique.
 
+## Gloses de JMdict écartées
+
+Avec l'option `--rejected`, `complement.py` retire d'abord, avant les trois étapes ci-dessus, les gloses françaises de JMdict listées dans `complements/rejets.fre.tsv` : celles que deux modèles, lisant séparément, ont trouvées fausses ou trompeuses (voir [complements/README.md](../complements/README.md)). Le Makefile passe cette option par défaut (variable `REJECTED`, à vider pour afficher toutes les gloses). C'est la seule exception à la règle « toutes les définitions de JMdict sont affichées », acceptée le 2 janvier 2027.
+
+Chaque ligne désigne une glose par le numéro de l'entrée, l'empreinte de ses sens anglais et le texte de la glose ; elle n'a d'effet que tant que les trois concordent. Un sens sans glose restante disparaît, et une entrée sans sens français restant suit le chemin des entrées sans français. `fidelity.py` relit le fichier et applique la même règle avec son propre code : une glose écartée qui est affichée, ou une autre qui manque, fait échouer `make check`.
+
 ## Traductions par un modèle
 
 Avec l'option `--translated`, `complement.py` ajoute enfin, aux entrées qui n'ont toujours aucun sens français, les traductions de `complements/traduction.fre.tsv` : des traductions des sens anglais de l'entrée, écrites par un modèle et acceptées une à une par un second (voir la [feuille de route](feuille-de-route.md#enrichissement)). Le Makefile passe cette option par défaut (variable `TRANSLATED`, à vider pour s'en passer). C'est la seule étape qui affiche un texte qu'aucune personne n'a écrit.
@@ -142,7 +148,7 @@ Chaque traduction porte la marque `[ia]`. Dans le mode par défaut, les sens ang
 | Fichier | Modification |
 |---|---|
 | `Makefile` | Variables `GLOSS_LANG ?= fre` et `ENGLISH ?= fallback` ; `combined.opf` dépend de `JMdict.gz` (cible déjà ajoutée) à la place de `JMdict_e.gz` ; `SENTENCES ?= 0`. La variable ne peut pas s'appeler `LANG` : c'est la variable d'environnement de la locale, et `?=` laisserait sa valeur (`fr_FR.UTF-8` par exemple) l'emporter |
-| `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang`, `--english`, `--complement`, `--judged` et `--translated` ; titres pris dans `labels.py` |
+| `jmdict.py` | `parse_sense` lit `xml:lang` (absent = `eng`) ; options `--lang`, `--english`, `--rejected`, `--complement`, `--judged` et `--translated` ; titres pris dans `labels.py` |
 | `dictionary.py` | Champs `lang` et `source` sur `Sense` ; fonction pure `select_senses` ; `write_index` reçoit la langue de sortie, écrit `DictionaryOutLanguage` et les marqueurs `[en]`, `[wikt]`, `[jibiki]` et `[ia]` ; `Entry` garde le numéro `ent_seq` |
 | `labels.py` (nouveau) | Textes fixes en français : titres, textes de la couverture, les 26 types de nom de JMnedict, les 55 notes d'usage de JMdict, les 11 registres du Wiktionnaire |
 | `complement.py` (nouveau) | Rattache les définitions du Wiktionnaire aux entrées sans sens français, puis les définitions jugées aux entrées qui restent, puis les traductions par un modèle à celles qui restent encore |

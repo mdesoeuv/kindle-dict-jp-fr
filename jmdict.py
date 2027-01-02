@@ -35,6 +35,7 @@ from complement import (
     add_judged,
     add_translated,
     count_outdated,
+    remove_rejected,
 )
 from dictionary import (
     NAME_ENTRY,
@@ -575,6 +576,11 @@ def get_args(argv=None):
         help="With --lang, when to show the English senses, marked [en]: only for the entries with no sense in that language (fallback, the default), also after those senses if there are fewer of them than of English ones (partial), or always after them (always)",
     )
     arg_parser.add_argument(
+        "--rejected",
+        metavar="path",
+        help="With --lang, a file of glosses of JMdict in that language to leave out, because two models found them wrong (complements/rejets.fre.tsv). An entry with no other gloss in it is then one with no sense in it, for the options below",
+    )
+    arg_parser.add_argument(
         "--complement",
         metavar="path",
         help="With --lang, a file of definitions in that language from the Wiktionary (complements/wiktionnaire.fre.tsv), for the entries with no sense in it. They are marked [wikt], and followed by the English senses",
@@ -632,6 +638,8 @@ def get_args(argv=None):
 
 def main(argv=None):
     args = get_args(argv)
+    if args.rejected and args.lang == "eng":
+        sys.exit("--rejected needs --lang")
     if args.complement and args.lang == "eng":
         sys.exit("--complement needs --lang")
     if args.judged and args.lang == "eng":
@@ -654,6 +662,13 @@ def main(argv=None):
             count = ac.addPronunciation(jmdict_entries)
             sys.stderr.write(f"added {count} pronunciations\n")
         sys.stderr.write(f"Created {len(jmdict_entries)} entries\n")
+        if args.rejected:
+            count, emptied = remove_rejected(jmdict_entries, args.rejected, args.lang)
+            sys.stderr.write(
+                f"{count} entries have glosses left out by {args.rejected}, "
+                f"{emptied} of them all of those in {args.lang}\n"
+            )
+
         if args.lang != "eng":
             in_lang, in_english = language_coverage(jmdict_entries, args.lang)
             sys.stderr.write(
@@ -682,7 +697,7 @@ def main(argv=None):
                 f"translations from {args.translated}\n"
             )
 
-        for path in filter(None, (args.judged, args.translated)):
+        for path in filter(None, (args.rejected, args.judged, args.translated)):
             changed, gone = count_outdated(jmdict_entries, path)
             sys.stderr.write(
                 f"{path} is out of date for {changed} entries, whose English "

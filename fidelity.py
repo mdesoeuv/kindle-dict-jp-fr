@@ -1,8 +1,8 @@
 """Check the definitions of a built dictionary against its sources.
 
 Usage: python3 fidelity.py [--lang CODE] [--jmdict FILE] [--jmnedict FILE]
-                           [--complement FILE] [--judged FILE]
-                           [--translated FILE]
+                           [--rejected FILE] [--complement FILE]
+                           [--judged FILE] [--translated FILE]
                            [--english fallback|partial|always] [-o DIR]
                            [jmdict|jmnedict|combined ...]
 
@@ -33,6 +33,12 @@ same definitions, in the same order:
   file for its ent_seq, in the order of the senses, marked [ia], under the
   same two conditions;
 - a JMnedict entry: all of its translations, without a mark.
+
+With --rejected, the file of wrong glosses that the dictionary was built
+with, the senses of JMdict in the language are, above, those without the
+glosses of that file for the ent_seq, if the English senses have the digest
+of the file; a sense with no other gloss is not there. A gloss of the file
+that is shown, or another one that is missing, makes the entry match nothing.
 
 The texts are compared up to white space, which the generator strips from
 the ends of each gloss and the minifier squeezes. The tags in italics and the notes between 《》 are
@@ -122,6 +128,19 @@ def join(glosses):
     return "; ".join(squeeze(gloss.text or "") for gloss in glosses)
 
 
+def english_hash(senses):
+    """The digest that the files tied to JMdict entries have, for the
+    English senses of an entry, each joined."""
+    return hashlib.sha1("\n".join(senses).encode("UTF-8")).hexdigest()[:8]
+
+
+def read_rejected(path):
+    """The lines of a file of wrong glosses (see tools/reject.py): the
+    ent_seq, the digest of the English senses and the gloss of each."""
+    with open(path, encoding="UTF-8") as f:
+        return {tuple(line.split("\t")[:3]) for line in f}
+
+
 class Source:
     """The definitions of the entries of a source file, the entries that
     each spelling or reading belongs to, and the entries that an entry of
@@ -172,22 +191,34 @@ def read_entities(path):
     return names
 
 
-def read_jmdict(path, lang):
-    """For each entry, the text of its senses in lang and in English, and
-    its POS codes."""
+def read_jmdict(path, lang, rejected=frozenset()):
+    """For each entry, the text of its senses in lang, without the glosses
+    of rejected, and in English, and its POS codes."""
     source = Source()
     entities = read_entities(path)
     for entry in read_entries(path):
         senses = {lang: [], ENGLISH: []}
+        seq = entry.findtext("ent_seq")
+        in_lang = []
         for sense in entry.iter("sense"):
             glosses = defaultdict(list)
             for gloss in sense.iter("gloss"):
                 glosses[gloss.get(XML_LANG, ENGLISH)].append(gloss)
-            for language, texts in senses.items():
-                if glosses[language]:
-                    texts.append(join(glosses[language]))
+            if glosses[ENGLISH]:
+                senses[ENGLISH].append(join(glosses[ENGLISH]))
+            in_lang.append(glosses[lang])
+        if lang != ENGLISH:
+            digest = english_hash(senses[ENGLISH])
+            for glosses_in_lang in in_lang:
+                shown = [
+                    gloss
+                    for gloss in glosses_in_lang
+                    if (seq, digest, squeeze(gloss.text or "")) not in rejected
+                ]
+                if shown:
+                    senses[lang].append(join(shown))
         senses[POS] = {entities.get(pos.text, pos.text) for pos in entry.iter("pos")}
-        senses[SEQ] = entry.findtext("ent_seq")
+        senses[SEQ] = seq
         source.add(entry, senses)
     return source
 
@@ -250,11 +281,11 @@ class Judged:
 
     def expected(self, vocabulary, i):
         senses = vocabulary.definitions[i]
-        digest = hashlib.sha1("\n".join(senses[ENGLISH]).encode("UTF-8")).hexdigest()
+        digest = english_hash(senses[ENGLISH])
         lines = [
             (source, numbers.split(","), text)
             for judged, source, numbers, text in self.lines.get(senses[SEQ], ())
-            if judged == digest[:8]
+            if judged == digest
         ]
         if not any("1" in numbers for _source, numbers, _text in lines):
             return []
@@ -270,11 +301,11 @@ class Translated(Judged):
 
     def expected(self, vocabulary, i):
         senses = vocabulary.definitions[i]
-        digest = hashlib.sha1("\n".join(senses[ENGLISH]).encode("UTF-8")).hexdigest()
+        digest = english_hash(senses[ENGLISH])
         lines = sorted(
             (int(number), text)
             for translated, number, text in self.lines.get(senses[SEQ], ())
-            if translated == digest[:8]
+            if translated == digest
         )
         if not lines or lines[0][0] != 1:
             return []
@@ -449,6 +480,10 @@ def main(argv=None):
     )
     parser.add_argument("--jmnedict", default="JMnedict.xml.gz")
     parser.add_argument(
+        "--rejected",
+        help="the --rejected the dictionaries were built with, if any",
+    )
+    parser.add_argument(
         "--complement",
         help="the --complement the dictionaries were built with, if any",
     )
@@ -476,7 +511,8 @@ def main(argv=None):
     vocabulary = names = None
     if set(dictionaries) & {"jmdict", "combined"}:
         sys.stderr.write(f"Reading {args.jmdict}...\n")
-        vocabulary = read_jmdict(args.jmdict, args.lang)
+        rejected = read_rejected(args.rejected) if args.rejected else frozenset()
+        vocabulary = read_jmdict(args.jmdict, args.lang, rejected)
     if set(dictionaries) & {"jmnedict", "combined"}:
         sys.stderr.write(f"Reading {args.jmnedict}...\n")
         names = read_jmnedict(args.jmnedict)
